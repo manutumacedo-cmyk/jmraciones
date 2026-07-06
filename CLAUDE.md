@@ -1,0 +1,118 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Estado actual
+
+**PIVOT CONFIRMADO 2026-07-04**: plataforma cambió de **WordPress + WooCommerce + WoodMart** a **Next.js + Supabase** (zero-cost hosting: Vercel free + Supabase free tier). El trabajo anterior (Fase 0 WP, plugin jmraciones-core, tema woodmart-child) se descarta. Arrancamos proyecto from scratch.
+
+**Stack elegido**:
+- **Frontend**: Next.js (TypeScript, React, TailwindCSS) en Vercel (gratis mientras no supere free tier).
+- **Backend**: API routes de Next.js + Supabase (PostgreSQL gratis hasta 500MB).
+- **Auth**: Supabase Auth (Google OAuth + email/password).
+- **Hosting**: Vercel (frontend) + Supabase (base de datos). Costo: $0/mes durante MVP.
+
+Decisiones fijas (no volver a preguntar):
+- **Stack**: Next.js 15 + React 19 + TypeScript + TailwindCSS + shadcn/ui.
+- **DB**: Supabase PostgreSQL (migraciones con `supabase migration` CLI).
+- **Auth**: Supabase Auth con Google OAuth integrado + email/password.
+- **ORM**: Supabase JS client (sin Prisma/Drizzle por ahora, KISS).
+- **Hosting**: Vercel (frontend) + Supabase cloud (backend). Zero cost durante MVP.
+- **Blog**: Artículos MDX en `/content/blog` (sin CMS, versionado en Git).
+- **Descuento de bienvenida**: settings page en admin, ON/OFF + % configurable.
+
+### 🔄 CHECKOUT HÍBRIDO — DECISIÓN CRÍTICA (Fase 4)
+
+**Cliente tiene DOS opciones de pago simultáneamente:**
+
+1. **💳 MercadoPago (automático)**:
+   - Pago online inmediato
+   - Orden se crea con status = "paid"
+   - Emails automáticos (cliente + admin)
+   - Zero fricción para cliente
+
+2. **📱 WhatsApp (manual, coordinado)**:
+   - Abre WhatsApp pre-rellenado con código pedido + detalles
+   - Orden se crea con status = "pending_payment"
+   - Dueño recibe en WhatsApp, confirma/rechaza
+   - Admin web: dueño marca "Confirmar" → status = "confirmed"
+   - Admin web: dueño marca pago recibido → status = "paid"
+   - Métodos: Transferencia bancaria + Efectivo en retiro
+
+**El cliente elige según prefiera.** Máxima flexibilidad sin complejidad de POS.
+
+## Archivos clave
+
+- `JMRACIONES A - Precios y Descuentos.pdf` — lista de precios real del negocio (insumo para Fase 2, conversión a SQL schema).
+- `modelo-datos-producto.md` — **reutilizar lógica**: taxonomía de categorías, atributos (`marca`, `especie`, `etapa-de-vida`, `peso`, `talla`), variaciones. Adaptado a Supabase schema (en lugar de WooCommerce).
+- `.env.local` — variables de entorno (Supabase URL, Anon Key, etc.). Ver template en la sección de setup.
+- `app/` — estructura Next.js (app router): `page.tsx`, `layout.tsx`, API routes en `api/`, componentes en `components/`.
+- `lib/supabase.ts` — cliente de Supabase JS (inicialización, funciones helpers).
+- `lib/schema.sql` — migraciones SQL de Supabase (tables: users, products, variants, categories, orders, order_items, discounts, carts).
+- `docs/setup-entorno-local.md` — Next.js local dev + Supabase local (con Docker).
+- `docs/setup-google-oauth.md`, `docs/setup-n8n-workflow.md`, `docs/setup-mercadopago.md` — guías de integraciones externas (igual que antes, solo que ahora webhooks de Next.js en vez de WordPress).
+- `investigacion-github-ecommerce.md` — **histórico**: análisis de WordPress que ya no aplica.
+
+## Roadmap de 8 Fases (aprox. 8 semanas)
+
+1. **Fase 0-1** (1-2 sem): Setup infra + taxonomía
+   - Crear repo Next.js, levantar Supabase
+   - Cargar categorías, marcas, atributos
+   - Importar productos desde CSV
+
+2. **Fase 2** (1-2 sem): Catálogo Frontend
+   - Página listado con filtros (marca, especie, etapa)
+   - Página detalle de producto
+   - Carrito (Zustand)
+
+3. **Fase 3** (1 sem): Blog
+   - Convertir artículos `.md` → `.mdx`
+   - Página listado + detalle
+
+4. **Fase 4** (2 sem): Auth + **Checkout Híbrido** ← CRÍTICO
+   - Supabase Auth (Google OAuth)
+   - **Checkout con DOS opciones: MercadoPago + WhatsApp**
+   - Validaciones
+
+5. **Fase 5** (1.5 sem): Admin + WhatsApp empresa
+   - Admin panel (ver órdenes, confirmar, marcar pagadas)
+   - Settings (teléfono WhatsApp, descuentos, envío)
+   - n8n webhook: order created → WhatsApp a empresa
+
+6. **Fase 6** (1.5 sem): WhatsApp bidireccional
+   - Recibir mensajes WhatsApp del cliente
+   - Actualizar orden en DB
+
+7. **Fase 7** (1 sem): Pre-lanzamiento
+   - QA sistemática (skill: `gstack-qa`)
+   - Security review
+   - Optimizaciones
+
+8. **Fase 8** (continuo): Lanzamiento + Mantenimiento
+   - Deploy a producción
+   - Monitoreo
+   - Mantenimiento
+
+## Convenciones
+
+- La documentación de este repo está en español; mantener ese idioma al editar estos archivos.
+- Si se agrega código de aplicación, actualizar esta sección con comandos de build/lint/test y arquitectura real.
+
+## Usar las skills instaladas
+
+Este proyecto tiene skills disponibles vía Skill tool — usarlas en vez de reinventar el trabajo a mano cuando apliquen. **Antes de responder cualquier pedido en este repo, revisar primero si alguna skill de la lista de abajo aplica, e invocarla.**
+
+- **vercel:nextjs** — recomendaciones de Next.js 15, app router, server/client components, performance.
+- **vercel:ai-architect** — para diseñar features complejas (integraciones, patrones de datos, flujos, checkout híbrido).
+- **vercel:deploy** — para hacer deploy a Vercel una vez que haya código.
+- **run** — para levantar el dev server (`npm run dev`) y probar la app localmente.
+- **webapp-testing** — QA automatizado con Playwright (end-to-end testing).
+- **code-review** / **security-review** — antes de mergear cambios de código (especialmente auth, SQL, validaciones).
+- **frontend-design** — dirección visual (catálogo, cards, filtros, checkout híbrido).
+- **gstack-qa** — QA sistemático e2e una vez que esté el MVP.
+- **gstack-browse** — browser headless rápido para probar.
+- **xlsx** — conversión de `JMRACIONES A - Precios y Descuentos.pdf` a SQL dump.
+- **doc-coauthoring** — redacción de documentación.
+- **init** — regenerar CLAUDE.md si es necesario.
+
+No asumir skills que no estén en la lista de skills disponibles de la sesión — confirmar antes de invocar una.
