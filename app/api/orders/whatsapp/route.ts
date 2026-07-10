@@ -1,134 +1,152 @@
 /**
- * POST /api/orders/whatsapp — Crear orden desde WhatsApp
- * Llamado por n8n webhook cuando cliente envía mensaje
- * Status inicial: "pending_payment" (esperando confirmación manual del admin)
+ * POST /api/orders/whatsapp — Crear orden y enviar a WhatsApp
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { seedProductVariants } from "@/lib/seed-products";
+import { supabase, supabaseAdmin } from "@/lib/supabase";
+import type { CartItem } from "@/lib/types";
 
-const createOrderSchema = z.object({
-  items: z.array(
-    z.object({
-      variant_id: z.number().int().positive(),
-      quantity: z.number().int().positive(),
-    })
-  ),
-  payment_method: z.enum(["cash", "transfer"]),
-  address: z.string().min(5),
-  phone: z.string().optional(),
-  customer_name: z.string().optional(),
-});
-
-// Generar orden code: ORD-001234
-function generateOrderCode() {
-  const randomNum = Math.floor(Math.random() * 100000);
-  return `ORD-${randomNum.toString().padStart(6, "0")}`;
+interface OrderRequest {
+  items: CartItem[];
+  address_id: number;
+  discount_code?: string;
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { items, payment_method, address, phone, customer_name } =
-      createOrderSchema.parse(body);
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
 
-    // Validar items
-    const validatedItems = items.map((item) => {
-      const variant = seedProductVariants.find((v) => v.id === item.variant_id);
-
-      if (!variant) {
-        throw new Error(`Variant ${item.variant_id} not found`);
-      }
-
-      if (variant.stock < item.quantity) {
-        throw new Error(
-          `Insufficient stock for variant ${item.variant_id}. Available: ${variant.stock}`
-        );
-      }
-
-      return {
-        variant_id: item.variant_id,
-        quantity: item.quantity,
-        unit_price: variant.price,
-        total: variant.price * item.quantity,
-      };
-    });
-
-    // Calcular totales
-    const subtotal = validatedItems.reduce((sum, item) => sum + item.total, 0);
-    let total = subtotal;
-    let discount_applied = 0;
-
-    // Descuento por cantidad: 3+ unidades = 10%
-    const qty_discount_applies = validatedItems.some((i) => i.quantity >= 3);
-    if (qty_discount_applies) {
-      const quantityDiscountAmount = Math.round((total * 10) / 100);
-      discount_applied += quantityDiscountAmount;
-      total -= quantityDiscountAmount;
+    if (!session?.user) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
     }
 
-    const orderCode = generateOrderCode();
+    const body: OrderRequest = await request.json();
 
-    // En producción: guardar a Supabase
-    // const { data: order, error } = await supabase
-    //   .from("orders")
-    //   .insert({
-    //     order_code: orderCode,
-    //     status: "pending_payment",
-    //     total,
-    //     subtotal,
-    //     discount_applied,
-    //     payment_method,
-    //     shipping_address: address,
-    //     whatsapp_confirmed: false,
-    //   })
-    //   .select()
-    //   .single();
-
-    // Simular respuesta de orden creada
-    const createdOrder = {
-      id: Math.floor(Math.random() * 1000000),
-      order_code: orderCode,
-      status: "pending_payment",
-      total,
-      subtotal,
-      discount_applied,
-      payment_method,
-      shipping_address: address,
-      whatsapp_confirmed: false,
-      items: validatedItems,
-      customer_name,
-      customer_phone: phone,
-      created_at: new Date().toISOString(),
-    };
-
-    console.log("Order created from WhatsApp:", createdOrder);
-
-    return NextResponse.json({
-      success: true,
-      data: createdOrder,
-      message: `Orden ${orderCode} creada. Espera confirmación por WhatsApp.`,
-    });
-  } catch (error) {
-    if (error instanceof z.ZodError) {
+    if (!body.items || body.items.length === 0) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Invalid order data",
-          details: error.errors,
-        },
+        { error: "Empty cart" },
         { status: 400 }
       );
     }
 
-    const message = error instanceof Error ? error.message : "Failed to create order";
+    // Validar dirección
+    const { data: address, error: addressError } = await supabase
+      .from("user_addresses")
+      .select("*")
+      .eq("id", body.address_id)
+      .eq("user_id", session.user.id)
+      .single();
+
+    if (addressError || !address) {
+      return NextResponse.json(
+        { error: "Invalid address" },
+        { status: 400 }
+      );
+    }
+
+    const admin = supabaseAdmin();
+    let subtotal = 0;
+    const orderItems = [];
+
+    for (const item of body.items) {
+      const { data: variant, error: variantError } = await supabase
+        .from("product_variants")
+        .select("price, product_id")
+        .eq("id", item.variant_id)
+        .single();
+
+      if (variantError || !variant) {
+        return NextResponse.json(
+          { error: "Invalid product variant" },
+          { status: 400 }
+        );
+      }
+
+      const itemTotal = variant.price * item.quantity;
+      subtotal += itemTotal;
+
+      orderItems.push({
+        variant_id: item.variant_id,
+        quantity: item.quantity,
+        unit_price: variant.price,
+        total: itemTotal,
+      });
+    }
+
+    const discountAmount = 0;
+    const total = subtotal - discountAmount;
+    const orderCode = `ORD-${Date.now()}`;
+
+    const { data: order, error: orderError } = await admin
+      .from("orders")
+      .insert({
+        order_code: orderCode,
+        user_id: session.user.id,
+        status: "pending_payment",
+        subtotal,
+        discount_applied: discountAmount,
+        total,
+        payment_method: "whatsapp",
+        shipping_address: `${address.address}, ${address.city} ${address.postal_code}`,
+        whatsapp_confirmed: false,
+      })
+      .select()
+      .single();
+
+    if (orderError) {
+      return NextResponse.json(
+        { error: orderError.message },
+        { status: 400 }
+      );
+    }
+
+    const itemsWithOrderId = orderItems.map((item) => ({
+      ...item,
+      order_id: order.id,
+    }));
+
+    const { error: itemsError } = await admin
+      .from("order_items")
+      .insert(itemsWithOrderId);
+
+    if (itemsError) {
+      await admin.from("orders").delete().eq("id", order.id);
+      return NextResponse.json(
+        { error: itemsError.message },
+        { status: 400 }
+      );
+    }
+
+    const user = session.user;
+    const adminPhone = process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "5989123456";
+    const message = encodeURIComponent(
+      `Nueva orden: ${orderCode}\nTotal: $${total.toLocaleString()}`
+    );
+    const whatsappLink = `https://wa.me/${adminPhone}?text=${message}`;
+
     return NextResponse.json(
       {
-        success: false,
-        error: message,
+        success: true,
+        data: {
+          order_id: order.id,
+          order_code: order.order_code,
+          total: order.total,
+          payment_method: "whatsapp",
+          whatsapp_link: whatsappLink,
+        },
       },
-      { status: 400 }
+      { status: 201 }
+    );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Internal error";
+    return NextResponse.json(
+      { error: message },
+      { status: 500 }
     );
   }
 }

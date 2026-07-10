@@ -1,0 +1,109 @@
+/**
+ * UserMenu — Dropdown de usuario autenticado en el header
+ * Muestra avatar, email y opciones de perfil/logout
+ */
+
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
+import { useAuth } from "@/hooks/useAuth";
+
+export function UserMenu() {
+  const { user, logout, isLoading } = useAuth();
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        menuRef.current &&
+        !menuRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  if (isLoading || !user) {
+    return null;
+  }
+
+  const handleLogout = async () => {
+    await logout();
+    setIsOpen(false);
+  };
+
+  // Obtener la inicial del email para el avatar
+  const initial = user.email?.[0].toUpperCase() || "U";
+
+  return (
+    <div ref={menuRef} className="relative">
+      {/* Avatar Button */}
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex items-center gap-2 text-gray-700 hover:text-lime-500 transition-colors focus:outline-none"
+        aria-label="Menú de usuario"
+      >
+        <div className="w-8 h-8 rounded-full bg-lime-500 text-gray-900 flex items-center justify-center font-semibold text-sm">
+          {initial}
+        </div>
+        <span className="hidden sm:inline text-sm font-medium truncate max-w-xs">
+          {user.email}
+        </span>
+      </button>
+
+      {/* Dropdown Menu */}
+      {isOpen && (
+        <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50 overflow-hidden">
+          <div className="px-4 py-3 border-b border-gray-200">
+            <p className="text-xs text-gray-500 uppercase tracking-wider">
+              Sesión
+            </p>
+            <p className="text-sm font-medium text-gray-900 truncate">
+              {user.email}
+            </p>
+          </div>
+
+          <nav className="py-2">
+            <Link
+              href="/profile"
+              onClick={() => setIsOpen(false)}
+              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              👤 Mi Perfil
+            </Link>
+
+            <Link
+              href="/orders"
+              onClick={() => setIsOpen(false)}
+              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              📦 Mis Órdenes
+            </Link>
+
+            <Link
+              href="/settings"
+              onClick={() => setIsOpen(false)}
+              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              ⚙️ Configuración
+            </Link>
+          </nav>
+
+          <div className="border-t border-gray-200 py-2">
+            <button
+              onClick={handleLogout}
+              className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+            >
+              🚪 Cerrar Sesión
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

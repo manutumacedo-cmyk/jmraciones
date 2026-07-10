@@ -9,7 +9,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/hooks/useCart";
 import { seedProductVariants, seedProducts } from "@/lib/seed-products";
-import { WhatsAppCheckout } from "./WhatsAppCheckout";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -26,7 +25,6 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   } = useCart();
 
   const [isMounted, setIsMounted] = useState(false);
-  const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
@@ -188,16 +186,9 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             </div>
 
             {/* Checkout Buttons */}
-            <button
-              onClick={() => setIsWhatsAppModalOpen(true)}
-              className="btn-primary w-full"
-            >
-              💬 Continuar a WhatsApp
-            </button>
-
-            <Link href="/checkout/mercadopago" onClick={onClose}>
-              <button className="btn-secondary w-full">
-                💳 Pagar con MercadoPago
+            <Link href="/checkout" onClick={onClose}>
+              <button className="btn-primary w-full">
+                💬 Continuar a Checkout
               </button>
             </Link>
 
@@ -207,17 +198,6 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             >
               Seguir comprando
             </button>
-
-            {/* WhatsApp Checkout Modal */}
-            <WhatsAppCheckout
-              isOpen={isWhatsAppModalOpen}
-              onClose={() => {
-                setIsWhatsAppModalOpen(false);
-                onClose(); // Cerrar el drawer también
-              }}
-              items={items}
-              total={totalPrice}
-            />
           </div>
         )}
       </div>

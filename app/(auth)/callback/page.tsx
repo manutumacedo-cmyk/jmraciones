@@ -1,0 +1,47 @@
+/**
+ * /auth/callback — Maneja OAuth callback desde Supabase
+ * Redirige automáticamente después de autenticar
+ */
+
+"use client";
+
+import { useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { supabaseAuth } from "@/lib/auth-client";
+
+export default function CallbackPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const handleCallback = async () => {
+      try {
+        // Supabase maneja automáticamente la URL con el token
+        const { data, error } = await supabaseAuth.auth.getSession();
+
+        if (error || !data.session) {
+          router.push("/auth/login?error=auth_failed");
+          return;
+        }
+
+        // Redirigir a donde venía o a /catalog
+        const redirect = searchParams.get("redirect") || "/catalog";
+        router.push(redirect);
+      } catch (err) {
+        console.error("Error en callback:", err);
+        router.push("/auth/login?error=callback_error");
+      }
+    };
+
+    handleCallback();
+  }, [router, searchParams]);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="text-center">
+        <div className="w-12 h-12 rounded-full bg-lime-100 animate-pulse mx-auto mb-4" />
+        <p className="text-gray-600">Completando autenticación...</p>
+      </div>
+    </div>
+  );
+}

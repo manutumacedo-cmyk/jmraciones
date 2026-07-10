@@ -91,7 +91,7 @@ export function AnnouncementCarousel() {
           </button>
 
           {/* Slide Content */}
-          <div className="flex-1 text-center animate-fade-in">
+          <div className="flex-1 text-center transition-opacity duration-base">
             <div className="text-4xl mb-2">{current.emoji}</div>
             <h3 className="font-display text-xl font-bold mb-1">
               {current.title}
