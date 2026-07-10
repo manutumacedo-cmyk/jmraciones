@@ -1,63 +1,67 @@
+/* ============================================
+   GOOGLE FONTS IMPORT
+   ============================================ */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.6%;
+/* ============================================
+   JMRACIONES DESIGN TOKENS
+   ============================================ */
+:root {
+  /* --- Color: verde (identidad, anclado al logo actual) --- */
+  --color-forest-900: #142A18;
+  --color-forest-700: #1E3D22;
+  --color-forest-600: #2A4F2E;
 
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.6%;
+  /* --- Color: lima (acento / CTA principal) --- */
+  --color-lime-500: #A8D93B;
+  --color-lime-600: #93C42C;
+  --color-lime-100: #EAF5D0;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.6%;
+  /* --- Color: marigold (acento de precio/oferta) --- */
+  --color-marigold-500: #E8A23A;
+  --color-marigold-600: #D18F26;
 
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
+  /* --- Neutros --- */
+  --color-cream-50: #FAF8F2;
+  --color-white: #FFFFFF;
+  --color-ink-900: #1A1D16;
+  --color-ink-500: #5C6355;
+  --color-ink-200: #DCE0D4;
 
-    --accent: 0 0% 9.019%;
-    --accent-foreground: 0 0% 98%;
+  /* --- Estados --- */
+  --color-success: #2A7D3B;
+  --color-danger: #C0392B;
+  --color-warning: #E8A23A;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+  /* --- Espaciado --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-10: 64px;
 
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.6%;
+  /* --- Radios --- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
 
-    --radius: 0.5rem;
+  /* --- Sombras --- */
+  --shadow-card: 0 1px 3px rgba(20, 42, 24, 0.08), 0 1px 2px rgba(20, 42, 24, 0.06);
+  --shadow-card-hover: 0 8px 20px rgba(20, 42, 24, 0.12);
+  --shadow-drawer: -8px 0 24px rgba(20, 42, 24, 0.18);
 
-    --primary: 210 100% 50%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 240 10% 50%;
-    --secondary-foreground: 0 0% 100%;
-  }
-
-  .dark {
-    --background: 0 0% 3.6%;
-    --foreground: 0 0% 98%;
-
-    --card: 0 0% 10%;
-    --card-foreground: 0 0% 98%;
-
-    --popover: 0 0% 10%;
-    --popover-foreground: 0 0% 98%;
-
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-
-    --accent: 0 0% 98%;
-    --accent-foreground: 0 0% 9.019%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.3%;
-  }
+  /* --- Transiciones --- */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
 }
 
 @layer base {
@@ -65,7 +69,187 @@
     @apply border-border;
   }
 
+  html {
+    @apply scroll-smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-cream-50 text-ink-900 font-body;
+    color: var(--color-ink-900);
+    background-color: var(--color-cream-50);
+  }
+
+  h1 {
+    @apply font-display text-6xl font-black tracking-tight;
+  }
+
+  h2 {
+    @apply font-display text-4xl font-bold;
+  }
+
+  h3 {
+    @apply font-display text-2xl font-semibold;
+  }
+
+  h4 {
+    @apply font-body text-xl font-semibold;
+  }
+
+  p {
+    @apply font-body text-base leading-relaxed;
+  }
+
+  a {
+    @apply text-lime-500 hover:text-lime-600 transition-colors duration-base;
+  }
+}
+
+/* ============================================
+   KEYFRAME ANIMATIONS
+   ============================================ */
+
+@keyframes ripple {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 5px var(--color-lime-500), inset 0 0 5px rgba(168, 217, 59, 0.1);
+  }
+  50% {
+    box-shadow: 0 0 20px var(--color-lime-500), inset 0 0 10px rgba(168, 217, 59, 0.2);
+  }
+}
+
+@keyframes scroll-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rotate-subtle {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-2deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes pulse-badge {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@layer components {
+  /* Botones */
+  .btn-primary {
+    @apply bg-lime-500 text-forest-900 font-semibold px-6 py-3 rounded-md hover:bg-lime-600 transition-all duration-base active:scale-95 relative overflow-hidden;
+    min-height: 48px;
+  }
+
+  .btn-primary:hover {
+    animation: glow 1.5s ease-in-out infinite;
+  }
+
+  .btn-secondary {
+    @apply bg-forest-700 text-white font-semibold px-6 py-3 rounded-md hover:bg-forest-600 transition-all duration-base active:scale-95 relative overflow-hidden;
+    min-height: 48px;
+  }
+
+  .btn-secondary:hover {
+    animation: glow 1.5s ease-in-out infinite;
+  }
+
+  .btn-tertiary {
+    @apply bg-transparent border-2 border-forest-700 text-forest-700 font-semibold px-6 py-3 rounded-md hover:bg-forest-700 hover:text-white transition-all duration-base active:scale-95;
+    min-height: 48px;
+  }
+
+  .btn-ghost {
+    @apply text-forest-700 hover:bg-lime-100 px-4 py-2 rounded-md transition-all duration-base;
+  }
+
+  /* Tarjetas con scroll reveal */
+  .card {
+    @apply bg-white rounded-lg shadow-card hover:shadow-card-hover transition-all duration-base p-6;
+    animation: scroll-reveal 0.6s ease-out forwards;
+    opacity: 0;
+  }
+
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.2s; }
+  .card:nth-child(3) { animation-delay: 0.3s; }
+  .card:nth-child(4) { animation-delay: 0.4s; }
+  .card:nth-child(n+5) { animation-delay: 0.5s; }
+
+  .card-sm {
+    @apply bg-white rounded-md shadow-card hover:shadow-card-hover transition-shadow duration-base p-4;
+  }
+
+  /* Badges */
+  .badge-discount {
+    @apply inline-block bg-marigold-500 text-forest-900 text-xs font-bold px-3 py-1 rounded-full;
+    animation: pulse-badge 2s ease-in-out infinite;
+  }
+
+  .badge-success {
+    @apply inline-block bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full;
+  }
+
+  .badge-danger {
+    @apply inline-block bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full;
+  }
+
+  /* Inputs */
+  .input-base {
+    @apply w-full px-4 py-2 border border-ink-200 rounded-md bg-white text-ink-900 placeholder-ink-500 focus:outline-none focus:ring-2 focus:ring-lime-500 focus:border-transparent transition-all duration-fast;
+  }
+
+  /* Divider */
+  .divider {
+    @apply h-px bg-ink-200;
+  }
+
+  /* Toast Notification */
+  .toast-notification {
+    animation: slide-in 0.3s ease-out forwards, fade-out 0.4s ease-out 3s forwards;
+  }
+
+  /* Rotating Discount Badge */
+  .badge-rotating {
+    animation: rotate-subtle 2s ease-in-out infinite;
   }
 }

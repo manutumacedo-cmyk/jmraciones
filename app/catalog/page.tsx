@@ -1,19 +1,87 @@
-export default function CatalogPage() {
-  return (
-    <main className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-20">
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">Catálogo</h1>
-        <p className="text-xl text-gray-600 mb-12">
-          Fase 2: Catálogo será implementado aquí con filtros por marca,
-          especie y etapa de vida.
-        </p>
+"use client";
 
-        <div className="bg-white p-8 rounded-lg shadow-md text-center">
-          <p className="text-gray-500">
-            ⏳ Catálogo en construcción...
-          </p>
+import { useState, useEffect } from "react";
+import { Header } from "@/components/Header";
+import { PromoStrip } from "@/components/PromoStrip";
+import { Hero } from "@/components/Hero";
+import { FilterBar } from "@/components/FilterBar";
+import { ProductGrid } from "@/components/ProductGrid";
+import { CartDrawer } from "@/components/CartDrawer";
+import { SocialProof } from "@/components/SocialProof";
+import type { Product, ProductVariant } from "@/lib/types";
+
+interface ProductWithVariants extends Product {
+  variants: ProductVariant[];
+}
+
+export default function CatalogPage() {
+  const [products, setProducts] = useState<ProductWithVariants[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<number>();
+  const [selectedBrand, setSelectedBrand] = useState<number>();
+  const [sortBy, setSortBy] = useState("newest");
+
+  // Cargar productos
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setIsLoading(true);
+      try {
+        const params = new URLSearchParams();
+        if (selectedCategory) params.set("category_id", String(selectedCategory));
+        if (selectedBrand) params.set("brand_id", String(selectedBrand));
+        params.set("sort", sortBy);
+
+        const response = await fetch(`/api/products?${params}`);
+        const result = await response.json();
+
+        if (result.success) {
+          setProducts(result.data);
+        }
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [selectedCategory, selectedBrand, sortBy]);
+
+  return (
+    <>
+      <Header onCartClick={() => setIsCartOpen(true)} />
+      <PromoStrip />
+      <Hero />
+      <FilterBar
+        selectedCategory={selectedCategory}
+        selectedBrand={selectedBrand}
+        sortBy={sortBy}
+        onCategoryChange={setSelectedCategory}
+        onBrandChange={setSelectedBrand}
+        onSortChange={setSortBy}
+      />
+
+      <main className="bg-cream-50 min-h-screen py-12 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="mb-8">
+            <h2 className="font-display text-3xl font-bold text-forest-900 mb-2">
+              Catálogo
+            </h2>
+            <p className="text-ink-500">
+              {products.length} producto
+              {products.length !== 1 ? "s" : ""} disponible
+              {products.length !== 1 ? "s" : ""}
+            </p>
+          </div>
+
+          <ProductGrid products={products} isLoading={isLoading} />
         </div>
-      </div>
-    </main>
+      </main>
+
+      <SocialProof />
+
+      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+    </>
   );
 }

@@ -1,0 +1,276 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useCart } from "@/hooks/useCart";
+import { Header } from "@/components/Header";
+import { CartDrawer } from "@/components/CartDrawer";
+import { PriceStamp } from "@/components/PriceStamp";
+import { AddToCartNotification } from "@/components/AddToCartNotification";
+import type { Product, ProductVariant } from "@/lib/types";
+
+interface ProductDetail extends Product {
+  variants: ProductVariant[];
+}
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+export default function ProductDetailPage({ params: paramsPromise }: Props) {
+  const [product, setProduct] = useState<ProductDetail | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [quantity, setQuantity] = useState(1);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [addedToCart, setAddedToCart] = useState(false);
+  const [showNotification, setShowNotification] = useState(false);
+  const [slug, setSlug] = useState<string>("");
+
+  const { addItem } = useCart();
+
+  useEffect(() => {
+    (async () => {
+      const params = await paramsPromise;
+      setSlug(params.slug);
+    })();
+  }, [paramsPromise]);
+
+  useEffect(() => {
+    const fetchProduct = async () => {
+      if (!slug) return;
+      setIsLoading(true);
+      try {
+        const response = await fetch(`/api/products/${slug}`);
+        const result = await response.json();
+
+        if (result.success) {
+          const productData = result.data;
+          setProduct(productData);
+          if (productData.variants.length > 0) {
+            setSelectedVariant(productData.variants[0]);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching product:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProduct();
+  }, [slug]);
+
+  const handleAddToCart = () => {
+    if (selectedVariant) {
+      addItem(selectedVariant.id, quantity, selectedVariant.price);
+      setAddedToCart(true);
+      setShowNotification(true);
+      setTimeout(() => setAddedToCart(false), 2000);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <>
+        <Header onCartClick={() => setIsCartOpen(true)} />
+        <main className="min-h-screen bg-cream-50 flex items-center justify-center">
+          <p className="text-ink-500 text-lg">Cargando...</p>
+        </main>
+      </>
+    );
+  }
+
+  if (!product) {
+    return (
+      <>
+        <Header onCartClick={() => setIsCartOpen(true)} />
+        <main className="min-h-screen bg-cream-50 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-ink-500 text-lg mb-4">Producto no encontrado</p>
+            <Link href="/catalog" className="text-lime-500 hover:text-lime-600 font-semibold">
+              Volver al catálogo
+            </Link>
+          </div>
+        </main>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Header onCartClick={() => setIsCartOpen(true)} />
+
+      <main className="min-h-screen bg-cream-50 py-8 px-4">
+        <div className="max-w-4xl mx-auto">
+          {/* Breadcrumb */}
+          <div className="mb-8">
+            <Link href="/catalog" className="text-lime-500 hover:text-lime-600 font-semibold">
+              ← Volver al catálogo
+            </Link>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* Imagen */}
+            <div className="bg-lime-100 rounded-lg p-8 flex items-center justify-center min-h-96 sticky top-24">
+              <div className="text-9xl">{product.image_url}</div>
+            </div>
+
+            {/* Detalles */}
+            <div className="space-y-6">
+              {/* Marca */}
+              {product.brand && (
+                <div className="text-xs font-semibold text-ink-500 uppercase tracking-wider">
+                  {product.brand.name}
+                </div>
+              )}
+
+              {/* Nombre */}
+              <h1 className="font-display text-4xl font-black text-forest-900">
+                {product.name}
+              </h1>
+
+              {/* Descripción */}
+              {product.description && (
+                <p className="text-ink-500 text-lg leading-relaxed">
+                  {product.description}
+                </p>
+              )}
+
+              {/* Precio y stock */}
+              <div className="border-t border-b border-ink-200 py-6">
+                {selectedVariant && (
+                  <>
+                    <div className="mb-4">
+                      <PriceStamp price={selectedVariant.price} />
+                    </div>
+
+                    <div className={`text-sm font-semibold ${
+                      selectedVariant.stock > 5
+                        ? "text-success"
+                        : selectedVariant.stock > 0
+                          ? "text-warning"
+                          : "text-danger"
+                    }`}>
+                      {selectedVariant.stock > 5
+                        ? "✅ En stock"
+                        : selectedVariant.stock > 0
+                          ? `⚠️ Solo ${selectedVariant.stock} disponibles`
+                          : "❌ Agotado"}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {/* Variantes */}
+              {product.variants.length > 0 && (
+                <div>
+                  <label className="block text-sm font-semibold text-forest-900 mb-3">
+                    Presentación
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    {product.variants.map((variant) => (
+                      <button
+                        key={variant.id}
+                        onClick={() => setSelectedVariant(variant)}
+                        className={`p-4 rounded-lg border-2 transition-all ${
+                          selectedVariant?.id === variant.id
+                            ? "border-lime-500 bg-lime-50"
+                            : "border-ink-200 bg-white hover:border-ink-300"
+                        } ${variant.stock === 0 ? "opacity-50 cursor-not-allowed" : ""}`}
+                        disabled={variant.stock === 0}
+                      >
+                        <div className="font-semibold text-forest-900">
+                          {variant.name}
+                        </div>
+                        <div className="text-sm text-ink-500 mt-1">
+                          ${variant.price.toLocaleString()}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Cantidad */}
+              <div>
+                <label className="block text-sm font-semibold text-forest-900 mb-3">
+                  Cantidad
+                </label>
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    className="w-10 h-10 flex items-center justify-center bg-ink-200 text-ink-900 rounded-lg hover:bg-ink-300 text-xl font-bold"
+                  >
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    min="1"
+                    value={quantity}
+                    onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+                    className="input-base w-20 text-center text-lg font-semibold"
+                  />
+                  <button
+                    onClick={() => setQuantity(quantity + 1)}
+                    className="w-10 h-10 flex items-center justify-center bg-ink-200 text-ink-900 rounded-lg hover:bg-ink-300 text-xl font-bold"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* Botones de compra */}
+              <div className="space-y-3 pt-4">
+                <button
+                  onClick={handleAddToCart}
+                  disabled={!selectedVariant || selectedVariant.stock === 0}
+                  className={`btn-primary w-full text-lg py-4 ${
+                    selectedVariant?.stock === 0
+                      ? "opacity-50 cursor-not-allowed"
+                      : ""
+                  }`}
+                >
+                  {addedToCart ? "✅ Agregado al carrito" : "🛒 Agregar al carrito"}
+                </button>
+
+                <a
+                  href={`https://wa.me/5989123456?text=Hola! Quiero comprar: ${product.name} - ${selectedVariant?.name || ''}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <button className="btn-secondary w-full text-lg py-4">
+                    💬 Comprar por WhatsApp
+                  </button>
+                </a>
+
+                <button
+                  onClick={() => setIsCartOpen(true)}
+                  className="btn-tertiary w-full text-lg py-4"
+                >
+                  Ver carrito
+                </button>
+              </div>
+
+              {/* Info adicional */}
+              <div className="space-y-3 text-sm text-ink-500 bg-lime-50 p-4 rounded-lg">
+                <p>✅ Envíos a todo el país</p>
+                <p>💚 Marcas premium garantizadas</p>
+                <p>📱 Soporte por WhatsApp</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+
+      <AddToCartNotification
+        productName={product?.name || "Producto"}
+        quantity={quantity}
+        isVisible={showNotification}
+        onClose={() => setShowNotification(false)}
+      />
+    </>
+  );
+}
