@@ -235,7 +235,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                 </button>
 
                 <a
-                  href={`https://wa.me/5989123456?text=Hola! Quiero comprar: ${product.name} - ${selectedVariant?.name || ''}`}
+                  href={`https://wa.me/59891420496?text=Hola! Quiero comprar: ${product.name} - ${selectedVariant?.name || ''}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

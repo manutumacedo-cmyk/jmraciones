@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
     }
 
     const user = session.user;
-    const adminPhone = process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "5989123456";
+    const adminPhone = process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "59891420496";
     const message = encodeURIComponent(
       `Nueva orden: ${orderCode}\nTotal: $${total.toLocaleString()}`
     );

@@ -69,7 +69,7 @@ export function Header({ onCartClick }: HeaderProps) {
           <div className="flex items-center gap-4">
             {/* WhatsApp Button */}
             <a
-              href="https://wa.me/5989123456"
+              href="https://wa.me/59891420496"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:flex items-center gap-2 text-success hover:text-forest-700 transition-colors font-semibold text-sm"
