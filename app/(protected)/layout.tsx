@@ -4,23 +4,24 @@
 
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-import { useEffect } from "react";
 
 export default function ProtectedLayout({ children }: { children: ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
   const router = useRouter();
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   useEffect(() => {
-    // Si se verifica que NO está autenticado, redirigir a login
-    if (!isLoading && !isAuthenticated) {
+    // Solo redirigir si NO está loading Y NO hay usuario Y no estamos ya redirigiendo
+    if (!isLoading && !user && !isRedirecting) {
+      setIsRedirecting(true);
       router.push("/login");
     }
-  }, [isAuthenticated, isLoading, router]);
+  }, [user, isLoading, isRedirecting, router]);
 
-  // Mostrar loading mientras se verifica
+  // Mostrar loading mientras se verifica autenticación
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-cream-50">
@@ -29,11 +30,20 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  // Si no está autenticado, no renderizar nada (el useEffect ya redirigió)
-  if (!isAuthenticated) {
-    return null;
+  // Si no hay usuario y estamos redirigiendo, mostrar loading
+  if (!user && isRedirecting) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-cream-50">
+        <p className="text-ink-900">Redirigiendo...</p>
+      </div>
+    );
   }
 
-  // Si está autenticado, renderizar contenido
-  return children;
+  // Si hay usuario, renderizar contenido
+  if (user) {
+    return children;
+  }
+
+  // Fallback (no debería llegar aquí)
+  return null;
 }
