@@ -86,7 +86,7 @@ export function UserMenu() {
             </Link>
 
             <Link
-              href="/settings"
+              href="/account/settings"
               onClick={() => setIsOpen(false)}
               className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
             >
