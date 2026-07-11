@@ -115,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             },
             emailRedirectTo: `${
               typeof window !== "undefined" ? window.location.origin : ""
-            }/auth/callback`,
+            }/callback`,
           },
         });
 
@@ -138,7 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         options: {
           redirectTo: `${
             typeof window !== "undefined" ? window.location.origin : ""
-          }/auth/callback`,
+          }/callback`,
         },
       });
 
