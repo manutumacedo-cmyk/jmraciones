@@ -51,15 +51,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           data: { session },
         } = await supabaseAuth.auth.getSession();
 
+        console.log("[AuthContext] getSession result:", session ? "HAS SESSION" : "NO SESSION");
+
         if (isMounted) {
           if (session?.user) {
+            console.log("[AuthContext] setUser from getSession:", session.user.email);
             setUser(session.user);
           } else {
             // Si no hay sesión, intenta obtener el usuario actual
             // (más confiable que getSession en algunos casos)
+            console.log("[AuthContext] Trying getUser()...");
             const { data: { user } } = await supabaseAuth.auth.getUser();
             if (user) {
+              console.log("[AuthContext] setUser from getUser:", user.email);
               setUser(user);
+            } else {
+              console.log("[AuthContext] No user found");
             }
           }
         }
@@ -67,6 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.error("Error inicializando sesión:", err);
       } finally {
         if (isMounted) {
+          console.log("[AuthContext] setIsLoading(false)");
           setIsLoading(false);
         }
       }
