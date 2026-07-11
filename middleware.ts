@@ -7,8 +7,8 @@ import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient, serialize } from "@supabase/ssr";
 import type { Database } from "@/lib/database.types";
 
-// Rutas que requieren autenticación de cliente
-const PROTECTED_ROUTES = ["/checkout", "/profile", "/orders"];
+// Rutas que requieren autenticación de cliente (validadas en layout, no aquí)
+const PROTECTED_ROUTES = [];
 
 // Rutas que requieren admin
 const ADMIN_ROUTES = ["/admin"];
