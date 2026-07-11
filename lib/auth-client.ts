@@ -20,16 +20,27 @@ if (!supabaseUrl || !supabaseKey) {
  * Incluye persistencia de sesión y auto-refresh
  */
 export const createAuthClient = () => {
+  const isBrowser = typeof window !== "undefined";
+
   return createClient<Database>(supabaseUrl, supabaseKey, {
     auth: {
-      persistSession: true,
+      persistSession: isBrowser,
       autoRefreshToken: true,
       detectSessionInUrl: true,
-      storageKey: "jmraciones-auth",
-      storage: typeof window !== "undefined" ? window.localStorage : undefined,
+      storage: isBrowser ? window.localStorage : undefined,
     },
   });
 };
 
 // Singleton para uso en client components
-export const supabaseAuth = createAuthClient();
+let supabaseAuthInstance: ReturnType<typeof createAuthClient> | null = null;
+
+export const getSupabaseAuth = () => {
+  if (!supabaseAuthInstance) {
+    supabaseAuthInstance = createAuthClient();
+  }
+  return supabaseAuthInstance;
+};
+
+// Para compatibilidad con código existente
+export const supabaseAuth = getSupabaseAuth();
