@@ -42,22 +42,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // INICIALIZAR SESIÓN AL MONTAR
   // =========================================================================
   useEffect(() => {
+    let isMounted = true;
+
     const initSession = async () => {
       try {
-        // Obtener sesión actual
+        // Primero, obtener la sesión actual
         const {
           data: { session },
         } = await supabaseAuth.auth.getSession();
 
-        if (session?.user) {
-          setUser(session.user);
-          // TODO: Cargar datos del usuario desde tabla 'users'
-          // por ahora solo usamos la sesión de Auth
+        if (isMounted) {
+          if (session?.user) {
+            setUser(session.user);
+          } else {
+            // Si no hay sesión, intenta obtener el usuario actual
+            // (más confiable que getSession en algunos casos)
+            const { data: { user } } = await supabaseAuth.auth.getUser();
+            if (user) {
+              setUser(user);
+            }
+          }
         }
       } catch (err) {
         console.error("Error inicializando sesión:", err);
       } finally {
-        setIsLoading(false);
+        if (isMounted) {
+          setIsLoading(false);
+        }
       }
     };
 
@@ -67,14 +78,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const {
       data: { subscription },
     } = supabaseAuth.auth.onAuthStateChange(async (event, session) => {
-      setUser(session?.user || null);
+      if (isMounted) {
+        setUser(session?.user || null);
 
-      if (!session?.user) {
-        setDbUser(null);
+        if (!session?.user) {
+          setDbUser(null);
+        }
       }
     });
 
     return () => {
+      isMounted = false;
       subscription.unsubscribe();
     };
   }, []);
