@@ -14,7 +14,7 @@ const PROTECTED_ROUTES = ["/checkout", "/profile", "/orders"];
 const ADMIN_ROUTES = ["/admin"];
 
 // Rutas de autenticación
-const AUTH_ROUTES = ["/auth/login", "/auth/signup", "/auth/callback"];
+const AUTH_ROUTES = ["/login", "/signup", "/callback"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -51,7 +51,7 @@ export async function middleware(request: NextRequest) {
   // Si accede a ruta protegida sin sesión → redirigir a login
   if (PROTECTED_ROUTES.some((route) => pathname.startsWith(route))) {
     if (!session) {
-      const loginUrl = new URL("/auth/login", request.url);
+      const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);
       return NextResponse.redirect(loginUrl);
     }
@@ -60,7 +60,7 @@ export async function middleware(request: NextRequest) {
   // Si accede a ruta admin sin sesión → redirigir a login
   if (ADMIN_ROUTES.some((route) => pathname.startsWith(route))) {
     if (!session) {
-      const loginUrl = new URL("/auth/login", request.url);
+      const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);
       return NextResponse.redirect(loginUrl);
     }
