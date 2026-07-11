@@ -1,0 +1,442 @@
+/**
+ * Admin Utils — Funciones y schemas de validación para admin
+ */
+
+import { z } from "zod";
+import type { Database } from "./database.types";
+import { supabaseAdmin } from "./supabase";
+
+// ============================================================================
+// SCHEMAS DE VALIDACIÓN
+// ============================================================================
+
+export const updateOrderStatusSchema = z.object({
+  order_id: z.number().positive("Order ID must be positive"),
+  new_status: z.enum([
+    "pending_payment",
+    "confirmed",
+    "paid",
+    "shipped",
+    "delivered",
+    "cancelled",
+  ] as const),
+  reason: z.string().optional(),
+});
+
+export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
+
+export const settingsUpdateSchema = z.object({
+  welcome_discount_enabled: z.boolean().optional(),
+  welcome_discount_percent: z.number().min(0).max(100).optional(),
+  admin_whatsapp: z
+    .string()
+    .regex(/^\+\d{1,15}$/, "WhatsApp number must start with + and contain only digits")
+    .optional(),
+  shipping_enabled: z.boolean().optional(),
+  free_shipping_threshold: z.number().min(0).optional(),
+  bank_name: z.string().optional(),
+  bank_account: z.string().optional(),
+  bank_account_holder: z.string().optional(),
+  bank_account_ci: z.string().optional(),
+  n8n_webhook_url: z.string().url("Must be a valid URL").optional(),
+});
+
+export type SettingsUpdateInput = z.infer<typeof settingsUpdateSchema>;
+
+// ============================================================================
+// ADMIN HELPERS
+// ============================================================================
+
+/**
+ * Obtener usuario actual y verificar que sea admin
+ */
+export async function getAdminUser(userId: string) {
+  const admin = supabaseAdmin();
+  const { data, error } = await admin
+    .from("users")
+    .select("*")
+    .eq("id", userId)
+    .single();
+
+  if (error || !data || data.role !== "admin") {
+    throw new Error("Unauthorized: admin access required");
+  }
+
+  return data;
+}
+
+/**
+ * Obtener órdenes con filtros y paginación
+ */
+export async function getOrders(
+  filters?: {
+    status?: string;
+    search?: string;
+    from_date?: string;
+    to_date?: string;
+    limit?: number;
+    offset?: number;
+  }
+) {
+  let query = supabaseAdmin()
+    .from("orders")
+    .select(
+      `
+      id,
+      order_code,
+      user_id,
+      status,
+      total,
+      subtotal,
+      discount_applied,
+      payment_method,
+      whatsapp_confirmed,
+      created_at,
+      updated_at,
+      users (
+        id,
+        email,
+        full_name,
+        phone
+      )
+    `,
+      { count: "exact" }
+    )
+    .order("created_at", { ascending: false });
+
+  if (filters?.status) {
+    query = query.eq("status", filters.status);
+  }
+
+  if (filters?.from_date) {
+    query = query.gte("created_at", filters.from_date);
+  }
+
+  if (filters?.to_date) {
+    query = query.lte("created_at", filters.to_date);
+  }
+
+  if (filters?.limit) {
+    query = query.limit(filters.limit);
+  }
+
+  if (filters?.offset) {
+    query = query.range(filters.offset, filters.offset + (filters.limit || 10) - 1);
+  }
+
+  const { data, error, count } = await query;
+
+  if (error) {
+    throw new Error(`Failed to fetch orders: ${error.message}`);
+  }
+
+  return { data, count: count || 0 };
+}
+
+/**
+ * Obtener orden con detalles completos
+ */
+export async function getOrderDetail(orderId: number) {
+  const admin = supabaseAdmin();
+
+  const { data: order, error: orderError } = await admin
+    .from("orders")
+    .select(
+      `
+      id,
+      order_code,
+      user_id,
+      status,
+      total,
+      subtotal,
+      discount_applied,
+      payment_method,
+      mp_payment_id,
+      whatsapp_confirmed,
+      shipping_address,
+      created_at,
+      updated_at,
+      users (
+        id,
+        email,
+        full_name,
+        phone
+      )
+    `
+    )
+    .eq("id", orderId)
+    .single();
+
+  if (orderError) {
+    throw new Error(`Failed to fetch order: ${orderError.message}`);
+  }
+
+  // Obtener items de la orden
+  const { data: items, error: itemsError } = await admin
+    .from("order_items")
+    .select(
+      `
+      id,
+      quantity,
+      unit_price,
+      total,
+      product_variants (
+        id,
+        sku,
+        name,
+        price,
+        attributes,
+        products (
+          id,
+          name,
+          slug,
+          image_url
+        )
+      )
+    `
+    )
+    .eq("order_id", orderId);
+
+  if (itemsError) {
+    throw new Error(`Failed to fetch order items: ${itemsError.message}`);
+  }
+
+  // Obtener historial de status
+  const { data: history, error: historyError } = await admin
+    .from("order_status_history")
+    .select(
+      `
+      id,
+      old_status,
+      new_status,
+      changed_at,
+      reason,
+      users (
+        id,
+        full_name,
+        email
+      )
+    `
+    )
+    .eq("order_id", orderId)
+    .order("changed_at", { ascending: false });
+
+  if (historyError) {
+    throw new Error(`Failed to fetch order history: ${historyError.message}`);
+  }
+
+  return { order, items, history };
+}
+
+/**
+ * Actualizar status de orden y registrar en historial
+ */
+export async function updateOrderStatus(
+  orderId: number,
+  newStatus: string,
+  changedByUserId: string,
+  reason?: string
+) {
+  const admin = supabaseAdmin();
+
+  // Obtener status actual
+  const { data: order, error: orderError } = await admin
+    .from("orders")
+    .select("status")
+    .eq("id", orderId)
+    .single();
+
+  if (orderError || !order) {
+    throw new Error("Order not found");
+  }
+
+  const oldStatus = order.status;
+
+  // Actualizar status
+  const { error: updateError } = await admin
+    .from("orders")
+    .update({
+      status: newStatus,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", orderId);
+
+  if (updateError) {
+    throw new Error(`Failed to update order: ${updateError.message}`);
+  }
+
+  // Registrar en historial
+  const { error: historyError } = await admin
+    .from("order_status_history")
+    .insert({
+      order_id: orderId,
+      old_status: oldStatus,
+      new_status: newStatus,
+      changed_by: changedByUserId,
+      reason: reason || null,
+      changed_at: new Date().toISOString(),
+    });
+
+  if (historyError) {
+    throw new Error(`Failed to record status change: ${historyError.message}`);
+  }
+
+  return { oldStatus, newStatus };
+}
+
+/**
+ * Obtener estadísticas del dashboard
+ */
+export async function getAdminStatistics() {
+  const admin = supabaseAdmin();
+
+  // Órdenes pagadas (último 30 días)
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+  const { data: paidOrders, error: paidError } = await admin
+    .from("orders")
+    .select("total", { count: "exact" })
+    .eq("status", "paid")
+    .gte("created_at", thirtyDaysAgo.toISOString());
+
+  const totalRevenue = (paidOrders || []).reduce(
+    (sum, order: any) => sum + order.total,
+    0
+  );
+
+  // Órdenes pendientes
+  const { count: pendingCount, error: pendingError } = await admin
+    .from("orders")
+    .select("id", { count: "exact" })
+    .eq("status", "pending_payment");
+
+  // Órdenes confirmadas
+  const { count: confirmedCount, error: confirmedError } = await admin
+    .from("orders")
+    .select("id", { count: "exact" })
+    .eq("status", "confirmed");
+
+  // Total de órdenes
+  const { count: totalOrdersCount, error: totalError } = await admin
+    .from("orders")
+    .select("id", { count: "exact" });
+
+  return {
+    totalRevenue: totalRevenue || 0,
+    totalOrders: totalOrdersCount || 0,
+    pendingOrders: pendingCount || 0,
+    confirmedOrders: confirmedCount || 0,
+  };
+}
+
+/**
+ * Obtener configuración del admin
+ */
+export async function getSettings() {
+  const admin = supabaseAdmin();
+  const { data, error } = await admin.from("settings").select("*");
+
+  if (error) {
+    throw new Error(`Failed to fetch settings: ${error.message}`);
+  }
+
+  // Convertir a objeto
+  const settings: Record<string, string | boolean | number> = {};
+  (data || []).forEach((setting: any) => {
+    const key = setting.key;
+    let value: any = setting.value;
+
+    // Parsear valores especiales
+    if (value === "true") value = true;
+    if (value === "false") value = false;
+    if (!isNaN(value) && value !== "") value = Number(value);
+
+    settings[key] = value;
+  });
+
+  return settings;
+}
+
+/**
+ * Actualizar configuración del admin
+ */
+export async function updateSettings(
+  updates: Record<string, string | boolean | number>
+) {
+  const admin = supabaseAdmin();
+
+  // Actualizar cada setting
+  for (const [key, value] of Object.entries(updates)) {
+    const stringValue = String(value);
+    const { error } = await admin
+      .from("settings")
+      .upsert({
+        key,
+        value: stringValue,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("key", key);
+
+    if (error) {
+      throw new Error(`Failed to update setting ${key}: ${error.message}`);
+    }
+  }
+
+  return updates;
+}
+
+/**
+ * Enviar webhook a n8n (con retries)
+ */
+export async function sendN8nWebhook(
+  event: string,
+  data: Record<string, any>,
+  maxRetries = 3
+) {
+  // Obtener URL del webhook desde settings
+  const settings = await getSettings();
+  const webhookUrl = settings.n8n_webhook_url as string;
+
+  if (!webhookUrl) {
+    console.warn("n8n webhook URL not configured");
+    return { success: false, error: "Webhook URL not configured" };
+  }
+
+  const payload = {
+    event,
+    timestamp: new Date().toISOString(),
+    ...data,
+  };
+
+  let lastError: Error | null = null;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const response = await fetch(webhookUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      return { success: true };
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error(String(error));
+
+      // Backoff exponencial
+      if (attempt < maxRetries) {
+        const delay = Math.pow(2, attempt - 1) * 1000; // 1s, 2s, 4s
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    }
+  }
+
+  console.error(`Failed to send webhook after ${maxRetries} retries:`, lastError);
+  return { success: false, error: lastError?.message || "Unknown error" };
+}

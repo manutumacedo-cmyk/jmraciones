@@ -15,16 +15,27 @@ CREATE TABLE IF NOT EXISTS public.users (
   email VARCHAR(255) UNIQUE NOT NULL,
   full_name VARCHAR(255),
   phone VARCHAR(20),
+  role VARCHAR(20) DEFAULT 'customer',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE
 );
+
+CREATE INDEX idx_users_role ON public.users(role);
 
 ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users can read their own data" ON public.users
   FOR SELECT USING (auth.uid() = id);
 CREATE POLICY "Users can update their own data" ON public.users
   FOR UPDATE USING (auth.uid() = id);
+CREATE POLICY "Admins can read all users" ON public.users
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
+  );
+CREATE POLICY "Admins can update all users" ON public.users
+  FOR UPDATE USING (
+    EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
+  );
 
 -- ============================================================================
 -- CATEGORIES
@@ -183,6 +194,14 @@ CREATE POLICY "Users can read their own orders" ON public.orders
   FOR SELECT USING (user_id = auth.uid());
 CREATE POLICY "Users can create orders" ON public.orders
   FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
+CREATE POLICY "Admins can read all orders" ON public.orders
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
+  );
+CREATE POLICY "Admins can update all orders" ON public.orders
+  FOR UPDATE USING (
+    EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
+  );
 
 -- ============================================================================
 -- ORDER ITEMS
@@ -205,6 +224,42 @@ CREATE POLICY "Users can read their order items" ON public.order_items
     order_id IN (
       SELECT id FROM public.orders WHERE user_id = auth.uid()
     )
+  );
+CREATE POLICY "Admins can read all order items" ON public.order_items
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
+  );
+
+-- ============================================================================
+-- ORDER STATUS HISTORY (Audit Trail)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.order_status_history (
+  id SERIAL PRIMARY KEY,
+  order_id INT NOT NULL REFERENCES public.orders(id) ON DELETE CASCADE,
+  old_status VARCHAR(50),
+  new_status VARCHAR(50) NOT NULL,
+  changed_by UUID REFERENCES public.users(id) ON DELETE SET NULL,
+  changed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  reason TEXT
+);
+
+CREATE INDEX idx_order_status_history_order ON public.order_status_history(order_id);
+CREATE INDEX idx_order_status_history_changed_at ON public.order_status_history(changed_at);
+
+ALTER TABLE public.order_status_history ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Users can read their order status history" ON public.order_status_history
+  FOR SELECT USING (
+    order_id IN (
+      SELECT id FROM public.orders WHERE user_id = auth.uid()
+    )
+  );
+CREATE POLICY "Admins can read all order status history" ON public.order_status_history
+  FOR SELECT USING (
+    EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
+  );
+CREATE POLICY "Admins can insert order status history" ON public.order_status_history
+  FOR INSERT WITH CHECK (
+    EXISTS (SELECT 1 FROM public.users WHERE id = auth.uid() AND role = 'admin')
   );
 
 -- ============================================================================

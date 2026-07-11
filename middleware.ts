@@ -7,8 +7,11 @@ import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient, serialize } from "@supabase/ssr";
 import type { Database } from "@/lib/database.types";
 
-// Rutas que requieren autenticación
+// Rutas que requieren autenticación de cliente
 const PROTECTED_ROUTES = ["/checkout", "/profile", "/orders"];
+
+// Rutas que requieren admin
+const ADMIN_ROUTES = ["/admin"];
 
 // Rutas de autenticación
 const AUTH_ROUTES = ["/auth/login", "/auth/signup", "/auth/callback"];
@@ -51,6 +54,27 @@ export async function middleware(request: NextRequest) {
       const loginUrl = new URL("/auth/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);
       return NextResponse.redirect(loginUrl);
+    }
+  }
+
+  // Si accede a ruta admin sin sesión → redirigir a login
+  if (ADMIN_ROUTES.some((route) => pathname.startsWith(route))) {
+    if (!session) {
+      const loginUrl = new URL("/auth/login", request.url);
+      loginUrl.searchParams.set("redirect", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+
+    // Verificar que sea admin (role debe ser 'admin' en tabla users)
+    const { data: userData } = await supabase
+      .from("users")
+      .select("role")
+      .eq("id", session.user.id)
+      .single();
+
+    if (userData?.role !== "admin") {
+      // No es admin → redirigir a catalog
+      return NextResponse.redirect(new URL("/catalog", request.url));
     }
   }
 
