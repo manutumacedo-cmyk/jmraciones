@@ -1,43 +1,39 @@
 /**
- * Hook para obtener token de autenticación en admin
+ * Hook para obtener token de autenticación en admin.
+ * Redirige a /login si no hay sesión, para no duplicar esa lógica en cada página.
  */
 
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { useRouter } from "next/navigation";
+import { supabaseAuth } from "@/lib/auth-client";
 
 export function useAdminAuth() {
+  const router = useRouter();
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function getToken() {
       try {
         const {
           data: { session },
-          error: sessionError,
-        } = await supabase.auth.getSession();
+        } = await supabaseAuth.auth.getSession();
 
-        if (sessionError || !session) {
-          setError("Not authenticated");
-          setToken(null);
+        if (!session) {
+          router.push("/login");
           return;
         }
 
         setToken(session.access_token);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to get auth token"
-        );
       } finally {
         setIsLoading(false);
       }
     }
 
     getToken();
-  }, []);
+  }, [router]);
 
-  return { token, isLoading, error };
+  return { token, isLoading };
 }

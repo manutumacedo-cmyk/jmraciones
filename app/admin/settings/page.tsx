@@ -5,12 +5,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 import type { SettingsUpdateInput } from "@/lib/admin-utils";
 
 export default function AdminSettingsPage() {
-  const router = useRouter();
   const { token, isLoading: tokenLoading } = useAdminAuth();
   const [settings, setSettings] = useState<Record<string, any>>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -21,12 +19,7 @@ export default function AdminSettingsPage() {
   } | null>(null);
 
   useEffect(() => {
-    if (tokenLoading) return;
-
-    if (!token) {
-      router.push("/auth/login");
-      return;
-    }
+    if (tokenLoading || !token) return;
 
     async function loadSettings() {
       try {
@@ -53,7 +46,7 @@ export default function AdminSettingsPage() {
     }
 
     loadSettings();
-  }, [token, tokenLoading, router]);
+  }, [token, tokenLoading]);
 
   const handleSave = async () => {
     if (!token) {

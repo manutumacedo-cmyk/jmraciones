@@ -62,7 +62,7 @@ export default function ProfilePage() {
         <div className="text-center">
           <p className="mb-4">No estás autenticado</p>
           <Link
-            href="/auth/login"
+            href="/login"
             className="text-lime-500 hover:underline font-semibold"
           >
             Inicia sesión
@@ -128,7 +128,7 @@ export default function ProfilePage() {
                   </p>
                 </div>
 
-                <Link href="/settings">
+                <Link href="/account/settings">
                   <button className="mt-4 bg-lime-500 text-gray-900 font-semibold py-2 px-4 rounded-lg hover:bg-lime-600 transition-colors">
                     Editar Información
                   </button>
@@ -221,7 +221,7 @@ export default function ProfilePage() {
                 </Link>
 
                 <Link
-                  href="/settings"
+                  href="/account/settings"
                   className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
                 >
                   ⚙️ Configuración

@@ -1,5 +1,5 @@
 /**
- * /auth/login — Página de inicio de sesión
+ * /login — Página de inicio de sesión
  */
 
 "use client";
@@ -8,9 +8,9 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { AuthForm } from "@/components/AuthForm";
 import { useAuth } from "@/hooks/useAuth";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isAuthenticated, isLoading } = useAuth();
@@ -66,17 +66,31 @@ export default function LoginPage() {
         {/* Footer */}
         <div className="mt-8 text-center text-sm text-gray-600">
           ¿No tienes cuenta?{" "}
-          <Link href="/auth/signup" className="text-lime-500 hover:underline">
+          <Link href="/signup" className="text-lime-500 hover:underline">
             Regístrate aquí
           </Link>
         </div>
 
         <div className="mt-4 text-center text-sm text-gray-600">
-          <Link href="/auth/forgot-password" className="text-lime-500 hover:underline">
+          <Link href="/forgot-password" className="text-lime-500 hover:underline">
             ¿Olvidaste tu contraseña?
           </Link>
         </div>
       </div>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+          <div className="w-12 h-12 rounded-full bg-lime-100 animate-pulse" />
+        </div>
+      }
+    >
+      <LoginContent />
+    </Suspense>
   );
 }

@@ -1,5 +1,5 @@
 /**
- * /auth/signup — Página de registro
+ * /signup — Página de registro
  */
 
 "use client";
@@ -57,14 +57,14 @@ export default function SignupPage() {
         <AuthForm
           type="signup"
           onSuccess={() => {
-            router.push("/auth/check-email");
+            router.push("/check-email");
           }}
         />
 
         {/* Footer */}
         <div className="mt-8 text-center text-sm text-gray-600">
           ¿Ya tienes cuenta?{" "}
-          <Link href="/auth/login" className="text-lime-500 hover:underline">
+          <Link href="/login" className="text-lime-500 hover:underline">
             Inicia sesión
           </Link>
         </div>

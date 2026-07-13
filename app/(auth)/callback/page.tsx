@@ -1,15 +1,15 @@
 /**
- * /auth/callback — Maneja OAuth callback desde Supabase
+ * /callback — Maneja OAuth callback desde Supabase
  * Redirige automáticamente después de autenticar
  */
 
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseAuth } from "@/lib/auth-client";
 
-export default function CallbackPage() {
+function CallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -20,7 +20,7 @@ export default function CallbackPage() {
         const { data, error } = await supabaseAuth.auth.getSession();
 
         if (error || !data.session) {
-          router.push("/auth/login?error=auth_failed");
+          router.push("/login?error=auth_failed");
           return;
         }
 
@@ -29,7 +29,7 @@ export default function CallbackPage() {
         router.push(redirect);
       } catch (err) {
         console.error("Error en callback:", err);
-        router.push("/auth/login?error=callback_error");
+        router.push("/login?error=callback_error");
       }
     };
 
@@ -43,5 +43,19 @@ export default function CallbackPage() {
         <p className="text-gray-600">Completando autenticación...</p>
       </div>
     </div>
+  );
+}
+
+export default function CallbackPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+          <div className="w-12 h-12 rounded-full bg-lime-100 animate-pulse" />
+        </div>
+      }
+    >
+      <CallbackContent />
+    </Suspense>
   );
 }

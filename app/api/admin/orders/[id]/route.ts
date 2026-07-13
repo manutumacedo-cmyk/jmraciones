@@ -7,13 +7,15 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { getAdminUser, getOrderDetail } from "@/lib/admin-utils";
 
 interface RouteParams {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
+    const { id } = await params;
+
     // Obtener usuario actual
     const authHeader = request.headers.get("authorization");
     if (!authHeader) {
@@ -41,7 +43,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     // Verificar que sea admin
     await getAdminUser(user.id);
 
-    const orderId = Number(params.id);
+    const orderId = Number(id);
     if (isNaN(orderId)) {
       return NextResponse.json(
         { error: "Invalid order ID" },

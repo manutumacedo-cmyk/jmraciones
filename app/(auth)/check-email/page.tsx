@@ -1,5 +1,5 @@
 /**
- * /auth/check-email — Página después de signup
+ * /check-email — Página después de signup
  * Instruye al usuario a verificar su email
  */
 
@@ -72,7 +72,7 @@ export default function CheckEmailPage() {
             </button>
           </Link>
 
-          <Link href="/auth/login">
+          <Link href="/login">
             <button className="w-full bg-white text-gray-900 border border-gray-300 font-semibold py-2 rounded-lg hover:bg-gray-50 transition-colors">
               Volver a Login
             </button>

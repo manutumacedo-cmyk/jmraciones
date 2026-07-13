@@ -8,7 +8,7 @@ import { createServerClient, serialize } from "@supabase/ssr";
 import type { Database } from "@/lib/database.types";
 
 // Rutas que requieren autenticación de cliente (validadas en layout, no aquí)
-const PROTECTED_ROUTES = [];
+const PROTECTED_ROUTES: string[] = [];
 
 // Rutas que requieren admin
 const ADMIN_ROUTES = ["/admin"];

@@ -5,13 +5,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { AdminStats } from "@/components/AdminStats";
 import { OrdersTable } from "@/components/OrdersTable";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 
 export default function AdminDashboard() {
-  const router = useRouter();
   const { token, isLoading: tokenLoading } = useAdminAuth();
   const [stats, setStats] = useState({
     totalRevenue: 0,
@@ -23,12 +21,7 @@ export default function AdminDashboard() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (tokenLoading) return;
-
-    if (!token) {
-      router.push("/auth/login");
-      return;
-    }
+    if (tokenLoading || !token) return;
 
     async function loadData() {
       try {
@@ -62,7 +55,7 @@ export default function AdminDashboard() {
     }
 
     loadData();
-  }, [token, tokenLoading, router]);
+  }, [token, tokenLoading]);
 
   if (tokenLoading) {
     return (

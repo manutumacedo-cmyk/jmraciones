@@ -79,7 +79,7 @@ export default function CheckoutPage() {
         <div className="text-center">
           <p className="mb-4">Necesitas autenticarte para continuar</p>
           <Link
-            href="/auth/login?redirect=/checkout"
+            href="/login?redirect=/checkout"
             className="text-lime-500 hover:underline font-semibold"
           >
             Inicia sesión

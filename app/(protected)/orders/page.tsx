@@ -77,7 +77,7 @@ export default function OrdersPage() {
         <div className="text-center">
           <p className="mb-4">No estás autenticado</p>
           <Link
-            href="/auth/login"
+            href="/login"
             className="text-lime-500 hover:underline font-semibold"
           >
             Inicia sesión

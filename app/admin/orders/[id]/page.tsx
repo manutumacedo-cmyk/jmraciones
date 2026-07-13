@@ -4,19 +4,20 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { OrderDetailModal } from "@/components/OrderDetailModal";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 import type { OrderStatus } from "@/lib/types";
 
 interface OrderDetailPageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 export default function OrderDetailPage({ params }: OrderDetailPageProps) {
+  const { id } = use(params);
   const router = useRouter();
   const { token, isLoading: tokenLoading } = useAdminAuth();
   const [order, setOrder] = useState<any>(null);
@@ -27,16 +28,11 @@ export default function OrderDetailPage({ params }: OrderDetailPageProps) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (tokenLoading) return;
-
-    if (!token) {
-      router.push("/auth/login");
-      return;
-    }
+    if (tokenLoading || !token) return;
 
     async function loadOrderDetail() {
       try {
-        const response = await fetch(`/api/admin/orders/${params.id}`, {
+        const response = await fetch(`/api/admin/orders/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -57,7 +53,7 @@ export default function OrderDetailPage({ params }: OrderDetailPageProps) {
     }
 
     loadOrderDetail();
-  }, [params.id, token, tokenLoading, router]);
+  }, [id, token, tokenLoading, router]);
 
   const handleStatusChange = async (newStatus: OrderStatus, reason: string) => {
     if (!token) {
@@ -68,7 +64,7 @@ export default function OrderDetailPage({ params }: OrderDetailPageProps) {
     setIsUpdating(true);
     try {
       const response = await fetch(
-        `/api/admin/orders/${params.id}/status`,
+        `/api/admin/orders/${id}/status`,
         {
           method: "PATCH",
           headers: {
@@ -87,7 +83,7 @@ export default function OrderDetailPage({ params }: OrderDetailPageProps) {
       }
 
       // Recarga el detalle
-      const reloadResponse = await fetch(`/api/admin/orders/${params.id}`, {
+      const reloadResponse = await fetch(`/api/admin/orders/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

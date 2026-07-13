@@ -5,12 +5,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { OrdersTable } from "@/components/OrdersTable";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 
 export default function AdminOrdersPage() {
-  const router = useRouter();
   const { token, isLoading: tokenLoading } = useAdminAuth();
   const [orders, setOrders] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -24,12 +22,7 @@ export default function AdminOrdersPage() {
   const offset = (page - 1) * limit;
 
   useEffect(() => {
-    if (tokenLoading) return;
-
-    if (!token) {
-      router.push("/auth/login");
-      return;
-    }
+    if (tokenLoading || !token) return;
 
     async function loadOrders() {
       setIsLoading(true);
@@ -62,7 +55,7 @@ export default function AdminOrdersPage() {
     }
 
     loadOrders();
-  }, [token, tokenLoading, statusFilter, fromDate, toDate, page, router]);
+  }, [token, tokenLoading, statusFilter, fromDate, toDate, page]);
 
   const totalPages = Math.ceil(totalCount / limit);
 
