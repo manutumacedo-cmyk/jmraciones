@@ -5,8 +5,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
 import {
   BarChart3,
@@ -23,13 +22,8 @@ interface AdminLayoutProps {
 }
 
 export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
-  const router = useRouter();
+  const { logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  async function handleLogout() {
-    await supabase.auth.signOut();
-    router.push("/");
-  }
 
   const navItems = [
     {
@@ -94,7 +88,7 @@ export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
           {/* Footer */}
           <div className="border-t border-gray-800 p-6">
             <button
-              onClick={handleLogout}
+              onClick={logout}
               className="flex w-full items-center space-x-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 transition-colors"
             >
               <LogOut size={20} />
