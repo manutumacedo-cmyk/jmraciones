@@ -67,6 +67,42 @@ export type Database = {
         }
         Relationships: []
       }
+      banners: {
+        Row: {
+          created_at: string
+          id: number
+          image_url: string
+          is_active: boolean
+          link_url: string | null
+          sort_order: number
+          subtitle: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          image_url: string
+          is_active?: boolean
+          link_url?: string | null
+          sort_order?: number
+          subtitle?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          image_url?: string
+          is_active?: boolean
+          link_url?: string | null
+          sort_order?: number
+          subtitle?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       brands: {
         Row: {
           created_at: string | null
@@ -353,34 +389,40 @@ export type Database = {
           attributes: Json | null
           created_at: string | null
           id: number
+          image_url: string | null
           name: string
           price: number
           product_id: number
           sku: string
           stock: number | null
           updated_at: string | null
+          weight_kg: number | null
         }
         Insert: {
           attributes?: Json | null
           created_at?: string | null
           id?: number
+          image_url?: string | null
           name: string
           price: number
           product_id: number
           sku: string
           stock?: number | null
           updated_at?: string | null
+          weight_kg?: number | null
         }
         Update: {
           attributes?: Json | null
           created_at?: string | null
           id?: number
+          image_url?: string | null
           name?: string
           price?: number
           product_id?: number
           sku?: string
           stock?: number | null
           updated_at?: string | null
+          weight_kg?: number | null
         }
         Relationships: [
           {
@@ -405,6 +447,7 @@ export type Database = {
           name: string
           sku: string | null
           slug: string
+          tags: string[]
           updated_at: string | null
         }
         Insert: {
@@ -419,6 +462,7 @@ export type Database = {
           name: string
           sku?: string | null
           slug: string
+          tags?: string[]
           updated_at?: string | null
         }
         Update: {
@@ -433,6 +477,7 @@ export type Database = {
           name?: string
           sku?: string | null
           slug?: string
+          tags?: string[]
           updated_at?: string | null
         }
         Relationships: [

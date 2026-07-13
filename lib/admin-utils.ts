@@ -39,6 +39,14 @@ export const settingsUpdateSchema = z.object({
   bank_account_holder: z.string().optional(),
   bank_account_ci: z.string().optional(),
   n8n_webhook_url: z.string().url("Must be a valid URL").optional(),
+  // Branding: editable desde el admin sin tocar código (logo, color, texto del vendedor)
+  site_logo_url: z.string().url("Must be a valid URL").optional(),
+  site_primary_color: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Must be a hex color like #A8D93B")
+    .optional(),
+  seller_name: z.string().optional(),
+  seller_description: z.string().optional(),
 });
 
 export type SettingsUpdateInput = z.infer<typeof settingsUpdateSchema>;
