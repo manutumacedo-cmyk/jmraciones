@@ -8,7 +8,7 @@
 
 import { useState, useEffect } from "react";
 import type { CartItem } from "@/lib/types";
-import { seedProductVariants, seedProducts } from "@/lib/seed-products";
+import { useProductLookup } from "@/hooks/useProductLookup";
 
 interface WhatsAppCheckoutProps {
   isOpen: boolean;
@@ -37,6 +37,7 @@ export function WhatsAppCheckout({
   const [address, setAddress] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [settings, setSettings] = useState<Settings>({});
+  const { getVariant } = useProductLookup();
 
   // Cargar settings al abrir
   useEffect(() => {
@@ -65,12 +66,9 @@ export function WhatsAppCheckout({
     // Construir detalles del pedido
     const orderDetails = items
       .map((item) => {
-        const variant = seedProductVariants.find((v) => v.id === item.variant_id);
-        const product = variant
-          ? seedProducts.find((p) => p.id === variant.product_id)
-          : null;
+        const found = getVariant(item.variant_id);
 
-        return `📦 ${product?.name || "Producto"} (${variant?.name || "Variante"}) × ${item.quantity} = $${(item.price * item.quantity).toLocaleString()}`;
+        return `📦 ${found?.product.name || "Producto"} (${found?.variant.name || "Variante"}) × ${item.quantity} = $${(item.price * item.quantity).toLocaleString()}`;
       })
       .join("\n");
 

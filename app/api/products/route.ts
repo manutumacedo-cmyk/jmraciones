@@ -16,7 +16,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { seedProducts, seedProductVariants, seedBrands } from "@/lib/seed-products";
+import { supabase } from "@/lib/supabase";
 import type { Product, ProductVariant, Brand } from "@/lib/types";
 
 const querySchema = z.object({
@@ -46,39 +46,35 @@ export async function GET(request: NextRequest) {
       Object.fromEntries(searchParams.entries())
     );
 
-    // Filtrar productos
-    let filtered = seedProducts.filter((product) => {
-      if (queryParams.category_id && product.category_id !== queryParams.category_id) {
-        return false;
-      }
-
-      if (queryParams.brand_id && product.brand_id !== queryParams.brand_id) {
-        return false;
-      }
-
-      if (queryParams.search) {
-        const search = queryParams.search.toLowerCase();
-        return (
-          product.name.toLowerCase().includes(search) ||
-          product.description?.toLowerCase().includes(search)
-        );
-      }
-
-      return true;
-    });
-
-    // Mapear productos con sus variantes y calcular precio mínimo
-    let productsWithVariants: ProductWithVariants[] = filtered.map((product) => {
-      const variants = seedProductVariants.filter(
-        (v) => v.product_id === product.id
+    // Obtener productos activos con sus variantes y marca desde Supabase
+    let dbQuery = supabase
+      .from("products")
+      .select(
+        "*, brand:brands(*), variants:product_variants(*)"
       );
-      const brand = seedBrands.find((b) => b.id === product.brand_id);
-      return {
-        ...product,
-        variants,
-        brand,
-      };
-    });
+
+    if (queryParams.category_id) {
+      dbQuery = dbQuery.eq("category_id", queryParams.category_id);
+    }
+
+    if (queryParams.brand_id) {
+      dbQuery = dbQuery.eq("brand_id", queryParams.brand_id);
+    }
+
+    if (queryParams.search) {
+      dbQuery = dbQuery.or(
+        `name.ilike.%${queryParams.search}%,description.ilike.%${queryParams.search}%`
+      );
+    }
+
+    const { data: dbProducts, error: dbError } = await dbQuery;
+
+    if (dbError) {
+      throw new Error(`Failed to fetch products: ${dbError.message}`);
+    }
+
+    let productsWithVariants: ProductWithVariants[] = (dbProducts ||
+      []) as unknown as ProductWithVariants[];
 
     // Filtrar por rango de precio (basado en el precio mínimo de variantes)
     if (queryParams.min_price !== undefined || queryParams.max_price !== undefined) {

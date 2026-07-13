@@ -4,7 +4,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { seedProducts, seedProductVariants, seedBrands } from "@/lib/seed-products";
+import { supabase } from "@/lib/supabase";
 
 export async function GET(
   request: NextRequest,
@@ -12,9 +12,14 @@ export async function GET(
 ) {
   try {
     const { slug } = await params;
-    const product = seedProducts.find((p) => p.slug === slug);
 
-    if (!product) {
+    const { data: product, error } = await supabase
+      .from("products")
+      .select("*, brand:brands(*), variants:product_variants(*)")
+      .eq("slug", slug)
+      .single();
+
+    if (error || !product) {
       return NextResponse.json(
         {
           success: false,
@@ -24,20 +29,9 @@ export async function GET(
       );
     }
 
-    const variants = seedProductVariants.filter(
-      (v) => v.product_id === product.id
-    );
-    const brand = product.brand_id
-      ? seedBrands.find((b) => b.id === product.brand_id)
-      : null;
-
     return NextResponse.json({
       success: true,
-      data: {
-        ...product,
-        variants,
-        brand,
-      },
+      data: product,
     });
   } catch (error) {
     console.error(`GET /api/products/[slug] error:`, error);

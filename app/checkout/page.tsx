@@ -9,7 +9,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
-import { seedProductVariants, seedProducts } from "@/lib/seed-products";
+import { useProductLookup } from "@/hooks/useProductLookup";
 
 interface Address {
   id: number;
@@ -24,6 +24,7 @@ interface Address {
 export default function CheckoutPage() {
   const { user, isLoading } = useAuth();
   const { items, getTotal } = useCart();
+  const { getVariant } = useProductLookup();
 
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(
@@ -107,11 +108,8 @@ export default function CheckoutPage() {
 
   const total = getTotal();
   const cartItems = items.map((item) => {
-    const variant = seedProductVariants.find((v) => v.id === item.variant_id);
-    const product = variant
-      ? seedProducts.find((p) => p.id === variant.product_id)
-      : null;
-    return { ...item, variant, product };
+    const found = getVariant(item.variant_id);
+    return { ...item, variant: found?.variant, product: found?.product };
   });
 
   const handleSubmitOrder = async () => {

@@ -5,7 +5,8 @@
 
 "use client";
 
-import { seedCategories, seedBrands } from "@/lib/seed-products";
+import { useEffect, useState } from "react";
+import type { Category, Brand } from "@/lib/types";
 
 interface FilterBarProps {
   selectedCategory?: number;
@@ -24,6 +25,21 @@ export function FilterBar({
   onBrandChange,
   onSortChange,
 }: FilterBarProps) {
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [brands, setBrands] = useState<Brand[]>([]);
+
+  useEffect(() => {
+    fetch("/api/catalog-filters")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          setCategories(data.data.categories);
+          setBrands(data.data.brands);
+        }
+      })
+      .catch(console.error);
+  }, []);
+
   return (
     <div className="bg-white border-b border-ink-200 py-4 sticky top-16 z-30">
       <div className="max-w-7xl mx-auto px-4">
@@ -42,7 +58,7 @@ export function FilterBar({
               >
                 Todos
               </button>
-              {seedCategories.map((category) => (
+              {categories.map((category) => (
                 <button
                   key={category.id}
                   onClick={() => onCategoryChange?.(category.id)}
@@ -72,7 +88,7 @@ export function FilterBar({
               >
                 Todas
               </button>
-              {seedBrands.slice(0, 5).map((brand) => (
+              {brands.map((brand) => (
                 <button
                   key={brand.id}
                   onClick={() => onBrandChange?.(brand.id)}

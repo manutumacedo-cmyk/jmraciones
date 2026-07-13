@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/hooks/useCart";
-import { seedProductVariants, seedProducts } from "@/lib/seed-products";
+import { useProductLookup } from "@/hooks/useProductLookup";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -23,6 +23,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
     getTotal,
     getTotalItems,
   } = useCart();
+  const { getVariant } = useProductLookup();
 
   const [isMounted, setIsMounted] = useState(false);
 
@@ -44,15 +45,12 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   if (!isMounted) return null;
 
   const cartItems = items.map((item) => {
-    const variant = seedProductVariants.find((v) => v.id === item.variant_id);
-    const product = variant
-      ? seedProducts.find((p) => p.id === variant.product_id)
-      : null;
+    const found = getVariant(item.variant_id);
 
     return {
       ...item,
-      variant,
-      product,
+      variant: found?.variant,
+      product: found?.product,
     };
   });
 

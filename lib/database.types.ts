@@ -74,6 +74,8 @@ export type Database = {
           image_url: string
           is_active: boolean
           link_url: string | null
+          media_type: string
+          placement: string
           sort_order: number
           subtitle: string | null
           title: string | null
@@ -85,6 +87,8 @@ export type Database = {
           image_url: string
           is_active?: boolean
           link_url?: string | null
+          media_type?: string
+          placement?: string
           sort_order?: number
           subtitle?: string | null
           title?: string | null
@@ -96,6 +100,8 @@ export type Database = {
           image_url?: string
           is_active?: boolean
           link_url?: string | null
+          media_type?: string
+          placement?: string
           sort_order?: number
           subtitle?: string | null
           title?: string | null

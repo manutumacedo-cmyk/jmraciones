@@ -7,7 +7,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { seedProductVariants } from "@/lib/seed-products";
+import { supabase } from "@/lib/supabase";
 
 const validateCartSchema = z.object({
   items: z.array(
@@ -34,17 +34,30 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { items, discount_code } = validateCartSchema.parse(body);
 
+    const { data: variants, error } = await supabase
+      .from("product_variants")
+      .select("id, price, stock")
+      .in(
+        "id",
+        items.map((item) => item.variant_id)
+      );
+
+    if (error) {
+      throw new Error(`Failed to fetch variants: ${error.message}`);
+    }
+
     // Validar items y calcular descuentos
     const validatedItems: ValidatedItem[] = items.map((item) => {
-      const variant = seedProductVariants.find((v) => v.id === item.variant_id);
+      const variant = (variants || []).find((v) => v.id === item.variant_id);
 
       if (!variant) {
         throw new Error(`Variant ${item.variant_id} not found`);
       }
 
-      if (variant.stock < item.quantity) {
+      const stock = variant.stock ?? 0;
+      if (stock < item.quantity) {
         throw new Error(
-          `Insufficient stock for variant ${item.variant_id}. Available: ${variant.stock}`
+          `Insufficient stock for variant ${item.variant_id}. Available: ${stock}`
         );
       }
 
