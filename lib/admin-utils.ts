@@ -51,6 +51,17 @@ export const settingsUpdateSchema = z.object({
 
 export type SettingsUpdateInput = z.infer<typeof settingsUpdateSchema>;
 
+export const bannerSchema = z.object({
+  image_url: z.string().url("Must be a valid URL"),
+  title: z.string().optional(),
+  subtitle: z.string().optional(),
+  link_url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
+  sort_order: z.number().int().min(0).optional(),
+  is_active: z.boolean().optional(),
+});
+
+export type BannerInput = z.infer<typeof bannerSchema>;
+
 // ============================================================================
 // ADMIN HELPERS
 // ============================================================================
@@ -71,6 +82,32 @@ export async function getAdminUser(userId: string) {
   }
 
   return data;
+}
+
+/**
+ * Valida el header Authorization de una request de admin y devuelve el
+ * usuario ya verificado como admin. Centraliza el boilerplate repetido en
+ * cada API route de /api/admin/*.
+ */
+export async function requireAdmin(request: Request) {
+  const authHeader = request.headers.get("authorization");
+  if (!authHeader) {
+    throw new Error("Unauthorized: missing token");
+  }
+
+  const token = authHeader.replace("Bearer ", "");
+  const admin = supabaseAdmin();
+
+  const {
+    data: { user },
+    error: authError,
+  } = await admin.auth.admin.getUserById(token);
+
+  if (authError || !user) {
+    throw new Error("Unauthorized: invalid token");
+  }
+
+  return getAdminUser(user.id);
 }
 
 /**
@@ -392,6 +429,67 @@ export async function updateSettings(
   }
 
   return updates;
+}
+
+/**
+ * Banners promocionales (landing)
+ */
+export async function getBanners() {
+  const admin = supabaseAdmin();
+  const { data, error } = await admin
+    .from("banners")
+    .select("*")
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    throw new Error(`Failed to fetch banners: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function createBanner(input: BannerInput) {
+  const admin = supabaseAdmin();
+  const { data, error } = await admin
+    .from("banners")
+    .insert({ ...input, link_url: input.link_url || null })
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to create banner: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function updateBanner(id: number, input: Partial<BannerInput>) {
+  const admin = supabaseAdmin();
+  const { data, error } = await admin
+    .from("banners")
+    .update({
+      ...input,
+      link_url: input.link_url || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to update banner: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function deleteBanner(id: number) {
+  const admin = supabaseAdmin();
+  const { error } = await admin.from("banners").delete().eq("id", id);
+
+  if (error) {
+    throw new Error(`Failed to delete banner: ${error.message}`);
+  }
 }
 
 /**
