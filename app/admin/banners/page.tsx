@@ -11,6 +11,8 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 interface Banner {
   id: number;
   image_url: string;
+  media_type: "image" | "video";
+  placement: "hero" | "brands" | "promo";
   title: string | null;
   subtitle: string | null;
   link_url: string | null;
@@ -18,8 +20,16 @@ interface Banner {
   is_active: boolean;
 }
 
+const PLACEMENT_LABELS: Record<Banner["placement"], string> = {
+  hero: "Carrusel principal",
+  brands: "Marcas / animaciones",
+  promo: "Franja de ofertas",
+};
+
 const EMPTY_FORM = {
   image_url: "",
+  media_type: "image" as "image" | "video",
+  placement: "hero" as Banner["placement"],
   title: "",
   subtitle: "",
   link_url: "",
@@ -64,6 +74,8 @@ export default function AdminBannersPage() {
     setEditingId(banner.id);
     setForm({
       image_url: banner.image_url,
+      media_type: banner.media_type,
+      placement: banner.placement,
       title: banner.title || "",
       subtitle: banner.subtitle || "",
       link_url: banner.link_url || "",
@@ -167,8 +179,35 @@ export default function AdminBannersPage() {
               <ImageUploader
                 bucket="banners"
                 value={form.image_url}
-                onUploaded={(url) => setForm((f) => ({ ...f, image_url: url }))}
+                mediaType={form.media_type}
+                allowVideo
+                onUploaded={(url, mediaType) =>
+                  setForm((f) => ({ ...f, image_url: url, media_type: mediaType }))
+                }
+                label="Imagen o video"
               />
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Ubicación en la página
+                </label>
+                <select
+                  value={form.placement}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      placement: e.target.value as Banner["placement"],
+                    }))
+                  }
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  {Object.entries(PLACEMENT_LABELS).map(([value, labelText]) => (
+                    <option key={value} value={value}>
+                      {labelText}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Título</label>
@@ -261,14 +300,22 @@ export default function AdminBannersPage() {
                 key={banner.id}
                 className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 flex gap-4"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={banner.image_url}
-                  alt=""
-                  className="w-32 h-20 object-cover rounded-lg flex-shrink-0"
-                />
+                {banner.media_type === "video" ? (
+                  <video
+                    src={banner.image_url}
+                    muted
+                    className="w-32 h-20 object-cover rounded-lg flex-shrink-0"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={banner.image_url}
+                    alt=""
+                    className="w-32 h-20 object-cover rounded-lg flex-shrink-0"
+                  />
+                )}
                 <div className="flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-semibold text-gray-900">
                       {banner.title || "(sin título)"}
                     </h3>
@@ -281,6 +328,14 @@ export default function AdminBannersPage() {
                     >
                       {banner.is_active ? "Activo" : "Inactivo"}
                     </span>
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+                      {PLACEMENT_LABELS[banner.placement]}
+                    </span>
+                    {banner.media_type === "video" && (
+                      <span className="text-xs font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">
+                        Video
+                      </span>
+                    )}
                   </div>
                   {banner.subtitle && (
                     <p className="text-sm text-gray-600">{banner.subtitle}</p>

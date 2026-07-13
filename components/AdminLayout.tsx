@@ -10,6 +10,7 @@ import { useState } from "react";
 import {
   BarChart3,
   Package,
+  ShoppingBag,
   Image as ImageIcon,
   Settings,
   LogOut,
@@ -19,7 +20,7 @@ import {
 
 interface AdminLayoutProps {
   children: React.ReactNode;
-  currentPage?: "dashboard" | "orders" | "banners" | "settings";
+  currentPage?: "dashboard" | "orders" | "products" | "banners" | "settings";
 }
 
 export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
@@ -38,6 +39,12 @@ export function AdminLayout({ children, currentPage }: AdminLayoutProps) {
       href: "/admin/orders",
       icon: Package,
       active: currentPage === "orders",
+    },
+    {
+      label: "Productos",
+      href: "/admin/products",
+      icon: ShoppingBag,
+      active: currentPage === "products",
     },
     {
       label: "Banners",

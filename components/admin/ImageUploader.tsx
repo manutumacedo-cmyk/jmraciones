@@ -11,8 +11,10 @@ import { supabaseAuth } from "@/lib/auth-client";
 interface ImageUploaderProps {
   bucket: string;
   value?: string | null;
-  onUploaded: (publicUrl: string) => void;
+  onUploaded: (publicUrl: string, mediaType: "image" | "video") => void;
   label?: string;
+  allowVideo?: boolean;
+  mediaType?: "image" | "video";
 }
 
 export function ImageUploader({
@@ -20,6 +22,8 @@ export function ImageUploader({
   value,
   onUploaded,
   label = "Imagen",
+  allowVideo = false,
+  mediaType = "image",
 }: ImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -43,9 +47,9 @@ export function ImageUploader({
       if (uploadError) throw uploadError;
 
       const { data } = supabaseAuth.storage.from(bucket).getPublicUrl(path);
-      onUploaded(data.publicUrl);
+      onUploaded(data.publicUrl, file.type.startsWith("video/") ? "video" : "image");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al subir la imagen");
+      setError(err instanceof Error ? err.message : "Error al subir el archivo");
     } finally {
       setIsUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -58,19 +62,27 @@ export function ImageUploader({
         {label}
       </label>
 
-      {value && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={value}
-          alt=""
-          className="w-full h-32 object-cover rounded-lg border border-gray-200 mb-2"
-        />
-      )}
+      {value &&
+        (mediaType === "video" ? (
+          <video
+            src={value}
+            controls
+            muted
+            className="w-full h-32 object-cover rounded-lg border border-gray-200 mb-2"
+          />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={value}
+            alt=""
+            className="w-full h-32 object-cover rounded-lg border border-gray-200 mb-2"
+          />
+        ))}
 
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept={allowVideo ? "image/*,video/*" : "image/*"}
         onChange={handleFileChange}
         disabled={isUploading}
         className="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold hover:file:bg-blue-100 disabled:opacity-50"
