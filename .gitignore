@@ -37,3 +37,4 @@ pnpm-debug.log*
 
 # Claude Code worktrees (local session state, not project source)
 .claude/worktrees/
+.gstack/

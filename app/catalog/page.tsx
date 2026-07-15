@@ -73,9 +73,9 @@ export default function CatalogPage() {
                 Catálogo
               </h2>
               <p className="text-ink-500">
-                {products.length} producto
-                {products.length !== 1 ? "s" : ""} disponible
-                {products.length !== 1 ? "s" : ""}
+                {isLoading
+                  ? "Cargando productos…"
+                  : `${products.length} producto${products.length !== 1 ? "s" : ""} disponible${products.length !== 1 ? "s" : ""}`}
               </p>
             </div>
             <AdminEditLink href="/admin/products/new" label="+ Agregar producto" />
