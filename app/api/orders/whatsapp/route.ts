@@ -3,7 +3,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { supabase, supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase";
+import { getRequestSupabase } from "@/lib/supabase-server";
 import { getSettings } from "@/lib/admin-utils";
 import { generateOrderCode } from "@/lib/utils";
 import type { CartItem } from "@/lib/types";
@@ -16,6 +17,7 @@ interface OrderRequest {
 
 export async function POST(request: NextRequest) {
   try {
+    const supabase = getRequestSupabase(request);
     const {
       data: { session },
     } = await supabase.auth.getSession();

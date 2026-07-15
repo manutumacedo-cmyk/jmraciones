@@ -3,10 +3,11 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { supabase } from "@/lib/supabase";
+import { getRequestSupabase } from "@/lib/supabase-server";
 
 export async function GET(request: NextRequest) {
   try {
+    const supabase = getRequestSupabase(request);
     const {
       data: { session },
     } = await supabase.auth.getSession();

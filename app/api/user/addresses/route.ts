@@ -4,11 +4,12 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { supabase, supabaseAdmin } from "@/lib/supabase";
+import { getRequestSupabase } from "@/lib/supabase-server";
 import { addressSchema } from "@/lib/auth-utils";
 
 export async function GET(request: NextRequest) {
   try {
+    const supabase = getRequestSupabase(request);
     const {
       data: { session },
     } = await supabase.auth.getSession();
@@ -46,6 +47,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const supabase = getRequestSupabase(request);
     const {
       data: { session },
     } = await supabase.auth.getSession();
