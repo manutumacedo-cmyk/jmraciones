@@ -28,6 +28,18 @@ En desarrollo activo. Fases completas o en curso:
 
 ## Bugs conocidos / notas de seguridad
 
+### Corregido: webhook de n8n sin autenticación
+
+`app/api/webhooks/n8n/route.ts` (recibe eventos como `mercadopago_payment_approved`
+y actualiza el status de la orden) no validaba nada — estaba documentado
+explícitamente como público. Cualquiera que encontrara la URL podía marcar
+cualquier orden como pagada mandando un POST con un `order_id` chico
+(secuencial, fácil de adivinar) sin que hubiera pago real. **Fix aplicado**:
+el endpoint ahora exige el header `X-N8N-Webhook-Secret` con el valor de la
+env var `N8N_WEBHOOK_SECRET`; si no coincide (o si la env var no está
+configurada en el servidor), responde `401`. Ver `docs/fase-5-admin-setup.md`
+sección 7 para el setup del lado de n8n.
+
 ### Corregido: open redirect en `/login` y `/callback`
 
 `app/(auth)/login/page.tsx` y `app/(auth)/callback/page.tsx` leían un parámetro

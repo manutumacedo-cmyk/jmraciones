@@ -1,4 +1,10 @@
-# Setup del workflow de n8n (activación de cuenta)
+> ⚠️ **DESACTUALIZADO**: este documento describe el flujo de la era WordPress
+> (activación de cuenta vía `wp-json`), previo al pivot a Next.js + Supabase.
+> Para el webhook de n8n actual (eventos de orden: pago aprobado, confirmación
+> por WhatsApp, envío), ver `docs/fase-5-admin-setup.md`, sección 7. Se deja
+> este archivo como referencia histórica del diseño original.
+
+# Setup del workflow de n8n (activación de cuenta) — HISTÓRICO
 
 Pendiente de ejecutar en Fase 4. Ni la cuenta de Gmail de empresa ni una instancia de n8n dedicada existen todavía para JMRaciones.
 

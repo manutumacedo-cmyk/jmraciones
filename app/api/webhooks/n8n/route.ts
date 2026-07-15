@@ -1,13 +1,27 @@
 /**
- * POST /api/webhooks/n8n — Webhook público para recibir eventos de n8n
+ * POST /api/webhooks/n8n — Webhook para recibir eventos de n8n
  *
  * Este endpoint es llamado por n8n cuando ocurren cambios en órdenes
- * (confirmación de pago, cambio de estado, etc.)
+ * (confirmación de pago, cambio de estado, etc.). Requiere el header
+ * X-N8N-Webhook-Secret con el valor de N8N_WEBHOOK_SECRET: sin esto,
+ * cualquiera que encuentre la URL podría marcar una orden como pagada
+ * sin que haya pago real de por medio.
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import { z } from "zod";
+
+export function isAuthorizedWebhookRequest(request: NextRequest): boolean {
+  const expectedSecret = process.env.N8N_WEBHOOK_SECRET;
+  if (!expectedSecret) {
+    // Sin secreto configurado no se puede validar nada: rechazar por defecto
+    // en vez de aceptar cualquier request (fail closed, no fail open).
+    return false;
+  }
+  const providedSecret = request.headers.get("x-n8n-webhook-secret");
+  return providedSecret === expectedSecret;
+}
 
 // Validar payload del webhook
 const n8nWebhookSchema = z.object({
@@ -31,6 +45,10 @@ type N8nWebhookPayload = z.infer<typeof n8nWebhookSchema>;
  */
 export async function POST(request: NextRequest) {
   try {
+    if (!isAuthorizedWebhookRequest(request)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     // Validar contenido
     const body = await request.json();
     const validation = n8nWebhookSchema.safeParse(body);

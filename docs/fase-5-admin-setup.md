@@ -191,12 +191,24 @@ Endpoint que recibe eventos de cambios de orden. Se ejecuta cuando:
 
 ## 7. N8N WEBHOOK INTEGRATION
 
-### Endpoint público
+### Endpoint
 ```
 POST https://jmraciones.vercel.app/api/webhooks/n8n
 ```
 
-No requiere autenticación (es público). n8n enviará eventos aquí.
+⚠️ **Requiere autenticación** (corregido 2026-07-15 — antes era público sin
+ningún chequeo, lo que permitía marcar cualquier orden como pagada sin pago
+real). n8n debe mandar el header:
+
+```
+X-N8N-Webhook-Secret: <valor de N8N_WEBHOOK_SECRET>
+```
+
+Configurar `N8N_WEBHOOK_SECRET` en `.env.local` (dev) y en Vercel (producción)
+con un valor random (`openssl rand -hex 32`), y agregar el mismo valor como
+header fijo en el nodo HTTP Request de n8n que llama a este endpoint. Si el
+header no coincide, o si `N8N_WEBHOOK_SECRET` no está configurada en el
+servidor, el endpoint responde `401 Unauthorized` (falla cerrado, no abierto).
 
 ### Eventos que procesa
 
@@ -247,7 +259,7 @@ Acción: Actualiza orden a status="shipped"
 
 1. Crear nuevo workflow
 2. Trigger: Webhook
-3. URL: Copiar endpoint público
+3. URL: Copiar endpoint (agregar header `X-N8N-Webhook-Secret` en el nodo HTTP Request)
 4. Método: POST
 5. Nodos subsecuentes: Tu lógica (enviar emails, mensajes, etc.)
 
@@ -388,10 +400,10 @@ Body:
 }
 ```
 
-### POST /api/webhooks/n8n (PÚBLICO)
+### POST /api/webhooks/n8n
 Recibir webhooks de n8n.
 
-No requiere autenticación.
+Requiere header `X-N8N-Webhook-Secret` (ver sección 7 más arriba).
 Body:
 ```json
 {
@@ -451,6 +463,7 @@ Campos:
    ```bash
    curl -X POST https://jmraciones.vercel.app/api/webhooks/n8n \
      -H "Content-Type: application/json" \
+     -H "X-N8N-Webhook-Secret: <valor de N8N_WEBHOOK_SECRET>" \
      -d '{"event": "mercadopago_payment_approved", "order_id": 1, "mp_payment_id": "test"}'
    ```
 
@@ -489,7 +502,7 @@ app/api/admin/
 └── settings/route.ts       # GET/PATCH /api/admin/settings
 
 app/api/webhooks/
-└── n8n/route.ts            # POST /api/webhooks/n8n (público)
+└── n8n/route.ts            # POST /api/webhooks/n8n (requiere X-N8N-Webhook-Secret)
 
 components/
 ├── AdminLayout.tsx         # Sidebar + navbar
