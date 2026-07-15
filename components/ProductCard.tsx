@@ -9,6 +9,7 @@ import Link from "next/link";
 import { ImageOff } from "lucide-react";
 import { PriceStamp } from "./PriceStamp";
 import { AdminEditLink } from "./AdminEditLink";
+import { formatCurrency } from "@/lib/utils";
 import type { Product, ProductVariant } from "@/lib/types";
 
 interface ProductCardProps {
@@ -118,7 +119,7 @@ export function ProductCard({
           />
           {hasVariations && maxPrice !== minPrice && (
             <div className="text-xs text-ink-500 mt-1">
-              a ${maxPrice.toLocaleString()}
+              a {formatCurrency(maxPrice)}
             </div>
           )}
         </div>

@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
+import { formatCurrency } from "@/lib/utils";
 import type { OrderStatus } from "@/lib/types";
 
 interface OrderDetailItem {
@@ -173,10 +174,10 @@ export function OrderDetailModal({
               </div>
               <div className="text-right">
                 <p className="text-sm text-gray-600">
-                  {item.quantity} x ${item.unit_price.toLocaleString("es-UY")}
+                  {item.quantity} x {formatCurrency(item.unit_price)}
                 </p>
                 <p className="font-medium text-gray-900">
-                  ${item.total.toLocaleString("es-UY")}
+                  {formatCurrency(item.total)}
                 </p>
               </div>
             </div>
@@ -187,17 +188,17 @@ export function OrderDetailModal({
         <div className="mt-6 pt-6 border-t border-gray-200 space-y-2">
           <div className="flex justify-between text-gray-600">
             <span>Subtotal:</span>
-            <span>${order.subtotal.toLocaleString("es-UY")}</span>
+            <span>{formatCurrency(order.subtotal)}</span>
           </div>
           {order.discount_applied > 0 && (
             <div className="flex justify-between text-green-600">
               <span>Descuento:</span>
-              <span>-${order.discount_applied.toLocaleString("es-UY")}</span>
+              <span>-{formatCurrency(order.discount_applied)}</span>
             </div>
           )}
           <div className="flex justify-between text-lg font-bold text-gray-900 pt-2 border-t border-gray-200">
             <span>Total:</span>
-            <span>${order.total.toLocaleString("es-UY")}</span>
+            <span>{formatCurrency(order.total)}</span>
           </div>
         </div>
       </div>

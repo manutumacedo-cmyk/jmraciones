@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import { X, ShoppingCart, Trash2, MessageCircle } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useProductLookup } from "@/hooks/useProductLookup";
+import { formatCurrency } from "@/lib/utils";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -140,7 +141,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                       {variant?.name}
                     </p>
                     <p className="font-mono font-bold text-lime-500 text-sm mt-1">
-                      ${price.toLocaleString()}
+                      {formatCurrency(price)}
                     </p>
                   </div>
 
@@ -178,7 +179,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     +
                   </button>
                   <span className="text-sm text-ink-500 ml-auto">
-                    ${(price * quantity).toLocaleString()}
+                    {formatCurrency(price * quantity)}
                   </span>
                 </div>
               </div>
@@ -193,7 +194,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             <div className="flex justify-between items-baseline">
               <span className="font-semibold text-ink-900">Subtotal:</span>
               <span className="font-mono text-xl font-bold text-lime-500">
-                ${totalPrice.toLocaleString()}
+                {formatCurrency(totalPrice)}
               </span>
             </div>
 

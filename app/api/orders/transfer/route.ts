@@ -5,6 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase, supabaseAdmin } from "@/lib/supabase";
 import { getSettings } from "@/lib/admin-utils";
+import { generateOrderCode } from "@/lib/utils";
 import type { CartItem } from "@/lib/types";
 
 interface OrderRequest {
@@ -103,7 +104,7 @@ export async function POST(request: NextRequest) {
     }
 
     const total = subtotal - discountAmount;
-    const orderCode = `ORD-${Date.now()}`;
+    const orderCode = generateOrderCode();
 
     const { data: order, error: orderError } = await admin
       .from("orders")

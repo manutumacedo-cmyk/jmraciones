@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, ArrowDown } from "lucide-react";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
+import { formatCurrency } from "@/lib/utils";
 
 interface AdminVariant {
   id: number;
@@ -224,7 +225,7 @@ export default function AdminProductsPage() {
                     {stockLabel(product)}
                   </div>
                   <p className="text-sm text-gray-600">
-                    {product.category?.name} {product.brand ? `· ${product.brand.name}` : ""} · ${product.base_price.toLocaleString()}
+                    {product.category?.name} {product.brand ? `· ${product.brand.name}` : ""} · {formatCurrency(product.base_price)}
                   </p>
                 </div>
               </div>

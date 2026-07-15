@@ -6,6 +6,7 @@
 
 import Link from "next/link";
 import { StatusBadge } from "./StatusBadge";
+import { formatCurrency } from "@/lib/utils";
 import type { OrderStatus } from "@/lib/types";
 
 interface OrderRow {
@@ -82,7 +83,7 @@ export function OrdersTable({ orders, isLoading }: OrdersTableProps) {
                   <div className="text-xs text-gray-500">{order.users?.email}</div>
                 </td>
                 <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                  ${order.total.toLocaleString("es-UY")}
+                  {formatCurrency(order.total)}
                 </td>
                 <td className="px-6 py-4 text-sm">
                   <StatusBadge status={order.status} />

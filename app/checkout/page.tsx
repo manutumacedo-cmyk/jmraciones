@@ -11,6 +11,7 @@ import { ArrowLeft, MessageCircle, Landmark } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { useProductLookup } from "@/hooks/useProductLookup";
+import { formatCurrency } from "@/lib/utils";
 
 interface Address {
   id: number;
@@ -383,11 +384,11 @@ export default function CheckoutPage() {
                         {item.product?.name}
                       </p>
                       <p className="text-xs text-gray-500">
-                        {item.quantity}x ${item.price.toLocaleString()}
+                        {item.quantity}x {formatCurrency(item.price)}
                       </p>
                     </div>
                     <p className="font-semibold text-gray-900">
-                      ${(item.price * item.quantity).toLocaleString()}
+                      {formatCurrency(item.price * item.quantity)}
                     </p>
                   </div>
                 ))}
@@ -397,7 +398,7 @@ export default function CheckoutPage() {
               <div className="space-y-2 mb-6">
                 <div className="flex justify-between text-sm text-gray-600">
                   <span>Subtotal:</span>
-                  <span>${total.toLocaleString()}</span>
+                  <span>{formatCurrency(total)}</span>
                 </div>
 
                 <div className="flex justify-between text-sm text-gray-600">
@@ -407,7 +408,7 @@ export default function CheckoutPage() {
 
                 <div className="border-t border-gray-200 pt-2 flex justify-between font-bold text-lg">
                   <span>Total:</span>
-                  <span className="text-lime-500">${total.toLocaleString()}</span>
+                  <span className="text-lime-500">{formatCurrency(total)}</span>
                 </div>
 
                 <p className="text-xs text-gray-500">

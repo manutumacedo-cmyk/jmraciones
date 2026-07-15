@@ -20,6 +20,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { PriceStamp } from "@/components/PriceStamp";
 import { AddToCartNotification } from "@/components/AddToCartNotification";
 import { AdminEditLink } from "@/components/AdminEditLink";
+import { formatCurrency } from "@/lib/utils";
 import type { Product, ProductVariant } from "@/lib/types";
 
 interface ProductDetail extends Product {
@@ -230,7 +231,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                           {variant.name}
                         </div>
                         <div className="text-sm text-ink-500 mt-1">
-                          ${variant.price.toLocaleString()}
+                          {formatCurrency(variant.price)}
                         </div>
                       </button>
                     ))}

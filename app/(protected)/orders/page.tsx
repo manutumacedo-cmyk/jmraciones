@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Package } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { formatCurrency } from "@/lib/utils";
 import type { Order, OrderItem } from "@/lib/types";
 
 interface OrderWithItems extends Order {
@@ -169,7 +170,7 @@ export default function OrdersPage() {
                         Total
                       </p>
                       <p className="text-2xl font-bold text-lime-500">
-                        ${order.total.toLocaleString()}
+                        {formatCurrency(order.total)}
                       </p>
                     </div>
 
@@ -215,10 +216,10 @@ export default function OrdersPage() {
 
                           <div className="text-right">
                             <p className="text-gray-900 font-medium">
-                              {item.quantity}x ${item.unit_price.toLocaleString()}
+                              {item.quantity}x {formatCurrency(item.unit_price)}
                             </p>
                             <p className="text-xs text-gray-500">
-                              ${item.total.toLocaleString()}
+                              {formatCurrency(item.total)}
                             </p>
                           </div>
                         </div>

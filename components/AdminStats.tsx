@@ -2,6 +2,8 @@
  * Admin Stats — Dashboard cards
  */
 
+import { formatCurrency } from "@/lib/utils";
+
 interface AdminStatsProps {
   totalRevenue: number;
   totalOrders: number;
@@ -18,7 +20,7 @@ export function AdminStats({
   const statCards = [
     {
       label: "Ingresos (30 días)",
-      value: `$${totalRevenue.toLocaleString("es-UY")}`,
+      value: formatCurrency(totalRevenue),
       color: "bg-green-500",
     },
     {

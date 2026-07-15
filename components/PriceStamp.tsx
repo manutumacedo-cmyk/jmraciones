@@ -3,6 +3,8 @@
  * Componente reutilizable para mostrar precio en tarjetas
  */
 
+import { formatCurrency } from "@/lib/utils";
+
 interface PriceStampProps {
   price: number;
   discountPercent?: number;
@@ -14,12 +16,7 @@ export function PriceStamp({
   discountPercent,
   originalPrice,
 }: PriceStampProps) {
-  const formattedPrice = price.toLocaleString("es-UY", {
-    style: "currency",
-    currency: "UYU",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  });
+  const formattedPrice = formatCurrency(price);
 
   if (discountPercent && originalPrice) {
     return (
@@ -29,7 +26,7 @@ export function PriceStamp({
             -{discountPercent}%
           </div>
           <div className="font-mono text-sm text-ink-500 line-through">
-            ${originalPrice.toLocaleString()}
+            {formatCurrency(originalPrice)}
           </div>
         </div>
         <div className="font-mono text-lg font-bold text-lime-500">
