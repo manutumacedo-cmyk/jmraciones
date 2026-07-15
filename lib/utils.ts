@@ -25,6 +25,21 @@ export function generateOrderCode(): string {
 }
 
 /**
+ * Turn a display name into a URL/slug-safe string: lowercase, ASCII,
+ * dash-separated (matches the slug regex used by productSchema/categorySchema/
+ * brandSchema in lib/admin-utils.ts).
+ */
+export function slugify(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "") // quitar acentos
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
  * Sanitize a `?redirect=` query param before passing it to router.push().
  * Only relative internal paths are allowed (must start with "/" and not "//")
  * to prevent an open redirect (e.g. ?redirect=https://phishing-site.com or

@@ -23,6 +23,7 @@ interface AdminProduct {
   media_type: "image" | "video";
   base_price: number;
   is_active: boolean;
+  is_featured: boolean;
   sort_order: number;
   category?: { name: string } | null;
   brand?: { name: string } | null;
@@ -68,6 +69,26 @@ export default function AdminProductsPage() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ is_active: !product.is_active }),
+      });
+      if (!res.ok) throw new Error("Failed to update product");
+      await loadProducts();
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text: error instanceof Error ? error.message : "Error actualizando producto",
+      });
+    }
+  }
+
+  async function toggleFeatured(product: AdminProduct) {
+    try {
+      const res = await fetch(`/api/admin/products/${product.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ is_featured: !product.is_featured }),
       });
       if (!res.ok) throw new Error("Failed to update product");
       await loadProducts();
@@ -222,6 +243,11 @@ export default function AdminProductsPage() {
                     >
                       {product.is_active ? "Publicado" : "Despublicado"}
                     </span>
+                    {product.is_featured && (
+                      <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                        ★ Destacado
+                      </span>
+                    )}
                     {stockLabel(product)}
                   </div>
                   <p className="text-sm text-gray-600">
@@ -236,6 +262,12 @@ export default function AdminProductsPage() {
                   className="text-sm font-semibold text-blue-600 hover:underline"
                 >
                   {product.is_active ? "Despublicar" : "Publicar"}
+                </button>
+                <button
+                  onClick={() => toggleFeatured(product)}
+                  className="text-sm font-semibold text-amber-700 hover:underline"
+                >
+                  {product.is_featured ? "Quitar de home" : "Destacar en home"}
                 </button>
                 <Link
                   href={`/admin/products/${product.id}`}

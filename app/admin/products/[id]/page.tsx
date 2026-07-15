@@ -8,6 +8,9 @@ import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { CategoryBrandPicker } from "@/components/admin/CategoryBrandPicker";
+import { VariantRow, type Variant } from "@/components/admin/VariantRow";
+import { NewVariantForm } from "@/components/admin/NewVariantForm";
 
 interface Category {
   id: number;
@@ -16,17 +19,6 @@ interface Category {
 interface Brand {
   id: number;
   name: string;
-}
-
-interface Variant {
-  id: number;
-  sku: string;
-  name: string;
-  price: number;
-  stock: number | null;
-  weight_kg: number | null;
-  image_url: string | null;
-  media_type: "image" | "video";
 }
 
 interface ProductDetail {
@@ -40,11 +32,10 @@ interface ProductDetail {
   image_url: string | null;
   media_type: "image" | "video";
   is_active: boolean;
+  is_featured: boolean;
   tags: string[];
   variants: Variant[];
 }
-
-const EMPTY_VARIANT = { sku: "", name: "", price: "", stock: "", weight_kg: "", image_url: "" };
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -61,7 +52,6 @@ export default function EditProductPage({ params }: PageProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [newVariant, setNewVariant] = useState(EMPTY_VARIANT);
 
   const loadProduct = useCallback(async () => {
     setIsLoading(true);
@@ -119,6 +109,7 @@ export default function EditProductPage({ params }: PageProps) {
           image_url: product.image_url || undefined,
           media_type: product.media_type,
           is_active: product.is_active,
+          is_featured: product.is_featured,
           tags: product.tags,
         }),
       });
@@ -153,12 +144,13 @@ export default function EditProductPage({ params }: PageProps) {
     }
   }
 
-  async function handleAddVariant() {
-    if (!newVariant.sku || !newVariant.name || !newVariant.price) {
-      setMessage({ type: "error", text: "Completá SKU, nombre y precio de la ración" });
-      return;
-    }
-
+  async function handleAddVariant(variant: {
+    sku: string;
+    name: string;
+    price: number;
+    stock: number;
+    weight_kg?: number;
+  }) {
     try {
       const res = await fetch(`/api/admin/products/${id}/variants`, {
         method: "POST",
@@ -166,17 +158,9 @@ export default function EditProductPage({ params }: PageProps) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({
-          sku: newVariant.sku,
-          name: newVariant.name,
-          price: Number(newVariant.price),
-          stock: newVariant.stock ? Number(newVariant.stock) : 0,
-          weight_kg: newVariant.weight_kg ? Number(newVariant.weight_kg) : undefined,
-          image_url: newVariant.image_url || undefined,
-        }),
+        body: JSON.stringify(variant),
       });
       if (!res.ok) throw new Error("Failed to create variant");
-      setNewVariant(EMPTY_VARIANT);
       await loadProduct();
     } catch (error) {
       setMessage({
@@ -278,38 +262,17 @@ export default function EditProductPage({ params }: PageProps) {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Categoría</label>
-            <select
-              value={product.category_id}
-              onChange={(e) => updateField("category_id", Number(e.target.value))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Marca</label>
-            <select
-              value={product.brand_id || ""}
-              onChange={(e) =>
-                updateField("brand_id", e.target.value ? Number(e.target.value) : null)
-              }
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Sin marca</option>
-              {brands.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CategoryBrandPicker
+            token={token}
+            categories={categories}
+            brands={brands}
+            categoryId={product.category_id}
+            brandId={product.brand_id}
+            onCategoryIdChange={(categoryId) => updateField("category_id", categoryId)}
+            onBrandIdChange={(brandId) => updateField("brand_id", brandId)}
+            onCategoryCreated={(category) => setCategories((prev) => [...prev, category])}
+            onBrandCreated={(brand) => setBrands((prev) => [...prev, brand])}
+          />
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -364,6 +327,19 @@ export default function EditProductPage({ params }: PageProps) {
           </label>
         </div>
 
+        <div className="flex items-center">
+          <input
+            type="checkbox"
+            id="is_featured"
+            checked={product.is_featured}
+            onChange={(e) => updateField("is_featured", e.target.checked)}
+            className="h-4 w-4 text-blue-600 border-gray-300 rounded"
+          />
+          <label htmlFor="is_featured" className="ml-3 text-sm font-medium text-gray-700">
+            Destacado en home (aparece en la vitrina de la página principal)
+          </label>
+        </div>
+
         <button
           onClick={handleSaveProduct}
           disabled={isSaving}
@@ -379,133 +355,16 @@ export default function EditProductPage({ params }: PageProps) {
 
         <div className="space-y-4 mb-6">
           {product.variants.map((variant) => (
-            <div key={variant.id} className="border border-gray-200 rounded-lg p-4">
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-4 items-start">
-                <div className="md:col-span-1">
-                  <ImageUploader
-                    bucket="banners"
-                    value={variant.image_url}
-                    mediaType={variant.media_type}
-                    allowVideo
-                    onUploaded={(url, mediaType) =>
-                      updateVariantField(variant.id, { image_url: url, media_type: mediaType })
-                    }
-                    label="Imagen o video"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">Nombre</label>
-                  <input
-                    type="text"
-                    defaultValue={variant.name}
-                    onBlur={(e) => updateVariantField(variant.id, { name: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">Precio</label>
-                  <input
-                    type="number"
-                    defaultValue={variant.price}
-                    onBlur={(e) =>
-                      updateVariantField(variant.id, { price: Number(e.target.value) })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">
-                    Peso (kg)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    defaultValue={variant.weight_kg ?? ""}
-                    onBlur={(e) =>
-                      updateVariantField(variant.id, {
-                        weight_kg: e.target.value ? Number(e.target.value) : null,
-                      })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-500 mb-1">Stock</label>
-                  <input
-                    type="number"
-                    defaultValue={variant.stock ?? 0}
-                    onBlur={(e) =>
-                      updateVariantField(variant.id, { stock: Number(e.target.value) })
-                    }
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                  />
-                  {(variant.stock ?? 0) === 0 && (
-                    <span className="text-xs font-bold text-red-700">Sin stock</span>
-                  )}
-                </div>
-              </div>
-
-              <button
-                onClick={() => handleDeleteVariant(variant.id)}
-                className="mt-3 text-xs font-semibold text-red-600 hover:underline"
-              >
-                Eliminar ración
-              </button>
-            </div>
+            <VariantRow
+              key={variant.id}
+              variant={variant}
+              onUpdate={(patch) => updateVariantField(variant.id, patch)}
+              onDelete={() => handleDeleteVariant(variant.id)}
+            />
           ))}
         </div>
 
-        {/* Nueva ración */}
-        <div className="border-t border-gray-200 pt-4">
-          <h3 className="text-sm font-semibold text-gray-900 mb-3">Agregar Ración</h3>
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <input
-              type="text"
-              placeholder="SKU"
-              value={newVariant.sku}
-              onChange={(e) => setNewVariant((v) => ({ ...v, sku: e.target.value }))}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-            />
-            <input
-              type="text"
-              placeholder="Nombre (ej: Bolsa 15kg)"
-              value={newVariant.name}
-              onChange={(e) => setNewVariant((v) => ({ ...v, name: e.target.value }))}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-            />
-            <input
-              type="number"
-              placeholder="Precio"
-              value={newVariant.price}
-              onChange={(e) => setNewVariant((v) => ({ ...v, price: e.target.value }))}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-            />
-            <input
-              type="number"
-              placeholder="Peso (kg)"
-              value={newVariant.weight_kg}
-              onChange={(e) => setNewVariant((v) => ({ ...v, weight_kg: e.target.value }))}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-            />
-            <input
-              type="number"
-              placeholder="Stock"
-              value={newVariant.stock}
-              onChange={(e) => setNewVariant((v) => ({ ...v, stock: e.target.value }))}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-            />
-          </div>
-          <button
-            onClick={handleAddVariant}
-            className="mt-4 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors text-sm font-semibold"
-          >
-            + Agregar Ración
-          </button>
-        </div>
+        <NewVariantForm onSubmit={handleAddVariant} />
       </div>
     </div>
   );

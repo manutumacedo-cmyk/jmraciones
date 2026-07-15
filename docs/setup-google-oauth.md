@@ -132,6 +132,24 @@ Una vez que el código de autenticación esté implementado:
 | "Redirect URI mismatch" | Agregar URI exacta a Google Cloud Console |
 | "Invalid Client ID" | Revisar ID en `.env.local` |
 | "Provider not configured in Supabase" | Habilitar Google en Supabase dashboard |
+| "Para continuar a `<project-ref>.supabase.co`" en el selector de cuenta de Google | Ver nota abajo — es esperado, no es un error |
+
+### Nota: "Elige una cuenta para continuar a `<project-ref>.supabase.co`"
+
+Al hacer login con Google, la pantalla de **selección de cuenta** de Google
+muestra el dominio real del `redirect_uri` registrado
+(`https://<project-ref>.supabase.co/auth/v1/callback`), no el "App name"
+configurado en el paso 2.2. Esto pasa porque Supabase actúa como intermediario
+del flujo OAuth — Google necesita mostrar el dominio real al que va a
+redirigir por seguridad, independientemente de la marca configurada.
+
+- El "App name" (`JMRaciones`) sí aparece en la pantalla siguiente, donde se
+  pide autorizar el acceso a email/profile.
+- Para que el selector de cuenta muestre un dominio propio en vez de
+  `*.supabase.co`, hace falta un **dominio de auth personalizado**
+  (Authentication → Custom Domains en el dashboard de Supabase), disponible
+  solo en el plan **Pro**. Mientras el proyecto esté en el free tier, este
+  paso intermedio con el dominio de Supabase es esperado.
 
 ---
 

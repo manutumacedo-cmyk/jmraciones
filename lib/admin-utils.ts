@@ -39,6 +39,7 @@ export const settingsUpdateSchema = z.object({
   bank_account_holder: z.string().optional(),
   bank_account_ci: z.string().optional(),
   n8n_webhook_url: z.string().url("Must be a valid URL").optional(),
+  home_featured_limit: z.number().int().min(1).max(50).optional(),
   // Branding: editable desde el admin sin tocar código (logo, color, texto del vendedor)
   site_logo_url: z.string().url("Must be a valid URL").optional(),
   site_primary_color: z
@@ -54,7 +55,10 @@ export type SettingsUpdateInput = z.infer<typeof settingsUpdateSchema>;
 export const bannerSchema = z.object({
   image_url: z.string().url("Must be a valid URL"),
   media_type: z.enum(["image", "video"]).optional(),
-  placement: z.enum(["hero", "brands", "promo"]).optional(),
+  // placement es TEXT libre en la DB (sin CHECK constraint) — el admin agrega
+  // ubicaciones nuevas libremente (ver PLACEMENT_LABELS en app/admin/banners/page.tsx),
+  // así que este schema no debe fijar un enum cerrado.
+  placement: z.string().min(1).optional(),
   title: z.string().optional(),
   subtitle: z.string().optional(),
   link_url: z.string().url("Must be a valid URL").optional().or(z.literal("")),
@@ -78,11 +82,32 @@ export const productSchema = z.object({
   media_type: z.enum(["image", "video"]).optional(),
   sku: z.string().optional(),
   is_active: z.boolean().optional(),
+  is_featured: z.boolean().optional(),
   tags: z.array(z.string()).optional(),
   sort_order: z.number().int().optional(),
 });
 
 export type ProductInput = z.infer<typeof productSchema>;
+
+export const categorySchema = z.object({
+  name: z.string().min(1),
+  slug: z
+    .string()
+    .min(1)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Slug must be lowercase, alphanumeric, dash-separated"),
+});
+
+export type CategoryInput = z.infer<typeof categorySchema>;
+
+export const brandSchema = z.object({
+  name: z.string().min(1),
+  slug: z
+    .string()
+    .min(1)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Slug must be lowercase, alphanumeric, dash-separated"),
+});
+
+export type BrandInput = z.infer<typeof brandSchema>;
 
 export const variantSchema = z.object({
   sku: z.string().min(1),
@@ -458,6 +483,7 @@ const PUBLIC_SETTINGS_KEYS = [
   "site_primary_color",
   "seller_name",
   "seller_description",
+  "home_featured_limit",
 ] as const;
 
 export async function getPublicSettings() {
@@ -771,4 +797,38 @@ export async function sendN8nWebhook(
 
   console.error(`Failed to send webhook after ${maxRetries} retries:`, lastError);
   return { success: false, error: lastError?.message || "Unknown error" };
+}
+
+/**
+ * Categorías y marcas — creación rápida desde el editor de productos
+ * (evita salir del flujo de admin/products/[id] para dar de alta una nueva).
+ */
+export async function createCategory(input: CategoryInput) {
+  const admin = supabaseAdmin();
+  const { data, error } = await admin
+    .from("categories")
+    .insert(input)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to create category: ${error.message}`);
+  }
+
+  return data;
+}
+
+export async function createBrand(input: BrandInput) {
+  const admin = supabaseAdmin();
+  const { data, error } = await admin
+    .from("brands")
+    .insert(input)
+    .select()
+    .single();
+
+  if (error) {
+    throw new Error(`Failed to create brand: ${error.message}`);
+  }
+
+  return data;
 }

@@ -453,6 +453,7 @@ export type Database = {
           id: number
           image_url: string | null
           is_active: boolean | null
+          is_featured: boolean
           media_type: string
           name: string
           sku: string | null
@@ -470,6 +471,7 @@ export type Database = {
           id?: number
           image_url?: string | null
           is_active?: boolean | null
+          is_featured?: boolean
           media_type?: string
           name: string
           sku?: string | null
@@ -487,6 +489,7 @@ export type Database = {
           id?: number
           image_url?: string | null
           is_active?: boolean | null
+          is_featured?: boolean
           media_type?: string
           name?: string
           sku?: string | null

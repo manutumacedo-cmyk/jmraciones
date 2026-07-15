@@ -132,10 +132,17 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                 href={`/admin/products/${product.id}`}
                 className="absolute top-3 right-3"
               />
-              {product.image_url ? (
-                product.media_type === "video" ? (
+              {(() => {
+                const mediaUrl = selectedVariant?.image_url || product.image_url;
+                const mediaType = selectedVariant?.image_url
+                  ? selectedVariant.media_type
+                  : product.media_type;
+                if (!mediaUrl) {
+                  return <ShoppingCart size={64} className="text-lime-400" />;
+                }
+                return mediaType === "video" ? (
                   <video
-                    src={product.image_url}
+                    src={mediaUrl}
                     autoPlay
                     loop
                     muted
@@ -145,14 +152,12 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={product.image_url}
+                    src={mediaUrl}
                     alt={product.name}
                     className="w-full h-full object-cover"
                   />
-                )
-              ) : (
-                <ShoppingCart size={64} className="text-lime-400" />
-              )}
+                );
+              })()}
             </div>
 
             {/* Detalles */}

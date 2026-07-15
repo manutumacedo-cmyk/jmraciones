@@ -19,24 +19,30 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { SocialProof } from "@/components/SocialProof";
 import { BannerSlot } from "@/components/BannerSlot";
 import { HomeInfoColumn } from "@/components/HomeInfoColumn";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import type { Product, ProductVariant } from "@/lib/types";
 
 type ProductWithVariants = Product & { variants: ProductVariant[] };
+
+const DEFAULT_HOME_FEATURED_LIMIT = 8;
 
 export default function Home() {
   const [products, setProducts] = useState<ProductWithVariants[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const { settings, isLoading: isLoadingSettings } = useSiteSettings();
 
   useEffect(() => {
-    fetch("/api/products?limit=8&sort=newest")
+    if (isLoadingSettings) return;
+    const limit = Number(settings.home_featured_limit) || DEFAULT_HOME_FEATURED_LIMIT;
+    fetch(`/api/products?featured=true&limit=${limit}&sort=newest`)
       .then((res) => res.json())
       .then((result) => {
         if (result.success) setProducts(result.data);
       })
       .catch(() => {})
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [isLoadingSettings, settings.home_featured_limit]);
 
   return (
     <>

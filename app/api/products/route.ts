@@ -9,6 +9,8 @@
  * - discount: boolean (solo con descuento)
  * - min_price: number
  * - max_price: number
+ * - tag: string (filtrar por tag exacto)
+ * - featured: boolean (solo productos destacados para la home)
  * - sort: "price_asc" | "price_desc" | "name" | "newest"
  * - limit: number (default 20)
  * - offset: number (default 0)
@@ -25,6 +27,8 @@ const querySchema = z.object({
   search: z.string().optional(),
   min_price: z.coerce.number().min(0).optional(),
   max_price: z.coerce.number().min(0).optional(),
+  tag: z.string().optional(),
+  featured: z.coerce.boolean().optional(),
   sort: z
     .enum(["price_asc", "price_desc", "name", "newest"])
     .default("newest"),
@@ -59,6 +63,14 @@ export async function GET(request: NextRequest) {
 
     if (queryParams.brand_id) {
       dbQuery = dbQuery.eq("brand_id", queryParams.brand_id);
+    }
+
+    if (queryParams.tag) {
+      dbQuery = dbQuery.contains("tags", [queryParams.tag]);
+    }
+
+    if (queryParams.featured) {
+      dbQuery = dbQuery.eq("is_featured", true);
     }
 
     if (queryParams.search) {

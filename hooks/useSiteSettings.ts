@@ -21,6 +21,7 @@ interface SiteSettings {
   site_primary_color?: string;
   seller_name?: string;
   seller_description?: string;
+  home_featured_limit?: number;
 }
 
 export function useSiteSettings() {

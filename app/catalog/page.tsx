@@ -22,6 +22,7 @@ export default function CatalogPage() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<number>();
   const [selectedBrand, setSelectedBrand] = useState<number>();
+  const [selectedTag, setSelectedTag] = useState<string>();
   const [sortBy, setSortBy] = useState("newest");
 
   // Cargar productos
@@ -32,6 +33,7 @@ export default function CatalogPage() {
         const params = new URLSearchParams();
         if (selectedCategory) params.set("category_id", String(selectedCategory));
         if (selectedBrand) params.set("brand_id", String(selectedBrand));
+        if (selectedTag) params.set("tag", selectedTag);
         params.set("sort", sortBy);
 
         const response = await fetch(`/api/products?${params}`);
@@ -48,7 +50,7 @@ export default function CatalogPage() {
     };
 
     fetchProducts();
-  }, [selectedCategory, selectedBrand, sortBy]);
+  }, [selectedCategory, selectedBrand, selectedTag, sortBy]);
 
   return (
     <>
@@ -59,9 +61,11 @@ export default function CatalogPage() {
       <FilterBar
         selectedCategory={selectedCategory}
         selectedBrand={selectedBrand}
+        selectedTag={selectedTag}
         sortBy={sortBy}
         onCategoryChange={setSelectedCategory}
         onBrandChange={setSelectedBrand}
+        onTagChange={setSelectedTag}
         onSortChange={setSortBy}
       />
 

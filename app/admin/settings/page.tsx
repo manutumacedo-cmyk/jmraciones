@@ -180,6 +180,33 @@ export default function AdminSettingsPage() {
           </div>
         </div>
 
+        {/* Vitrina de la Home */}
+        <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">
+            Vitrina de la Home
+          </h2>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Cantidad de productos destacados a mostrar
+            </label>
+            <input
+              type="number"
+              value={settings.home_featured_limit || ""}
+              onChange={(e) =>
+                updateSetting("home_featured_limit", Number(e.target.value))
+              }
+              min="1"
+              max="50"
+              placeholder="8"
+              className="w-full md:w-1/3 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <p className="text-xs text-gray-600 mt-2">
+              Elegí qué productos destacar desde /admin/products (botón &quot;Destacar en home&quot;)
+            </p>
+          </div>
+        </div>
+
         {/* Descuentos de Bienvenida */}
         <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
           <h2 className="text-xl font-bold text-gray-900 mb-4">

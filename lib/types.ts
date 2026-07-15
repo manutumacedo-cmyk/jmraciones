@@ -63,7 +63,9 @@ export interface Product {
   media_type?: "image" | "video";
   sku?: string;
   is_active: boolean;
+  is_featured?: boolean;
   sort_order?: number;
+  tags?: string[];
   created_at: string;
   updated_at: string;
 
