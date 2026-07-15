@@ -23,3 +23,19 @@ export function formatCurrency(amount: number, currency = "UYU"): string {
 export function generateOrderCode(): string {
   return `ORD-${Date.now()}`;
 }
+
+/**
+ * Sanitize a `?redirect=` query param before passing it to router.push().
+ * Only relative internal paths are allowed (must start with "/" and not "//")
+ * to prevent an open redirect (e.g. ?redirect=https://phishing-site.com or
+ * ?redirect=//phishing-site.com).
+ */
+export function getSafeRedirect(
+  redirectParam: string | null | undefined,
+  fallback = "/catalog"
+): string {
+  if (redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")) {
+    return redirectParam;
+  }
+  return fallback;
+}

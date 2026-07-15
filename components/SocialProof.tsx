@@ -96,7 +96,7 @@ export function SocialProof() {
 
               {/* Comment */}
               <p className="text-sm text-ink-500 leading-relaxed line-clamp-3">
-                "{testimonial.comment}"
+                &ldquo;{testimonial.comment}&rdquo;
               </p>
             </div>
           ))}

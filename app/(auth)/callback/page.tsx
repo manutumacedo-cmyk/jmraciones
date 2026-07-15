@@ -8,6 +8,7 @@
 import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseAuth } from "@/lib/auth-client";
+import { getSafeRedirect } from "@/lib/utils";
 
 function CallbackContent() {
   const router = useRouter();
@@ -24,16 +25,7 @@ function CallbackContent() {
           return;
         }
 
-        // Redirigir a donde venía o a /catalog.
-        // Solo se acepta un path relativo interno (empieza con "/" y no "//"):
-        // evita un open redirect si alguien arma un link tipo
-        // /callback?redirect=https://sitio-falso.com o //sitio-falso.com
-        const redirectParam = searchParams.get("redirect");
-        const redirect =
-          redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
-            ? redirectParam
-            : "/catalog";
-        router.push(redirect);
+        router.push(getSafeRedirect(searchParams.get("redirect")));
       } catch (err) {
         console.error("Error en callback:", err);
         router.push("/login?error=callback_error");

@@ -111,8 +111,10 @@ Notas honestas sobre el estado del código:
 - No hay `components/common/` ni módulos separados en `lib/` (formatters.ts,
   validators.ts, etc.) — hubo un intento de modularizar en julio, se revirtió,
   y hoy `lib/utils.ts` es la única fuente para esas utilidades.
-- No hay tests ni ESLint configurado todavía (`npm run lint` pide setup
-  interactivo la primera vez).
+- ESLint (`next/core-web-vitals`) y Vitest están configurados. Cobertura de
+  tests hoy: utilidades de `lib/utils.ts` y `lib/auth-utils.ts` (formateo de
+  moneda, generación de código de orden, y la validación anti open-redirect
+  de `getSafeRedirect`). Todavía no hay tests de componentes ni e2e.
 
 ## Setup local
 
@@ -193,8 +195,10 @@ Abrir [http://localhost:3000](http://localhost:3000).
 npm run dev          # dev server
 npm run build        # build de producción
 npm run start        # servir el build
-npm run lint         # next lint (pide config la primera vez)
+npm run lint         # next lint (ESLint con next/core-web-vitals)
 npm run type-check   # tsc --noEmit
+npm run test         # vitest run
+npm run test:watch   # vitest en modo watch
 ```
 
 ## Deploy a Vercel

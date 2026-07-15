@@ -9,19 +9,14 @@ import Link from "next/link";
 import { Bone } from "lucide-react";
 import { AuthForm } from "@/components/AuthForm";
 import { useAuth } from "@/hooks/useAuth";
+import { getSafeRedirect } from "@/lib/utils";
 import { Suspense, useEffect } from "react";
 
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isAuthenticated, isLoading } = useAuth();
-  // Solo se acepta un path relativo interno: evita un open redirect si alguien
-  // arma un link tipo /login?redirect=https://sitio-falso.com
-  const redirectParam = searchParams.get("redirect");
-  const redirect =
-    redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
-      ? redirectParam
-      : "/catalog";
+  const redirect = getSafeRedirect(searchParams.get("redirect"));
 
   useEffect(() => {
     if (isAuthenticated && !isLoading) {
