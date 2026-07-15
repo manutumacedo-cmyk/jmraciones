@@ -22,7 +22,10 @@ En desarrollo activo. Fases completas o en curso:
   posición), configuración del sitio (descuento de bienvenida, WhatsApp, datos
   bancarios, envío)
 - ✅ Home rediseñada con banners por posición y sección de marcas
-- ⏳ Webhook n8n para WhatsApp bidireccional (parcial)
+- ❌ WhatsApp bidireccional vía n8n — **descartado 2026-07-15**: el flujo real
+  es un link `wa.me/<numero>?text=<mensaje>` pre-rellenado (ya implementado
+  en `app/api/orders/whatsapp/route.ts`) + confirmación manual del dueño en
+  `/admin/orders`. No vale la complejidad de automatizar esto con n8n.
 - ⏳ Blog (estructura base, sin contenido)
 - ⏳ QA sistemática y hardening pre-lanzamiento
 
@@ -37,8 +40,9 @@ cualquier orden como pagada mandando un POST con un `order_id` chico
 (secuencial, fácil de adivinar) sin que hubiera pago real. **Fix aplicado**:
 el endpoint ahora exige el header `X-N8N-Webhook-Secret` con el valor de la
 env var `N8N_WEBHOOK_SECRET`; si no coincide (o si la env var no está
-configurada en el servidor), responde `401`. Ver `docs/fase-5-admin-setup.md`
-sección 7 para el setup del lado de n8n.
+configurada en el servidor), responde `401`. Nota: n8n quedó descartado como
+integración activa (ver "Estado actual" arriba) — el endpoint sigue en el
+repo, ya protegido, pero no se está construyendo nada nuevo sobre él.
 
 ### Corregido: open redirect en `/login` y `/callback`
 
@@ -88,7 +92,7 @@ defecto que sí resulta confusa/rota.
 | Storage | Supabase Storage (banners, imágenes/videos de producto) |
 | Validación | Zod |
 | Hosting | Vercel (free tier) |
-| Automatización | n8n (webhooks de WhatsApp) |
+| WhatsApp | link `wa.me` pre-rellenado, sin automatización (n8n descartado) |
 
 ## Estructura del proyecto
 
@@ -176,8 +180,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-anon-key
 SUPABASE_SERVICE_ROLE_KEY=tu-service-role-key   # solo servidor, nunca exponer al cliente
 ```
 
-El resto (Google OAuth, MercadoPago, n8n, WhatsApp) es opcional para levantar
-el sitio localmente — completalo cuando quieras probar esos flujos
+El resto (Google OAuth, MercadoPago, número de WhatsApp) es opcional para
+levantar el sitio localmente — completalo cuando quieras probar esos flujos
 específicos (ver guías en `docs/`).
 
 ### 5. Google OAuth (opcional)
@@ -229,7 +233,7 @@ Environment Variables (con las credenciales de **producción**, no las de TEST).
 - [`docs/setup-entorno-local.md`](docs/setup-entorno-local.md) — setup local detallado
 - [`docs/setup-google-oauth.md`](docs/setup-google-oauth.md) — Google OAuth paso a paso
 - [`docs/setup-mercadopago.md`](docs/setup-mercadopago.md) — integración MercadoPago
-- [`docs/setup-n8n-workflow.md`](docs/setup-n8n-workflow.md) — automatización WhatsApp vía n8n
+- [`docs/setup-n8n-workflow.md`](docs/setup-n8n-workflow.md) — histórico (n8n descartado, ver "Estado actual")
 - [`docs/SECURITY-BEST-PRACTICES.md`](docs/SECURITY-BEST-PRACTICES.md) — buenas prácticas de seguridad
 - [`docs/CREDENCIALES-CHECKLIST.md`](docs/CREDENCIALES-CHECKLIST.md) — checklist de manejo de credenciales
 - [`docs/runbook-mantenimiento.md`](docs/runbook-mantenimiento.md) — runbook de mantenimiento

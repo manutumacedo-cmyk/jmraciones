@@ -50,7 +50,8 @@ Decisiones fijas (no volver a preguntar):
 - `lib/supabase.ts` — cliente de Supabase JS (inicialización, funciones helpers).
 - `lib/schema.sql` — migraciones SQL de Supabase (tables: users, products, variants, categories, orders, order_items, discounts, carts).
 - `docs/setup-entorno-local.md` — Next.js local dev + Supabase local (con Docker).
-- `docs/setup-google-oauth.md`, `docs/setup-n8n-workflow.md`, `docs/setup-mercadopago.md` — guías de integraciones externas (igual que antes, solo que ahora webhooks de Next.js en vez de WordPress).
+- `docs/setup-google-oauth.md`, `docs/setup-mercadopago.md` — guías de integraciones externas.
+- `docs/setup-n8n-workflow.md` — **histórico**: describe el flujo pre-pivot (WordPress); n8n quedó descartado para WhatsApp, ver roadmap Fase 5/6.
 - `investigacion-github-ecommerce.md` — **histórico**: análisis de WordPress que ya no aplica.
 
 ## Roadmap de 8 Fases (aprox. 8 semanas)
@@ -75,13 +76,19 @@ Decisiones fijas (no volver a preguntar):
    - Validaciones
 
 5. **Fase 5** (1.5 sem): Admin + WhatsApp empresa
-   - Admin panel (ver órdenes, confirmar, marcar pagadas)
-   - Settings (teléfono WhatsApp, descuentos, envío)
-   - n8n webhook: order created → WhatsApp a empresa
+   - Admin panel (ver órdenes, confirmar, marcar pagadas) ✅
+   - Settings (teléfono WhatsApp, descuentos, envío) ✅
+   - ~~n8n webhook: order created → WhatsApp a empresa~~ **DESCARTADO (2026-07-15)**:
+     un link `wa.me/<numero>?text=<mensaje>` pre-rellenado (ya implementado en
+     `app/api/orders/whatsapp/route.ts`) alcanza — no vale la complejidad de
+     mantener una integración n8n para esto. El endpoint
+     `app/api/webhooks/n8n/route.ts` queda en el repo (ya no público, requiere
+     `N8N_WEBHOOK_SECRET`) pero no se sigue construyendo sobre él.
 
-6. **Fase 6** (1.5 sem): WhatsApp bidireccional
-   - Recibir mensajes WhatsApp del cliente
-   - Actualizar orden en DB
+6. ~~**Fase 6** (1.5 sem): WhatsApp bidireccional~~ **DESCARTADA (2026-07-15)**
+   - No se va a automatizar recibir/parsear mensajes de WhatsApp del cliente
+     ni actualizar la orden automáticamente vía n8n. El flujo real es manual:
+     dueño confirma/marca pagada la orden a mano desde `/admin/orders`.
 
 7. **Fase 7** (1 sem): Pre-lanzamiento
    - QA sistemática (skill: `gstack-qa`)
