@@ -13,3 +13,19 @@ export const PLACEMENT_LABELS: Record<string, string> = {
   home_hero_right: "Home · Slot hero derecha",
   home_promo_wide: "Home · Slot ancho inferior",
 };
+
+/**
+ * Proporción (ancho / alto) requerida por ubicación, ajustada al tamaño real
+ * de la caja donde se renderiza cada banner (ver className en
+ * AnnouncementCarousel.tsx, BrandsBanner.tsx y los BannerSlot de app/page.tsx).
+ * Se valida en la subida (ImageUploader) para evitar recortes inconsistentes.
+ */
+export const PLACEMENT_ASPECT_RATIOS: Record<string, number> = {
+  hero: 21 / 9,
+  brands: 3 / 2,
+  promo: 3 / 2,
+  home_hero_left: 21 / 9,
+  home_hero_center: 21 / 9,
+  home_hero_right: 21 / 9,
+  home_promo_wide: 3 / 1,
+};

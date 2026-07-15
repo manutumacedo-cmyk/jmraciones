@@ -244,6 +244,9 @@ export default function EditProductPage({ params }: PageProps) {
           value={product.image_url}
           mediaType={product.media_type}
           allowVideo
+          aspectRatio={1}
+          minWidth={800}
+          minHeight={800}
           onUploaded={(url, mediaType) => {
             updateField("image_url", url);
             updateField("media_type", mediaType);

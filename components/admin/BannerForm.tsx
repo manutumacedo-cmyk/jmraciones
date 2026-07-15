@@ -3,7 +3,7 @@
  */
 
 import { ImageUploader } from "@/components/admin/ImageUploader";
-import { PLACEMENT_LABELS } from "@/lib/banner-placements";
+import { PLACEMENT_LABELS, PLACEMENT_ASPECT_RATIOS } from "@/lib/banner-placements";
 
 export interface BannerFormValues {
   image_url: string;
@@ -38,6 +38,7 @@ export function BannerForm({ form, onChange, isEditing, isSaving, onSubmit, onCa
           value={form.image_url}
           mediaType={form.media_type}
           allowVideo
+          aspectRatio={PLACEMENT_ASPECT_RATIOS[form.placement]}
           onUploaded={(url, mediaType) => onChange({ image_url: url, media_type: mediaType })}
           label="Imagen o video"
         />

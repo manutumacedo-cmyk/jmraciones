@@ -1,12 +1,17 @@
 /**
  * ImageUploader — Sube una imagen a un bucket de Supabase Storage
  * y devuelve la URL pública. Reutilizable en cualquier pantalla de admin.
+ *
+ * Valida dimensiones antes de subir (aspectRatio/minWidth/minHeight) para
+ * que las fotos no queden recortadas de forma inconsistente por el
+ * object-cover del lugar donde se muestran.
  */
 
 "use client";
 
 import { useRef, useState } from "react";
 import { supabaseAuth } from "@/lib/auth-client";
+import { getImageDimensions, describeImageRequirement } from "@/lib/image-dimensions";
 
 interface ImageUploaderProps {
   bucket: string;
@@ -15,6 +20,10 @@ interface ImageUploaderProps {
   label?: string;
   allowVideo?: boolean;
   mediaType?: "image" | "video";
+  /** Proporción ancho/alto requerida (ej. 1 para cuadrada, 16/9 para panorámica). Tolerancia ±3%. */
+  aspectRatio?: number;
+  minWidth?: number;
+  minHeight?: number;
 }
 
 export function ImageUploader({
@@ -24,6 +33,9 @@ export function ImageUploader({
   label = "Imagen",
   allowVideo = false,
   mediaType = "image",
+  aspectRatio,
+  minWidth,
+  minHeight,
 }: ImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -34,6 +46,39 @@ export function ImageUploader({
     if (!file) return;
 
     setError(null);
+
+    const isVideo = file.type.startsWith("video/");
+    if (!isVideo && (aspectRatio || minWidth || minHeight)) {
+      try {
+        const { width, height } = await getImageDimensions(file);
+
+        if (minWidth && width < minWidth) {
+          setError(`La imagen debe medir al menos ${minWidth}px de ancho (subiste ${width}px).`);
+          if (inputRef.current) inputRef.current.value = "";
+          return;
+        }
+        if (minHeight && height < minHeight) {
+          setError(`La imagen debe medir al menos ${minHeight}px de alto (subiste ${height}px).`);
+          if (inputRef.current) inputRef.current.value = "";
+          return;
+        }
+        if (aspectRatio) {
+          const actual = width / height;
+          const tolerance = 0.03;
+          if (Math.abs(actual - aspectRatio) / aspectRatio > tolerance) {
+            setError(
+              `Esta imagen necesita ${describeImageRequirement(aspectRatio, minWidth, minHeight)} (subiste ${width}×${height}px).`
+            );
+            if (inputRef.current) inputRef.current.value = "";
+            return;
+          }
+        }
+      } catch {
+        // Si no se puede leer la imagen para medirla, dejamos que la subida
+        // siga su curso normal en vez de bloquear al usuario.
+      }
+    }
+
     setIsUploading(true);
 
     try {
@@ -47,7 +92,7 @@ export function ImageUploader({
       if (uploadError) throw uploadError;
 
       const { data } = supabaseAuth.storage.from(bucket).getPublicUrl(path);
-      onUploaded(data.publicUrl, file.type.startsWith("video/") ? "video" : "image");
+      onUploaded(data.publicUrl, isVideo ? "video" : "image");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error al subir el archivo");
     } finally {
@@ -61,6 +106,12 @@ export function ImageUploader({
       <label className="block text-sm font-medium text-gray-700 mb-2">
         {label}
       </label>
+
+      {!value && (aspectRatio || minWidth || minHeight) && (
+        <p className="text-xs text-gray-500 mb-2">
+          Requiere {describeImageRequirement(aspectRatio, minWidth, minHeight)}.
+        </p>
+      )}
 
       {value &&
         (mediaType === "video" ? (

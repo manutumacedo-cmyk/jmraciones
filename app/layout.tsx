@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
@@ -16,6 +16,14 @@ export const metadata: Metadata = {
     description: "Alimentos premium para tus mascotas",
     type: "website",
   },
+};
+
+// Sin esto, los navegadores mobile renderizan asumiendo un viewport de
+// ~980px y después escalan hacia abajo para que "entre" en la pantalla —
+// hace que todo el sitio se vea gigante y haya que hacer zoom para usarlo.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({

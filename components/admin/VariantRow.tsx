@@ -32,6 +32,9 @@ export function VariantRow({ variant, onUpdate, onDelete }: VariantRowProps) {
             value={variant.image_url}
             mediaType={variant.media_type}
             allowVideo
+            aspectRatio={1}
+            minWidth={800}
+            minHeight={800}
             onUploaded={(url, mediaType) => onUpdate({ image_url: url, media_type: mediaType })}
             label="Imagen o video"
           />
