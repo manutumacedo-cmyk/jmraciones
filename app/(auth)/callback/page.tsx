@@ -24,8 +24,15 @@ function CallbackContent() {
           return;
         }
 
-        // Redirigir a donde venía o a /catalog
-        const redirect = searchParams.get("redirect") || "/catalog";
+        // Redirigir a donde venía o a /catalog.
+        // Solo se acepta un path relativo interno (empieza con "/" y no "//"):
+        // evita un open redirect si alguien arma un link tipo
+        // /callback?redirect=https://sitio-falso.com o //sitio-falso.com
+        const redirectParam = searchParams.get("redirect");
+        const redirect =
+          redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+            ? redirectParam
+            : "/catalog";
         router.push(redirect);
       } catch (err) {
         console.error("Error en callback:", err);

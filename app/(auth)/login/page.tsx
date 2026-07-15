@@ -15,7 +15,13 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isAuthenticated, isLoading } = useAuth();
-  const redirect = searchParams.get("redirect") || "/catalog";
+  // Solo se acepta un path relativo interno: evita un open redirect si alguien
+  // arma un link tipo /login?redirect=https://sitio-falso.com
+  const redirectParam = searchParams.get("redirect");
+  const redirect =
+    redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+      ? redirectParam
+      : "/catalog";
 
   useEffect(() => {
     if (isAuthenticated && !isLoading) {

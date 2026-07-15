@@ -1,313 +1,236 @@
-# JMRaciones E-commerce Platform
+# JMRaciones
 
-Tienda online de alimentos y productos para mascotas, construida con **Next.js 15**, **React 19**, **TypeScript**, **Supabase** y **TailwindCSS**.
+Tienda online de alimentos y productos para mascotas. Next.js 15 (App Router) +
+Supabase (Postgres + Auth + Storage), pensado para correr con costo $0/mes en el
+tier gratuito de Vercel + Supabase.
 
-## Fase 0-1: Setup Infra + Taxonomía (Actual)
+Checkout híbrido: el cliente paga con **MercadoPago** (automático) o coordina por
+**WhatsApp** (transferencia o efectivo, confirmado a mano por el dueño desde el
+panel de admin).
 
-**Estado**: ✅ Infraestructura base lista  
-**Timeline**: Completado 2026-07-09
+## Estado actual
 
-### ✅ Completado
-- [x] Next.js 15 project setup con TypeScript
-- [x] Supabase PostgreSQL schema (usuarios, productos, órdenes, etc.)
-- [x] Environment variables template (.env.example)
-- [x] Estructura de carpetas (app/, components/, lib/, hooks/, content/)
-- [x] Configuration files (tsconfig, tailwind, postcss)
-- [x] TypeScript types (lib/types.ts)
-- [x] Supabase client initialization (lib/supabase.ts)
-- [x] Utility functions (lib/utils.ts)
-- [x] Home page + placeholder pages (catalog, blog)
+En desarrollo activo. Fases completas o en curso:
 
-### ⏳ Próximos Pasos
+- ✅ Catálogo de productos servido desde Supabase (marca, categoría, variantes,
+  precio, stock, imagen o video por producto/ración)
+- ✅ Auth: email/password + Google OAuth (Supabase Auth), sesión en cookies vía
+  `@supabase/ssr` para que el middleware la lea server-side
+- ✅ Carrito (Zustand) + checkout híbrido (MercadoPago / WhatsApp)
+- ✅ Panel de administración: productos (CRUD, orden manual, activar/desactivar),
+  órdenes (ver, confirmar, marcar pagada), banners (imagen o video, por
+  posición), configuración del sitio (descuento de bienvenida, WhatsApp, datos
+  bancarios, envío)
+- ✅ Home rediseñada con banners por posición y sección de marcas
+- ⏳ Webhook n8n para WhatsApp bidireccional (parcial)
+- ⏳ Blog (estructura base, sin contenido)
+- ⏳ QA sistemática y hardening pre-lanzamiento
 
-**Fase 2**: Catálogo Frontend  
-**Fase 3**: Blog + Auth Base  
-**Fase 4**: Checkout Híbrido (MercadoPago + WhatsApp)  
-**Fase 5**: Admin Panel  
-**Fase 6**: WhatsApp Bidireccional  
-**Fase 7-8**: QA + Deploy a Producción  
+## Bugs conocidos / notas de seguridad
 
-## Stack Tecnológico
+### Corregido: open redirect en `/login` y `/callback`
 
-| Aspecto | Herramienta | Versión |
-|---------|-----------|---------|
-| Frontend | Next.js | 15.0 |
-| UI Library | React | 19.0 |
-| Language | TypeScript | 5.3+ |
-| Styling | TailwindCSS | 3.4+ |
-| Database | Supabase (PostgreSQL) | Cloud |
-| Auth | Supabase Auth | Google OAuth |
-| State Management | Zustand | 4.5+ |
-| Form Validation | React Hook Form + Zod | Latest |
-| Hosting | Vercel | Free tier |
-| CI/CD | GitHub + Vercel | Auto-deploy |
+`app/(auth)/login/page.tsx` y `app/(auth)/callback/page.tsx` leían un parámetro
+`?redirect=` de la URL y lo pasaban sin validar a `router.push()`. Alguien podía
+armar un link como `tusitio.com/login?redirect=https://sitio-falso.com` y, tras
+un login legítimo, la víctima terminaba redirigida a un sitio de phishing.
+**Fix aplicado**: ambas páginas ahora solo aceptan un path relativo interno
+(empieza con `/`, no con `//`); cualquier otro valor cae a `/catalog` por
+default.
 
-## Setup Local
+### No es un bug: el flash de `*.supabase.co` durante el login con Google
+
+Al iniciar sesión con Google vas a ver, un instante, la URL pasar por
+`https://<project-ref>.supabase.co/auth/v1/authorize?...` antes de llegar a la
+pantalla de consentimiento de Google y volver a la app. Esto es el
+comportamiento estándar de Supabase Auth: Supabase actúa como intermediario del
+flujo OAuth (`signInWithOAuth` redirige al endpoint `/auth/v1/authorize` de tu
+propio proyecto Supabase, que redirige a Google, que redirige de vuelta a
+Supabase, que redirige a `/callback` en tu dominio). No es una fuga de datos —
+la `anon key` que viaja ahí es pública por diseño — pero sí puede resultar
+confuso o generar desconfianza en el usuario porque muestra un dominio
+`supabase.co` sin marca en medio de un flujo de tu app.
+
+**Cómo eliminarlo del todo**: Supabase permite configurar un dominio de auth
+personalizado (ej. `auth.jmraciones.com`) en lugar de `*.supabase.co`, pero esa
+función requiere plan **Pro** de Supabase (no está disponible en el tier
+gratuito que usa este proyecto). Mientras se use el free tier, el flash es
+esperable y no requiere fix de código.
+
+**Sí revisar en el dashboard de Supabase** (Authentication → URL Configuration):
+que `Site URL` y `Redirect URLs` tengan **exactamente** el dominio de
+producción (y `http://localhost:3000` para desarrollo) — si falta el dominio
+correcto ahí, Supabase puede rechazar el callback o redirigir a una URL por
+defecto que sí resulta confusa/rota.
+
+## Stack
+
+| Capa | Tecnología |
+|------|-----------|
+| Frontend | Next.js 15 (App Router), React 19, TypeScript |
+| Estilos | TailwindCSS |
+| Estado | Zustand (carrito) |
+| Backend | API routes de Next.js |
+| DB | Supabase (PostgreSQL) |
+| Auth | Supabase Auth (email/password + Google OAuth) |
+| Storage | Supabase Storage (banners, imágenes/videos de producto) |
+| Validación | Zod |
+| Hosting | Vercel (free tier) |
+| Automatización | n8n (webhooks de WhatsApp) |
+
+## Estructura del proyecto
+
+```
+app/
+├── (auth)/              # login, signup, forgot-password, reset-password, check-email, callback
+├── (protected)/         # account/settings, orders, profile — requieren sesión
+├── admin/               # panel admin: banners, orders, products, settings
+├── api/                 # API routes (admin/*, orders/*, products, settings, banners, user, webhooks)
+├── catalog/, catalog/[slug]/
+├── checkout/
+├── blog/
+└── page.tsx             # home
+
+components/              # componentes React, planos (sin subcarpetas por dominio)
+hooks/                   # useAuth, useCart, useProductLookup, useSiteSettings
+lib/
+├── utils.ts             # cn(), formatCurrency(), generateOrderCode()
+├── auth-utils.ts        # schemas zod de auth + isValidEmail
+├── admin-utils.ts       # schemas zod admin + requireAdmin/getAdminUser (chequeo server-side real)
+├── auth-client.ts       # cliente Supabase para browser (@supabase/ssr)
+├── supabase.ts          # cliente Supabase (server / admin)
+├── database.types.ts    # tipos generados desde Supabase
+├── types.ts
+├── hooks/useAdminAuth.ts
+└── migrations/          # migraciones SQL numeradas (001, 002, ...), aplicadas manualmente
+                          # vía Supabase (no hay supabase/migrations/ con CLI todavía)
+middleware.ts             # protección de rutas /admin vía sesión Supabase
+```
+
+Notas honestas sobre el estado del código:
+- No hay `components/common/` ni módulos separados en `lib/` (formatters.ts,
+  validators.ts, etc.) — hubo un intento de modularizar en julio, se revirtió,
+  y hoy `lib/utils.ts` es la única fuente para esas utilidades.
+- No hay tests ni ESLint configurado todavía (`npm run lint` pide setup
+  interactivo la primera vez).
+
+## Setup local
 
 ### Requisitos
-- Node.js 18+ 
-- npm o pnpm
-- Cuenta Supabase
-- Cuenta Vercel (para deploy)
+- Node.js 18+
+- Cuenta Supabase (proyecto en región `sa-east-1` recomendado, más cerca de Uruguay)
+- Cuenta Google Cloud (para OAuth) — opcional si solo probás con email/password
+- Cuenta MercadoPago (modo TEST) — opcional si solo probás el flujo WhatsApp
 
-### 1. Clonar y Instalar
+### 1. Clonar e instalar
 
 ```bash
-git clone <repo-url>
+git clone <url-de-este-repo>
 cd JMRaciones
 npm install
 ```
 
-### 2. Configurar Supabase
+### 2. Crear proyecto en Supabase
 
-#### 2.1 Crear Proyecto Supabase
-1. Ve a [supabase.com](https://supabase.com)
-2. Crea un nuevo proyecto
-3. Selecciona región: **São Paulo** (más cercana a Uruguay)
-4. Guarda la URL y anon key
+1. [supabase.com](https://supabase.com) → New Project → región `sa-east-1`
+2. Guardar `Project URL`, `anon public key` y `service_role key`
+   (Settings → API)
 
-#### 2.2 Aplicar Schema
+### 3. Aplicar las migraciones
+
+No hay `supabase/migrations/` con CLI todavía — las migraciones viven en
+`lib/migrations/*.sql`, numeradas, y se aplican a mano en orden:
+
 ```bash
-# Opción A: Via Supabase CLI (recomendado)
-npm install -g supabase
-supabase link --project-id your-project-id
-supabase db push
-
-# Opción B: Via Supabase Dashboard
-# Ir a SQL Editor → New Query → Copiar contenido de lib/schema.sql → Run
+# Opción A: Supabase Dashboard → SQL Editor → pegar cada archivo en orden y ejecutar
+# Opción B: Supabase CLI, ejecutando cada .sql contra la DB conectada
+supabase link --project-ref <tu-project-ref>
+for f in lib/migrations/*.sql; do supabase db execute -f "$f"; done
 ```
 
-#### 2.3 Generar TypeScript Types
-```bash
-supabase gen types typescript --project-id your-project-id > lib/database.types.ts
-```
-
-### 3. Variables de Entorno
-
-Copia `.env.example` a `.env.local` y completa con tus credenciales:
+### 4. Variables de entorno
 
 ```bash
 cp .env.example .env.local
 ```
 
-Edita `.env.local`:
+Completar en `.env.local` (ver `.env.example` para la lista completa):
+
 ```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-anon-key
+SUPABASE_SERVICE_ROLE_KEY=tu-service-role-key   # solo servidor, nunca exponer al cliente
 ```
 
-### 4. Ejecutar Dev Server
+El resto (Google OAuth, MercadoPago, n8n, WhatsApp) es opcional para levantar
+el sitio localmente — completalo cuando quieras probar esos flujos
+específicos (ver guías en `docs/`).
+
+### 5. Google OAuth (opcional)
+
+1. [Google Cloud Console](https://console.cloud.google.com) → nuevo proyecto
+2. Habilitar Google Sign-In, crear credenciales OAuth 2.0
+3. En **Authorized redirect URIs** agregar la URL de callback de Supabase:
+   `https://<tu-project-ref>.supabase.co/auth/v1/callback`
+4. En el dashboard de Supabase: Authentication → Providers → Google → pegar
+   Client ID y Client Secret
+5. En Authentication → URL Configuration: agregar `http://localhost:3000` (dev)
+   y tu dominio de producción a **Redirect URLs**
+
+Detalle completo: [`docs/setup-google-oauth.md`](docs/setup-google-oauth.md)
+
+### 6. Correr el dev server
 
 ```bash
 npm run dev
 ```
 
-Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
+Abrir [http://localhost:3000](http://localhost:3000).
 
-## Estructura de Carpetas
-
-```
-├── app/                          # Next.js App Router
-│   ├── layout.tsx               # Root layout
-│   ├── page.tsx                 # Home page
-│   ├── catalog/                 # Catálogo (Fase 2)
-│   ├── blog/                    # Blog (Fase 3)
-│   └── api/                     # API routes
-│
-├── components/                   # React components
-│   ├── ui/                      # shadcn/ui components
-│   ├── layout/                  # Header, Footer, Sidebar
-│   ├── catalog/                 # Product cards, filters
-│   ├── cart/                    # Cart components
-│   ├── checkout/                # Checkout flow
-│   ├── auth/                    # Auth forms
-│   └── admin/                   # Admin panel
-│
-├── hooks/                        # Custom React hooks
-│   ├── useAuth.ts               # Auth context
-│   ├── useCart.ts               # Cart Zustand store
-│   └── useProduct.ts            # Product data fetching
-│
-├── lib/
-│   ├── supabase.ts              # Supabase client
-│   ├── supabase-admin.ts        # Admin client (server)
-│   ├── types.ts                 # TypeScript type definitions
-│   ├── database.types.ts        # Auto-generated from Supabase
-│   ├── utils.ts                 # Utility functions
-│   └── schema.sql               # Database schema
-│
-├── content/
-│   └── blog/                    # MDX blog articles
-│
-├── public/                      # Static assets
-│
-├── .env.example                 # Environment template
-├── .env.local                   # (gitignored) Your local env vars
-├── package.json
-├── tsconfig.json
-├── tailwind.config.ts
-├── postcss.config.js
-├── next.config.ts
-└── README.md
-```
-
-## Roadmap (8 Fases)
-
-### Fase 0-1: Setup Infra + Taxonomía ✅
-- Crear proyecto Next.js
-- Conectar Supabase + schema
-- Setup auth credentials
-- Deploy inicial a Vercel
-
-### Fase 2: Catálogo Frontend
-- Crear ProductCard, FilterBar componentes
-- GET `/api/products` endpoint
-- Página `/catalog` con filtros por marca/especie/etapa
-
-### Fase 3: Blog
-- Setup MDX
-- Crear artículos de ejemplo
-- Página `/blog` y `/blog/[slug]`
-
-### Fase 4: Checkout Híbrido
-- MercadoPago integration
-- WhatsApp option
-- Descuento de bienvenida
-
-### Fase 5: Admin Panel
-- Dashboard con stats
-- Products CRUD
-- Orders management
-- Settings page
-
-### Fase 6: WhatsApp Bidireccional
-- n8n workflow integration
-- WhatsApp Business API (optional)
-
-### Fase 7: Pre-lanzamiento
-- QA sistemático
-- Security review
-- Performance optimization
-
-### Fase 8: Deploy + Mantenimiento
-- Deploy a producción (Vercel)
-- Monitoring setup
-- Soporte continuo
-
-## Desarrollo
-
-### Linter & Type Check
+### Scripts disponibles
 
 ```bash
-npm run lint          # ESLint
-npm run type-check    # TypeScript check
+npm run dev          # dev server
+npm run build        # build de producción
+npm run start        # servir el build
+npm run lint         # next lint (pide config la primera vez)
+npm run type-check   # tsc --noEmit
 ```
 
-### Build para Producción
+## Deploy a Vercel
 
 ```bash
-npm run build
-npm start
-```
-
-## Seguridad
-
-### RLS (Row Level Security)
-- ✅ Habilitado en todas las tablas
-- Usuarios solo pueden ver/editar sus datos
-- Admin tiene acceso completo
-
-### Environment Variables
-- Almacenar credenciales en `.env.local` (nunca comitear)
-- Service Role Key solo en servidor (SUPABASE_SERVICE_ROLE_KEY)
-- Anon Key puede ser pública (NEXT_PUBLIC_*)
-
-### Validación
-- Server-side: Supabase RLS + validación SQL
-- Client-side: React Hook Form + Zod schemas
-
-## Deployment a Vercel
-
-```bash
-# 1. Push a GitHub
-git add .
-git commit -m "Fase 0-1: Setup infra"
-git push
-
-# 2. Conectar Vercel
-# - Ir a vercel.com
-# - Importar repo
-# - Agregar env vars (NEXT_PUBLIC_SUPABASE_URL, etc.)
-# - Deploy automático en cada push
-
-# O via CLI:
 npm install -g vercel
 vercel
 ```
 
-## MercadoPago Setup (Fase 4)
+O conectar el repo de GitHub directo desde el dashboard de Vercel. En ambos
+casos, cargar las mismas variables de `.env.local` en Project Settings →
+Environment Variables (con las credenciales de **producción**, no las de TEST).
 
-1. Crear cuenta en [mercadopago.com](https://mercadopago.com)
-2. Obtener credenciales de TEST
-3. Guardar en env vars:
-   - `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY`
-   - `MERCADOPAGO_ACCESS_TOKEN`
+## Documentación adicional
 
-## Google OAuth Setup (Fase 4)
+- [`docs/setup-entorno-local.md`](docs/setup-entorno-local.md) — setup local detallado
+- [`docs/setup-google-oauth.md`](docs/setup-google-oauth.md) — Google OAuth paso a paso
+- [`docs/setup-mercadopago.md`](docs/setup-mercadopago.md) — integración MercadoPago
+- [`docs/setup-n8n-workflow.md`](docs/setup-n8n-workflow.md) — automatización WhatsApp vía n8n
+- [`docs/SECURITY-BEST-PRACTICES.md`](docs/SECURITY-BEST-PRACTICES.md) — buenas prácticas de seguridad
+- [`docs/CREDENCIALES-CHECKLIST.md`](docs/CREDENCIALES-CHECKLIST.md) — checklist de manejo de credenciales
+- [`docs/runbook-mantenimiento.md`](docs/runbook-mantenimiento.md) — runbook de mantenimiento
+- [`CLAUDE.md`](CLAUDE.md) — contexto y convenciones del proyecto para Claude Code
 
-1. Ir a [Google Cloud Console](https://console.cloud.google.com)
-2. Crear nuevo proyecto
-3. Habilitar Google Sign-In API
-4. Crear OAuth 2.0 credentials
-5. Guardar en `.env.local`:
-   - `NEXT_PUBLIC_GOOGLE_CLIENT_ID`
-   - `GOOGLE_CLIENT_SECRET`
+## Seguridad
 
-## n8n Webhook Setup (Fase 5)
-
-1. Crear cuenta en [n8n.cloud](https://n8n.cloud)
-2. Crear workflow: "order created → send WhatsApp"
-3. Generar webhook URL
-4. Guardar en env var: `N8N_WEBHOOK_URL`
-
-## Documentación Adicional
-
-- [`docs/setup-entorno-local.md`](docs/setup-entorno-local.md) - Setup detallado con Docker
-- [`docs/setup-google-oauth.md`](docs/setup-google-oauth.md) - Google OAuth step-by-step
-- [`docs/setup-mercadopago.md`](docs/setup-mercadopago.md) - MercadoPago integration
-- [`docs/setup-n8n-workflow.md`](docs/setup-n8n-workflow.md) - n8n automation
-- [`CLAUDE.md`](CLAUDE.md) - Instrucciones para Claude Code
-- [`modelo-datos-producto.md`](modelo-datos-producto.md) - Modelo de datos
-
-## Troubleshooting
-
-### Error: "Missing Supabase credentials"
-- ✅ Verificar `.env.local` tiene `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- ✅ Reiniciar dev server después de cambiar env vars
-
-### Error: "Could not create project because of npm naming restrictions"
-- ✅ Usar minúsculas en `package.json` name
-
-### Error: "Auth session not persisted"
-- ✅ Verificar RLS policies en Supabase dashboard
-- ✅ Verificar `SUPABASE_SERVICE_ROLE_KEY` está configurada (server-only)
-
-## Contribuciones
-
-Este proyecto es principalmente desarrollado para JMRaciones. Para cambios/features:
-1. Crear issue describiendo la feature
-2. Crear PR con cambios
-3. Pasar code-review + security-review antes de mergear
+- RLS (Row Level Security) habilitado en las tablas de Supabase — cada usuario
+  ve/edita solo sus propios datos; el rol admin se verifica **server-side**
+  contra la columna `role` en la tabla de usuarios (nunca confiar en un chequeo
+  de admin hecho solo en el cliente).
+- `SUPABASE_SERVICE_ROLE_KEY` solo se usa en código server-side (API routes),
+  nunca en un componente cliente ni en una variable `NEXT_PUBLIC_*`.
+- `.env.local` está en `.gitignore` — nunca commitear credenciales reales.
+- Antes de tocar auth, checkout o queries SQL directas: correr una revisión de
+  seguridad del diff antes de mergear.
 
 ## Licencia
 
-Propietario: JMRaciones  
-Año: 2026  
-Todos los derechos reservados.
-
----
-
-**Última actualización**: 2026-07-09  
-**Versión**: 0.1.0 (Fase 0-1)  
-**Siguiente fase**: Fase 2 - Catálogo Frontend
+Proyecto propietario — JMRaciones, 2026. Todos los derechos reservados.
