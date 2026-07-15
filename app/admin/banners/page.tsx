@@ -4,7 +4,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 
@@ -55,12 +55,7 @@ export default function AdminBannersPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  useEffect(() => {
-    if (tokenLoading || !token) return;
-    loadBanners();
-  }, [token, tokenLoading]);
-
-  async function loadBanners() {
+  const loadBanners = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await fetch("/api/admin/banners", {
@@ -77,7 +72,12 @@ export default function AdminBannersPage() {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [token]);
+
+  useEffect(() => {
+    if (tokenLoading || !token) return;
+    loadBanners();
+  }, [token, tokenLoading, loadBanners]);
 
   function startEdit(banner: Banner) {
     setEditingId(banner.id);

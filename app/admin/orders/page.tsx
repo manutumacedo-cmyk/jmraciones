@@ -55,7 +55,7 @@ export default function AdminOrdersPage() {
     }
 
     loadOrders();
-  }, [token, tokenLoading, statusFilter, fromDate, toDate, page]);
+  }, [token, tokenLoading, statusFilter, fromDate, toDate, page, offset]);
 
   const totalPages = Math.ceil(totalCount / limit);
 

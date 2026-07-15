@@ -4,7 +4,7 @@
 
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 import { ImageUploader } from "@/components/admin/ImageUploader";
@@ -63,20 +63,7 @@ export default function EditProductPage({ params }: PageProps) {
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [newVariant, setNewVariant] = useState(EMPTY_VARIANT);
 
-  useEffect(() => {
-    if (tokenLoading || !token) return;
-    loadProduct();
-    fetch("/api/catalog-filters")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) {
-          setCategories(data.data.categories);
-          setBrands(data.data.brands);
-        }
-      });
-  }, [token, tokenLoading, id]);
-
-  async function loadProduct() {
+  const loadProduct = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await fetch(`/api/admin/products/${id}`, {
@@ -93,7 +80,20 @@ export default function EditProductPage({ params }: PageProps) {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [token, id]);
+
+  useEffect(() => {
+    if (tokenLoading || !token) return;
+    loadProduct();
+    fetch("/api/catalog-filters")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          setCategories(data.data.categories);
+          setBrands(data.data.brands);
+        }
+      });
+  }, [token, tokenLoading, id, loadProduct]);
 
   function updateField<K extends keyof ProductDetail>(key: K, value: ProductDetail[K]) {
     setProduct((p) => (p ? { ...p, [key]: value } : p));

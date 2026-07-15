@@ -4,7 +4,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, ArrowDown } from "lucide-react";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
@@ -35,12 +35,7 @@ export default function AdminProductsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  useEffect(() => {
-    if (tokenLoading || !token) return;
-    loadProducts();
-  }, [token, tokenLoading]);
-
-  async function loadProducts() {
+  const loadProducts = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await fetch("/api/admin/products", {
@@ -57,7 +52,12 @@ export default function AdminProductsPage() {
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [token]);
+
+  useEffect(() => {
+    if (tokenLoading || !token) return;
+    loadProducts();
+  }, [token, tokenLoading, loadProducts]);
 
   async function toggleActive(product: AdminProduct) {
     try {
