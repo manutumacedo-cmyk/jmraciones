@@ -32,3 +32,8 @@ pnpm-debug.log*
 # Misc
 .cache/
 *.pem
+
+.vercel
+
+# Claude Code worktrees (local session state, not project source)
+.claude/worktrees/

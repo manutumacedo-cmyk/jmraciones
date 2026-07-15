@@ -4,6 +4,7 @@
  */
 
 import Link from "next/link";
+import { Bone, CheckCircle2, Lightbulb } from "lucide-react";
 
 export default function CheckEmailPage() {
   return (
@@ -13,14 +14,14 @@ export default function CheckEmailPage() {
         <div className="mb-8">
           <Link href="/" className="inline-block mb-6">
             <div className="flex items-center gap-2 justify-center">
-              <div className="text-3xl">🦴</div>
+              <Bone size={28} className="text-lime-500" />
               <span className="text-2xl font-bold text-gray-900">
                 JMRaciones
               </span>
             </div>
           </Link>
 
-          <div className="text-4xl mb-4">✅</div>
+          <CheckCircle2 size={40} className="mx-auto mb-4 text-lime-500" />
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
             Verifica tu Email
           </h1>
@@ -57,7 +58,9 @@ export default function CheckEmailPage() {
 
         {/* Help */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-8 text-sm text-blue-800">
-          <p className="font-medium mb-1">💡 ¿No ves el email?</p>
+          <p className="flex items-center gap-1 font-medium mb-1">
+            <Lightbulb size={16} /> ¿No ves el email?
+          </p>
           <ul className="text-left space-y-1 text-xs">
             <li>• Revisa la carpeta de Spam o Promociones</li>
             <li>• Espera unos minutos, a veces se demora</li>

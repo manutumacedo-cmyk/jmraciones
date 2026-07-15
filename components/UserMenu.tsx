@@ -7,6 +7,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { User, Package, Settings, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export function UserMenu() {
@@ -72,34 +73,34 @@ export function UserMenu() {
             <Link
               href="/profile"
               onClick={() => setIsOpen(false)}
-              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
             >
-              👤 Mi Perfil
+              <User size={16} /> Mi Perfil
             </Link>
 
             <Link
               href="/orders"
               onClick={() => setIsOpen(false)}
-              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
             >
-              📦 Mis Órdenes
+              <Package size={16} /> Mis Órdenes
             </Link>
 
             <Link
               href="/account/settings"
               onClick={() => setIsOpen(false)}
-              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
             >
-              ⚙️ Configuración
+              <Settings size={16} /> Configuración
             </Link>
           </nav>
 
           <div className="border-t border-gray-200 py-2">
             <button
               onClick={handleLogout}
-              className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+              className="flex w-full items-center gap-2 text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
             >
-              🚪 Cerrar Sesión
+              <LogOut size={16} /> Cerrar Sesión
             </button>
           </div>
         </div>

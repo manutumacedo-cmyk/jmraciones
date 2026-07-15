@@ -7,6 +7,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { ArrowLeft, Package, Settings, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import type { User as DBUser } from "@/lib/types";
 
@@ -85,9 +86,9 @@ export default function ProfilePage() {
           </div>
           <Link
             href="/catalog"
-            className="text-lime-500 hover:underline text-sm font-semibold"
+            className="flex items-center gap-1 text-lime-500 hover:underline text-sm font-semibold"
           >
-            ← Volver al Catálogo
+            <ArrowLeft size={16} /> Volver al Catálogo
           </Link>
         </div>
 
@@ -215,23 +216,23 @@ export default function ProfilePage() {
               <nav className="space-y-2">
                 <Link
                   href="/orders"
-                  className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
                 >
-                  📦 Mis Órdenes
+                  <Package size={16} /> Mis Órdenes
                 </Link>
 
                 <Link
                   href="/account/settings"
-                  className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
                 >
-                  ⚙️ Configuración
+                  <Settings size={16} /> Configuración
                 </Link>
 
                 <Link
                   href="/catalog"
-                  className="block px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:bg-gray-50 rounded-lg transition-colors"
                 >
-                  🛒 Seguir Comprando
+                  <ShoppingCart size={16} /> Seguir Comprando
                 </Link>
               </nav>
             </div>

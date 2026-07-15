@@ -12,7 +12,8 @@ interface Banner {
   id: number;
   image_url: string;
   media_type: "image" | "video";
-  placement: "hero" | "brands" | "promo";
+  // placement es TEXT libre en la DB; los valores conocidos se listan en PLACEMENT_LABELS.
+  placement: string;
   title: string | null;
   subtitle: string | null;
   link_url: string | null;
@@ -20,16 +21,24 @@ interface Banner {
   is_active: boolean;
 }
 
-const PLACEMENT_LABELS: Record<Banner["placement"], string> = {
-  hero: "Carrusel principal",
+// Ubicaciones donde se renderizan los banners. Agregar acá una clave nueva
+// (no requiere migración: la columna placement es TEXT libre) y consumirla en
+// el componente correspondiente con fetch("/api/banners?placement=...").
+const PLACEMENT_LABELS: Record<string, string> = {
+  hero: "Carrusel principal (catálogo)",
   brands: "Marcas / animaciones",
   promo: "Franja de ofertas",
+  // --- Home (app/page.tsx) ---
+  home_hero_left: "Home · Slot hero izquierda",
+  home_hero_center: "Home · Slot hero centro",
+  home_hero_right: "Home · Slot hero derecha",
+  home_promo_wide: "Home · Slot ancho inferior",
 };
 
 const EMPTY_FORM = {
   image_url: "",
   media_type: "image" as "image" | "video",
-  placement: "hero" as Banner["placement"],
+  placement: "hero" as string,
   title: "",
   subtitle: "",
   link_url: "",
@@ -196,7 +205,7 @@ export default function AdminBannersPage() {
                   onChange={(e) =>
                     setForm((f) => ({
                       ...f,
-                      placement: e.target.value as Banner["placement"],
+                      placement: e.target.value,
                     }))
                   }
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -298,23 +307,23 @@ export default function AdminBannersPage() {
             banners.map((banner) => (
               <div
                 key={banner.id}
-                className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 flex gap-4"
+                className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 flex flex-col sm:flex-row gap-4"
               >
                 {banner.media_type === "video" ? (
                   <video
                     src={banner.image_url}
                     muted
-                    className="w-32 h-20 object-cover rounded-lg flex-shrink-0"
+                    className="w-full sm:w-32 h-32 sm:h-20 object-cover rounded-lg flex-shrink-0"
                   />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={banner.image_url}
                     alt=""
-                    className="w-32 h-20 object-cover rounded-lg flex-shrink-0"
+                    className="w-full sm:w-32 h-32 sm:h-20 object-cover rounded-lg flex-shrink-0"
                   />
                 )}
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="font-semibold text-gray-900">
                       {banner.title || "(sin título)"}
@@ -329,7 +338,7 @@ export default function AdminBannersPage() {
                       {banner.is_active ? "Activo" : "Inactivo"}
                     </span>
                     <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
-                      {PLACEMENT_LABELS[banner.placement]}
+                      {PLACEMENT_LABELS[banner.placement] ?? banner.placement}
                     </span>
                     {banner.media_type === "video" && (
                       <span className="text-xs font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800">
@@ -342,7 +351,7 @@ export default function AdminBannersPage() {
                   )}
                   <p className="text-xs text-gray-500 mt-1">Orden: {banner.sort_order}</p>
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-row sm:flex-col gap-4 sm:gap-2">
                   <button
                     onClick={() => startEdit(banner)}
                     className="text-blue-600 hover:underline text-sm font-semibold"

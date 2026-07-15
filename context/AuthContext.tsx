@@ -16,6 +16,7 @@ interface AuthContextType {
   dbUser: DBUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
+  isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, fullName: string) => Promise<void>;
   signupWithGoogle: () => Promise<void>;
@@ -44,6 +45,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let isMounted = true;
 
+    const loadDbUser = async (userId: string) => {
+      const { data } = await supabaseAuth
+        .from("users")
+        .select("*")
+        .eq("id", userId)
+        .single();
+      if (isMounted && data) {
+        setDbUser(data as DBUser);
+      }
+    };
+
     const initSession = async () => {
       try {
         // Primero, obtener la sesión actual
@@ -54,11 +66,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (isMounted) {
           if (session?.user) {
             setUser(session.user);
+            await loadDbUser(session.user.id);
           } else {
             // Si no hay sesión, intenta obtener el usuario actual
             const { data: { user } } = await supabaseAuth.auth.getUser();
             if (user) {
               setUser(user);
+              await loadDbUser(user.id);
             }
           }
         }
@@ -80,7 +94,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (isMounted) {
         setUser(session?.user || null);
 
-        if (!session?.user) {
+        if (session?.user) {
+          await loadDbUser(session.user.id);
+        } else {
           setDbUser(null);
         }
       }
@@ -250,6 +266,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         dbUser,
         isLoading,
         isAuthenticated: !!user,
+        isAdmin: dbUser?.role === "admin",
         login,
         signup,
         signupWithGoogle,

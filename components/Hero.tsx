@@ -2,6 +2,7 @@
  * Hero — Section principal con headline, copy y stats
  */
 
+import { Gift, Star } from "lucide-react";
 import { AnnouncementCarousel } from "./AnnouncementCarousel";
 
 export function Hero() {
@@ -21,8 +22,8 @@ export function Hero() {
 
           {/* Descuento de bienvenida */}
           <div className="inline-block">
-            <div className="relative bg-marigold-500 text-forest-900 px-6 py-3 rounded-full font-bold text-lg shadow-lg">
-              <span className="text-2xl mr-2">🎁</span>
+            <div className="relative flex items-center justify-center gap-2 bg-marigold-500 text-forest-900 px-6 py-3 rounded-full font-bold text-lg shadow-lg">
+              <Gift size={22} />
               10% descuento en tu primer compra
             </div>
           </div>
@@ -52,8 +53,8 @@ export function Hero() {
           </div>
 
           <div className="card text-center">
-            <div className="text-3xl sm:text-4xl font-bold text-lime-500 mb-2">
-              ⭐
+            <div className="flex justify-center text-lime-500 mb-2">
+              <Star size={32} fill="currentColor" />
             </div>
             <p className="text-ink-500 text-sm font-semibold">Garantizado</p>
           </div>

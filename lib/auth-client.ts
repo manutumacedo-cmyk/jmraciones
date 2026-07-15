@@ -3,7 +3,7 @@
  * Usado en client components para gestionar sesión
  */
 
-import { createClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
 import type { Database } from "./database.types";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -16,20 +16,13 @@ if (!supabaseUrl || !supabaseKey) {
 }
 
 /**
- * Cliente de Supabase para operaciones públicas
- * Incluye persistencia de sesión y auto-refresh
+ * Cliente de Supabase para operaciones públicas.
+ * Usa createBrowserClient (@supabase/ssr) en vez de createClient: guarda la sesión
+ * en cookies (no solo localStorage) para que el middleware server-side pueda leerla
+ * y no vuelva a pedir login en cada navegación.
  */
 export const createAuthClient = () => {
-  const isBrowser = typeof window !== "undefined";
-
-  return createClient<Database>(supabaseUrl, supabaseKey, {
-    auth: {
-      persistSession: isBrowser,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-      storage: isBrowser ? window.localStorage : undefined,
-    },
-  });
+  return createBrowserClient<Database>(supabaseUrl, supabaseKey);
 };
 
 // Singleton para uso en client components

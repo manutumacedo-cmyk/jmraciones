@@ -396,6 +396,7 @@ export type Database = {
           created_at: string | null
           id: number
           image_url: string | null
+          media_type: string
           name: string
           price: number
           product_id: number
@@ -409,6 +410,7 @@ export type Database = {
           created_at?: string | null
           id?: number
           image_url?: string | null
+          media_type?: string
           name: string
           price: number
           product_id: number
@@ -422,6 +424,7 @@ export type Database = {
           created_at?: string | null
           id?: number
           image_url?: string | null
+          media_type?: string
           name?: string
           price?: number
           product_id?: number
@@ -450,9 +453,11 @@ export type Database = {
           id: number
           image_url: string | null
           is_active: boolean | null
+          media_type: string
           name: string
           sku: string | null
           slug: string
+          sort_order: number
           tags: string[]
           updated_at: string | null
         }
@@ -465,9 +470,11 @@ export type Database = {
           id?: number
           image_url?: string | null
           is_active?: boolean | null
+          media_type?: string
           name: string
           sku?: string | null
           slug: string
+          sort_order?: number
           tags?: string[]
           updated_at?: string | null
         }
@@ -480,9 +487,11 @@ export type Database = {
           id?: number
           image_url?: string | null
           is_active?: boolean | null
+          media_type?: string
           name?: string
           sku?: string | null
           slug?: string
+          sort_order?: number
           tags?: string[]
           updated_at?: string | null
         }

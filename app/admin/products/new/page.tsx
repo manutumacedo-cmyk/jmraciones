@@ -26,6 +26,7 @@ const EMPTY_FORM = {
   brand_id: "",
   base_price: "",
   image_url: "",
+  media_type: "image" as "image" | "video",
   tags: "",
 };
 
@@ -73,6 +74,7 @@ export default function NewProductPage() {
           brand_id: form.brand_id ? Number(form.brand_id) : undefined,
           base_price: Number(form.base_price),
           image_url: form.image_url || undefined,
+          media_type: form.media_type,
           tags: form.tags
             ? form.tags.split(",").map((t) => t.trim()).filter(Boolean)
             : [],
@@ -109,8 +111,10 @@ export default function NewProductPage() {
         <ImageUploader
           bucket="banners"
           value={form.image_url}
-          onUploaded={(url) => setForm((f) => ({ ...f, image_url: url }))}
-          label="Imagen del producto"
+          mediaType={form.media_type}
+          allowVideo
+          onUploaded={(url, mediaType) => setForm((f) => ({ ...f, image_url: url, media_type: mediaType }))}
+          label="Imagen o video del producto"
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

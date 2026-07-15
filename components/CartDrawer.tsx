@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { X, ShoppingCart, Trash2, MessageCircle } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useProductLookup } from "@/hooks/useProductLookup";
 
@@ -80,10 +81,10 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           </h2>
           <button
             onClick={onClose}
-            className="text-2xl text-ink-500 hover:text-ink-900 transition-colors"
+            className="text-ink-500 hover:text-ink-900 transition-colors"
             aria-label="Cerrar carrito"
           >
-            ✕
+            <X size={22} />
           </button>
         </div>
 
@@ -91,7 +92,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {cartItems.length === 0 ? (
             <div className="text-center py-8 text-ink-500">
-              <p className="text-lg mb-4">🛒</p>
+              <ShoppingCart size={32} className="mx-auto mb-4" />
               <p className="font-semibold mb-4">Tu carrito está vacío</p>
               <Link
                 href="/catalog"
@@ -109,8 +110,25 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               >
                 <div className="flex gap-3 mb-3">
                   {/* Imagen pequeña */}
-                  <div className="w-16 h-16 bg-lime-100 rounded flex items-center justify-center text-2xl flex-shrink-0">
-                    {product?.image_url}
+                  <div className="w-16 h-16 bg-lime-100 rounded overflow-hidden flex-shrink-0">
+                    {product?.image_url &&
+                      (product.media_type === "video" ? (
+                        <video
+                          src={product.image_url}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={product.image_url}
+                          alt={product.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ))}
                   </div>
 
                   {/* Detalles */}
@@ -129,10 +147,10 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                   {/* Botón eliminar */}
                   <button
                     onClick={() => removeItem(variant_id)}
-                    className="text-danger hover:text-danger/80 text-lg flex-shrink-0 transition-colors"
+                    className="text-danger hover:text-danger/80 flex-shrink-0 transition-colors"
                     aria-label="Eliminar del carrito"
                   >
-                    🗑️
+                    <Trash2 size={18} />
                   </button>
                 </div>
 
@@ -185,8 +203,8 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
             {/* Checkout Buttons */}
             <Link href="/checkout" onClick={onClose}>
-              <button className="btn-primary w-full">
-                💬 Continuar a Checkout
+              <button className="btn-primary w-full flex items-center justify-center gap-2">
+                <MessageCircle size={18} /> Continuar a Checkout
               </button>
             </Link>
 

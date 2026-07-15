@@ -26,6 +26,7 @@ interface Variant {
   stock: number | null;
   weight_kg: number | null;
   image_url: string | null;
+  media_type: "image" | "video";
 }
 
 interface ProductDetail {
@@ -37,6 +38,7 @@ interface ProductDetail {
   brand_id: number | null;
   base_price: number;
   image_url: string | null;
+  media_type: "image" | "video";
   is_active: boolean;
   tags: string[];
   variants: Variant[];
@@ -115,6 +117,7 @@ export default function EditProductPage({ params }: PageProps) {
           brand_id: product.brand_id || undefined,
           base_price: product.base_price,
           image_url: product.image_url || undefined,
+          media_type: product.media_type,
           is_active: product.is_active,
           tags: product.tags,
         }),
@@ -255,8 +258,13 @@ export default function EditProductPage({ params }: PageProps) {
         <ImageUploader
           bucket="banners"
           value={product.image_url}
-          onUploaded={(url) => updateField("image_url", url)}
-          label="Imagen del producto"
+          mediaType={product.media_type}
+          allowVideo
+          onUploaded={(url, mediaType) => {
+            updateField("image_url", url);
+            updateField("media_type", mediaType);
+          }}
+          label="Imagen o video del producto"
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -377,8 +385,12 @@ export default function EditProductPage({ params }: PageProps) {
                   <ImageUploader
                     bucket="banners"
                     value={variant.image_url}
-                    onUploaded={(url) => updateVariantField(variant.id, { image_url: url })}
-                    label="Imagen"
+                    mediaType={variant.media_type}
+                    allowVideo
+                    onUploaded={(url, mediaType) =>
+                      updateVariantField(variant.id, { image_url: url, media_type: mediaType })
+                    }
+                    label="Imagen o video"
                   />
                 </div>
 

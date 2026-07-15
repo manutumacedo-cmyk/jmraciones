@@ -6,7 +6,9 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { Bone, MessageCircle, ShoppingCart, Search } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { UserMenu } from "./UserMenu";
 
 interface HeaderProps {
@@ -17,6 +19,7 @@ export function Header({ onCartClick }: HeaderProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [isMounted, setIsMounted] = useState(false);
   const { getTotalItems } = useCart();
+  const { whatsappNumber } = useSiteSettings();
   const cartCount = isMounted ? getTotalItems() : 0;
 
   useEffect(() => {
@@ -36,7 +39,7 @@ export function Header({ onCartClick }: HeaderProps) {
           {/* Logo */}
           <Link href="/" className="flex-shrink-0">
             <div className="flex items-center gap-2">
-              <div className="text-2xl">🦴</div>
+              <Bone size={28} className="text-lime-500" />
               <span className="font-display text-2xl font-bold text-forest-900">
                 JMRaciones
               </span>
@@ -68,16 +71,18 @@ export function Header({ onCartClick }: HeaderProps) {
           {/* Actions */}
           <div className="flex items-center gap-4">
             {/* WhatsApp Button */}
-            <a
-              href="https://wa.me/59891420496"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:flex items-center gap-2 text-success hover:text-forest-700 transition-colors font-semibold text-sm"
-              title="Contáctanos por WhatsApp"
-            >
-              <span className="text-lg">💬</span>
-              WhatsApp
-            </a>
+            {whatsappNumber && (
+              <a
+                href={`https://wa.me/${whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hidden sm:flex items-center gap-2 text-success hover:text-forest-700 transition-colors font-semibold text-sm"
+                title="Contáctanos por WhatsApp"
+              >
+                <MessageCircle size={18} />
+                WhatsApp
+              </a>
+            )}
 
             {/* Cart Button */}
             <button
@@ -85,7 +90,7 @@ export function Header({ onCartClick }: HeaderProps) {
               className="relative flex items-center gap-2 text-forest-700 hover:text-lime-500 transition-colors font-semibold text-sm"
               aria-label="Carrito de compras"
             >
-              <span className="text-lg">🛒</span>
+              <ShoppingCart size={18} />
               <span className="hidden sm:inline">Carrito</span>
               {cartCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-marigold-500 text-forest-900 text-xs font-black w-6 h-6 rounded-full flex items-center justify-center">
@@ -115,7 +120,7 @@ export function Header({ onCartClick }: HeaderProps) {
             type="submit"
             className="bg-lime-500 text-forest-900 px-3 py-2 font-semibold rounded-md hover:bg-lime-600"
           >
-            🔍
+            <Search size={18} />
           </button>
         </form>
       </div>

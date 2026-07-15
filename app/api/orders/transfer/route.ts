@@ -4,6 +4,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { supabase, supabaseAdmin } from "@/lib/supabase";
+import { getSettings } from "@/lib/admin-utils";
 import type { CartItem } from "@/lib/types";
 
 interface OrderRequest {
@@ -56,13 +57,20 @@ export async function POST(request: NextRequest) {
     for (const item of body.items) {
       const { data: variant, error: variantError } = await supabase
         .from("product_variants")
-        .select("price, product_id")
+        .select("price, product_id, stock")
         .eq("id", item.variant_id)
         .single();
 
       if (variantError || !variant) {
         return NextResponse.json(
           { error: "Invalid product variant" },
+          { status: 400 }
+        );
+      }
+
+      if ((variant.stock ?? 0) < item.quantity) {
+        return NextResponse.json(
+          { error: `Stock insuficiente para la ración ${item.variant_id}` },
           { status: 400 }
         );
       }
@@ -78,7 +86,22 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const discountAmount = 0;
+    const settings = await getSettings();
+
+    // Descuento de bienvenida: solo en la primera orden del cliente
+    let discountAmount = 0;
+    if (settings.welcome_discount_enabled) {
+      const { count: previousOrders } = await admin
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", session.user.id);
+
+      if (!previousOrders) {
+        const percent = Number(settings.welcome_discount_percent) || 0;
+        discountAmount = Math.round((subtotal * percent) / 100);
+      }
+    }
+
     const total = subtotal - discountAmount;
     const orderCode = `ORD-${Date.now()}`;
 
@@ -129,7 +152,13 @@ export async function POST(request: NextRequest) {
           order_code: order.order_code,
           total: order.total,
           payment_method: "transfer",
-          message: "Revisa tu email para los datos de transferencia",
+          message: "Realizá la transferencia con los siguientes datos y coordiná la entrega por WhatsApp",
+          bank_details: {
+            bank_name: settings.bank_name || null,
+            bank_account: settings.bank_account || null,
+            bank_account_holder: settings.bank_account_holder || null,
+            bank_account_ci: settings.bank_account_ci || null,
+          },
         },
       },
       { status: 201 }

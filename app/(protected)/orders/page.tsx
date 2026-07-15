@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowLeft, Package } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import type { Order, OrderItem } from "@/lib/types";
 
@@ -100,9 +101,9 @@ export default function OrdersPage() {
           </div>
           <Link
             href="/catalog"
-            className="text-lime-500 hover:underline text-sm font-semibold"
+            className="flex items-center gap-1 text-lime-500 hover:underline text-sm font-semibold"
           >
-            ← Volver al Catálogo
+            <ArrowLeft size={16} /> Volver al Catálogo
           </Link>
         </div>
 
@@ -112,7 +113,7 @@ export default function OrdersPage() {
           </div>
         ) : orders.length === 0 ? (
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
-            <div className="text-5xl mb-4">📦</div>
+            <Package size={48} className="mx-auto mb-4 text-gray-400" />
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
               Sin órdenes aún
             </h2>

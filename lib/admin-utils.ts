@@ -75,9 +75,11 @@ export const productSchema = z.object({
   brand_id: z.number().int().positive().optional().nullable(),
   base_price: z.number().min(0),
   image_url: z.string().url().optional().nullable().or(z.literal("")),
+  media_type: z.enum(["image", "video"]).optional(),
   sku: z.string().optional(),
   is_active: z.boolean().optional(),
   tags: z.array(z.string()).optional(),
+  sort_order: z.number().int().optional(),
 });
 
 export type ProductInput = z.infer<typeof productSchema>;
@@ -89,6 +91,7 @@ export const variantSchema = z.object({
   stock: z.number().int().min(0).optional(),
   weight_kg: z.number().min(0).optional().nullable(),
   image_url: z.string().url().optional().nullable().or(z.literal("")),
+  media_type: z.enum(["image", "video"]).optional(),
   attributes: z.record(z.string()).optional(),
 });
 
@@ -130,10 +133,12 @@ export async function requireAdmin(request: Request) {
   const token = authHeader.replace("Bearer ", "");
   const admin = supabaseAdmin();
 
+  // getUser(token) valida el JWT de sesión; getUserById espera un UUID,
+  // no un access_token, y siempre fallaba con "Expected parameter to be UUID".
   const {
     data: { user },
     error: authError,
-  } = await admin.auth.admin.getUserById(token);
+  } = await admin.auth.getUser(token);
 
   if (authError || !user) {
     throw new Error("Unauthorized: invalid token");
@@ -426,13 +431,42 @@ export async function getSettings() {
 
     // Parsear valores especiales
     if (value === "true") value = true;
-    if (value === "false") value = false;
-    if (!isNaN(value) && value !== "") value = Number(value);
+    else if (value === "false") value = false;
+    else if (value !== "" && !isNaN(value)) value = Number(value);
 
     settings[key] = value;
   });
 
   return settings;
+}
+
+/**
+ * Subconjunto de settings seguro para exponer públicamente (checkout,
+ * landing). Excluye datos internos como n8n_webhook_url.
+ */
+const PUBLIC_SETTINGS_KEYS = [
+  "welcome_discount_enabled",
+  "welcome_discount_percent",
+  "admin_whatsapp",
+  "shipping_enabled",
+  "free_shipping_threshold",
+  "bank_name",
+  "bank_account",
+  "bank_account_holder",
+  "bank_account_ci",
+  "site_logo_url",
+  "site_primary_color",
+  "seller_name",
+  "seller_description",
+] as const;
+
+export async function getPublicSettings() {
+  const settings = await getSettings();
+  const publicSettings: Record<string, string | boolean | number> = {};
+  for (const key of PUBLIC_SETTINGS_KEYS) {
+    if (key in settings) publicSettings[key] = settings[key];
+  }
+  return publicSettings;
 }
 
 /**
@@ -532,6 +566,7 @@ export async function getAdminProducts() {
   const { data, error } = await admin
     .from("products")
     .select("*, brand:brands(*), category:categories(*), variants:product_variants(*)")
+    .order("sort_order", { ascending: true })
     .order("id", { ascending: false });
 
   if (error) {

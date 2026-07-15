@@ -1,11 +1,12 @@
 /**
  * SocialProof — Testimonios de clientes con fade-in al scroll
- * 3-4 cards con avatar emoji, nombre, rating y comentario
+ * 3-4 cards con avatar, nombre, rating y comentario
  */
+
+import { Star } from "lucide-react";
 
 interface Testimonial {
   id: number;
-  avatar: string;
   name: string;
   rating: number;
   comment: string;
@@ -15,7 +16,6 @@ interface Testimonial {
 const testimonials: Testimonial[] = [
   {
     id: 1,
-    avatar: "👩",
     name: "María González",
     rating: 5,
     comment: "Excelente calidad y precio. Mi perro adoró el alimento.",
@@ -23,7 +23,6 @@ const testimonials: Testimonial[] = [
   },
   {
     id: 2,
-    avatar: "👨",
     name: "Juan Martínez",
     rating: 5,
     comment: "Compra fácil por WhatsApp. Muy atento el equipo.",
@@ -31,7 +30,6 @@ const testimonials: Testimonial[] = [
   },
   {
     id: 3,
-    avatar: "👩‍🦰",
     name: "Sofía López",
     rating: 4,
     comment: "Buenas marcas, entrega rápida. Volveré a comprar.",
@@ -39,7 +37,6 @@ const testimonials: Testimonial[] = [
   },
   {
     id: 4,
-    avatar: "👨‍🔬",
     name: "Carlos Rodríguez",
     rating: 5,
     comment: "Mi gato estaba delgado, con este alimento mejoró mucho.",
@@ -74,7 +71,9 @@ export function SocialProof() {
             >
               {/* Header */}
               <div className="flex items-center gap-3 mb-3">
-                <div className="text-3xl">{testimonial.avatar}</div>
+                <div className="w-10 h-10 rounded-full bg-lime-100 text-forest-900 flex items-center justify-center font-bold text-sm flex-shrink-0">
+                  {testimonial.name[0]}
+                </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm text-forest-900 truncate">
                     {testimonial.name}
@@ -84,14 +83,14 @@ export function SocialProof() {
               </div>
 
               {/* Rating */}
-              <div className="flex gap-1 mb-2">
+              <div className="flex gap-1 mb-2 text-marigold-500">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <span
+                  <Star
                     key={i}
-                    className={i < testimonial.rating ? "text-lg" : "text-lg opacity-30"}
-                  >
-                    ⭐
-                  </span>
+                    size={16}
+                    fill="currentColor"
+                    className={i < testimonial.rating ? "" : "opacity-30"}
+                  />
                 ))}
               </div>
 

@@ -6,6 +6,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Bone } from "lucide-react";
 import { AuthForm } from "@/components/AuthForm";
 import { useAuth } from "@/hooks/useAuth";
 import { useEffect } from "react";
@@ -38,7 +39,7 @@ export default function SignupPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-block mb-6">
             <div className="flex items-center gap-2 justify-center">
-              <div className="text-3xl">🦴</div>
+              <Bone size={28} className="text-lime-500" />
               <span className="text-2xl font-bold text-gray-900">
                 JMRaciones
               </span>

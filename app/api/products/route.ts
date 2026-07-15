@@ -121,10 +121,15 @@ export async function GET(request: NextRequest) {
 
       case "newest":
       default:
-        productsWithVariants.sort(
-          (a, b) =>
+        // Respeta la posición manual definida en el admin; a igual posición,
+        // los más nuevos primero.
+        productsWithVariants.sort((a, b) => {
+          const orderDiff = (a.sort_order ?? 0) - (b.sort_order ?? 0);
+          if (orderDiff !== 0) return orderDiff;
+          return (
             new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-        );
+          );
+        });
         break;
     }
 

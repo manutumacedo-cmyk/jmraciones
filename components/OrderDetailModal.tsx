@@ -5,6 +5,7 @@
 "use client";
 
 import { useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
 import type { OrderStatus } from "@/lib/types";
 
@@ -137,7 +138,9 @@ export function OrderDetailModal({
                 : "WhatsApp"}
             </p>
             {order.whatsapp_confirmed && (
-              <p className="text-xs text-green-600 mt-1">✓ Confirmado</p>
+              <p className="flex items-center gap-1 text-xs text-green-600 mt-1">
+                <CheckCircle2 size={14} /> Confirmado
+              </p>
             )}
           </div>
           <div>

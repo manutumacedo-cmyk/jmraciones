@@ -8,6 +8,8 @@ import { FilterBar } from "@/components/FilterBar";
 import { ProductGrid } from "@/components/ProductGrid";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SocialProof } from "@/components/SocialProof";
+import { BrandsBanner } from "@/components/BrandsBanner";
+import { AdminEditLink } from "@/components/AdminEditLink";
 import type { Product, ProductVariant } from "@/lib/types";
 
 interface ProductWithVariants extends Product {
@@ -53,6 +55,7 @@ export default function CatalogPage() {
       <Header onCartClick={() => setIsCartOpen(true)} />
       <PromoStrip />
       <Hero />
+      <BrandsBanner placement="brands" title="Nuestras Marcas" />
       <FilterBar
         selectedCategory={selectedCategory}
         selectedBrand={selectedBrand}
@@ -64,20 +67,25 @@ export default function CatalogPage() {
 
       <main className="bg-cream-50 min-h-screen py-12 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="mb-8">
-            <h2 className="font-display text-3xl font-bold text-forest-900 mb-2">
-              Catálogo
-            </h2>
-            <p className="text-ink-500">
-              {products.length} producto
-              {products.length !== 1 ? "s" : ""} disponible
-              {products.length !== 1 ? "s" : ""}
-            </p>
+          <div className="mb-8 flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <h2 className="font-display text-3xl font-bold text-forest-900 mb-2">
+                Catálogo
+              </h2>
+              <p className="text-ink-500">
+                {products.length} producto
+                {products.length !== 1 ? "s" : ""} disponible
+                {products.length !== 1 ? "s" : ""}
+              </p>
+            </div>
+            <AdminEditLink href="/admin/products/new" label="+ Agregar producto" />
           </div>
 
           <ProductGrid products={products} isLoading={isLoading} />
         </div>
       </main>
+
+      <BrandsBanner placement="promo" title="Ofertas y Promociones" />
 
       <SocialProof />
 

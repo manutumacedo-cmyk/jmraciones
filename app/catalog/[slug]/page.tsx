@@ -2,11 +2,24 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  ShoppingCart,
+  MessageCircle,
+  Truck,
+  Heart,
+  Smartphone,
+} from "lucide-react";
 import { useCart } from "@/hooks/useCart";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { Header } from "@/components/Header";
 import { CartDrawer } from "@/components/CartDrawer";
 import { PriceStamp } from "@/components/PriceStamp";
 import { AddToCartNotification } from "@/components/AddToCartNotification";
+import { AdminEditLink } from "@/components/AdminEditLink";
 import type { Product, ProductVariant } from "@/lib/types";
 
 interface ProductDetail extends Product {
@@ -28,6 +41,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
   const [slug, setSlug] = useState<string>("");
 
   const { addItem } = useCart();
+  const { whatsappNumber } = useSiteSettings();
 
   useEffect(() => {
     (async () => {
@@ -105,15 +119,39 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
         <div className="max-w-4xl mx-auto">
           {/* Breadcrumb */}
           <div className="mb-8">
-            <Link href="/catalog" className="text-lime-500 hover:text-lime-600 font-semibold">
-              ← Volver al catálogo
+            <Link href="/catalog" className="flex items-center gap-1 text-lime-500 hover:text-lime-600 font-semibold w-fit">
+              <ArrowLeft size={16} /> Volver al catálogo
             </Link>
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">
             {/* Imagen */}
-            <div className="bg-lime-100 rounded-lg p-8 flex items-center justify-center min-h-96 sticky top-24">
-              <div className="text-9xl">{product.image_url}</div>
+            <div className="bg-lime-100 rounded-lg overflow-hidden flex items-center justify-center min-h-96 sticky top-24 relative">
+              <AdminEditLink
+                href={`/admin/products/${product.id}`}
+                className="absolute top-3 right-3"
+              />
+              {product.image_url ? (
+                product.media_type === "video" ? (
+                  <video
+                    src={product.image_url}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={product.image_url}
+                    alt={product.name}
+                    className="w-full h-full object-cover"
+                  />
+                )
+              ) : (
+                <ShoppingCart size={64} className="text-lime-400" />
+              )}
             </div>
 
             {/* Detalles */}
@@ -145,18 +183,26 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                       <PriceStamp price={selectedVariant.price} />
                     </div>
 
-                    <div className={`text-sm font-semibold ${
+                    <div className={`flex items-center gap-2 text-sm font-semibold ${
                       selectedVariant.stock > 5
                         ? "text-success"
                         : selectedVariant.stock > 0
                           ? "text-warning"
                           : "text-danger"
                     }`}>
-                      {selectedVariant.stock > 5
-                        ? "✅ En stock"
-                        : selectedVariant.stock > 0
-                          ? `⚠️ Solo ${selectedVariant.stock} disponibles`
-                          : "❌ Agotado"}
+                      {selectedVariant.stock > 5 ? (
+                        <>
+                          <CheckCircle2 size={16} /> En stock
+                        </>
+                      ) : selectedVariant.stock > 0 ? (
+                        <>
+                          <AlertTriangle size={16} /> Solo {selectedVariant.stock} disponibles
+                        </>
+                      ) : (
+                        <>
+                          <XCircle size={16} /> Agotado
+                        </>
+                      )}
                     </div>
                   </>
                 )}
@@ -225,24 +271,34 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                 <button
                   onClick={handleAddToCart}
                   disabled={!selectedVariant || selectedVariant.stock === 0}
-                  className={`btn-primary w-full text-lg py-4 ${
+                  className={`btn-primary w-full text-lg py-4 flex items-center justify-center gap-2 ${
                     selectedVariant?.stock === 0
                       ? "opacity-50 cursor-not-allowed"
                       : ""
                   }`}
                 >
-                  {addedToCart ? "✅ Agregado al carrito" : "🛒 Agregar al carrito"}
+                  {addedToCart ? (
+                    <>
+                      <CheckCircle2 size={20} /> Agregado al carrito
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingCart size={20} /> Agregar al carrito
+                    </>
+                  )}
                 </button>
 
-                <a
-                  href={`https://wa.me/59891420496?text=Hola! Quiero comprar: ${product.name} - ${selectedVariant?.name || ''}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <button className="btn-secondary w-full text-lg py-4">
-                    💬 Comprar por WhatsApp
-                  </button>
-                </a>
+                {whatsappNumber && (
+                  <a
+                    href={`https://wa.me/${whatsappNumber}?text=Hola! Quiero comprar: ${product.name} - ${selectedVariant?.name || ''}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <button className="btn-secondary w-full text-lg py-4 flex items-center justify-center gap-2">
+                      <MessageCircle size={20} /> Comprar por WhatsApp
+                    </button>
+                  </a>
+                )}
 
                 <button
                   onClick={() => setIsCartOpen(true)}
@@ -254,9 +310,15 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
 
               {/* Info adicional */}
               <div className="space-y-3 text-sm text-ink-500 bg-lime-50 p-4 rounded-lg">
-                <p>✅ Envíos a todo el país</p>
-                <p>💚 Marcas premium garantizadas</p>
-                <p>📱 Soporte por WhatsApp</p>
+                <p className="flex items-center gap-2">
+                  <Truck size={16} /> Envíos a todo el país
+                </p>
+                <p className="flex items-center gap-2">
+                  <Heart size={16} /> Marcas premium garantizadas
+                </p>
+                <p className="flex items-center gap-2">
+                  <Smartphone size={16} /> Soporte por WhatsApp
+                </p>
               </div>
             </div>
           </div>

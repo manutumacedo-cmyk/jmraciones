@@ -6,6 +6,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CheckCircle2 } from "lucide-react";
 
 interface AddToCartNotificationProps {
   productName: string;
@@ -46,7 +47,7 @@ export function AddToCartNotification({
           : "fade-out 0.3s ease-in forwards",
       }}
     >
-      <span className="text-2xl">✓</span>
+      <CheckCircle2 size={24} className="text-lime-400" />
       <div>
         <p className="font-semibold text-sm">
           {quantity}x {productName}

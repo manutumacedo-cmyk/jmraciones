@@ -3,13 +3,15 @@
  * Se repite infinitamente scrolleando
  */
 
+import { BadgeCheck, Truck, Heart, Smartphone, type LucideIcon } from "lucide-react";
+
 export function PromoStrip() {
-  const promos = [
-    "✅ Marcas confiables y premium",
-    "🚚 Entregas rápidas",
-    "💚 Alimentos de calidad garantizada",
-    "📱 Compra fácil por WhatsApp",
-    "✅ Marcas confiables y premium", // Repetido para efecto marquee continuo
+  const promos: { icon: LucideIcon; text: string }[] = [
+    { icon: BadgeCheck, text: "Marcas confiables y premium" },
+    { icon: Truck, text: "Entregas rápidas" },
+    { icon: Heart, text: "Alimentos de calidad garantizada" },
+    { icon: Smartphone, text: "Compra fácil por WhatsApp" },
+    { icon: BadgeCheck, text: "Marcas confiables y premium" }, // Repetido para efecto marquee continuo
   ];
 
   return (
@@ -18,9 +20,10 @@ export function PromoStrip() {
         {promos.map((promo, i) => (
           <div
             key={i}
-            className="flex-shrink-0 font-semibold text-sm sm:text-base whitespace-nowrap"
+            className="flex-shrink-0 flex items-center gap-2 font-semibold text-sm sm:text-base whitespace-nowrap"
           >
-            {promo}
+            <promo.icon size={16} />
+            {promo.text}
           </div>
         ))}
       </div>

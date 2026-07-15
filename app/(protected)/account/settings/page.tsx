@@ -7,6 +7,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { ArrowLeft, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
 
@@ -113,9 +114,9 @@ export default function SettingsPage() {
           </div>
           <Link
             href="/profile"
-            className="text-lime-500 hover:underline text-sm font-semibold"
+            className="flex items-center gap-1 text-lime-500 hover:underline text-sm font-semibold"
           >
-            ← Volver al Perfil
+            <ArrowLeft size={16} /> Volver al Perfil
           </Link>
         </div>
 
@@ -220,9 +221,9 @@ export default function SettingsPage() {
                 </p>
                 <button
                   onClick={handleLogout}
-                  className="w-full bg-red-600 text-white font-semibold py-2 rounded-lg hover:bg-red-700 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 bg-red-600 text-white font-semibold py-2 rounded-lg hover:bg-red-700 transition-colors"
                 >
-                  🚪 Cerrar Sesión
+                  <LogOut size={18} /> Cerrar Sesión
                 </button>
               </div>
             </div>

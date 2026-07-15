@@ -7,6 +7,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { ArrowLeft, MessageCircle, Landmark } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
 import { useProductLookup } from "@/hooks/useProductLookup";
@@ -21,9 +22,20 @@ interface Address {
   is_default: boolean;
 }
 
+interface TransferResult {
+  order_code: string;
+  message: string;
+  bank_details: {
+    bank_name: string | null;
+    bank_account: string | null;
+    bank_account_holder: string | null;
+    bank_account_ci: string | null;
+  };
+}
+
 export default function CheckoutPage() {
   const { user, isLoading } = useAuth();
-  const { items, getTotal } = useCart();
+  const { items, getTotal, clear } = useCart();
   const { getVariant } = useProductLookup();
 
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -36,6 +48,7 @@ export default function CheckoutPage() {
   const [isLoadingAddresses, setIsLoadingAddresses] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [transferResult, setTransferResult] = useState<TransferResult | null>(null);
 
   // Cargar direcciones del usuario
   useEffect(() => {
@@ -84,6 +97,48 @@ export default function CheckoutPage() {
             className="text-lime-500 hover:underline font-semibold"
           >
             Inicia sesión
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (transferResult) {
+    const { bank_details } = transferResult;
+    const hasBankDetails =
+      bank_details.bank_name || bank_details.bank_account || bank_details.bank_account_holder;
+
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gray-50">
+        <div className="w-full max-w-md bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            Orden {transferResult.order_code} creada
+          </h1>
+          <p className="text-gray-600 mb-6">{transferResult.message}</p>
+
+          {hasBankDetails ? (
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-left space-y-1 mb-6">
+              {bank_details.bank_name && (
+                <p><span className="font-semibold">Banco:</span> {bank_details.bank_name}</p>
+              )}
+              {bank_details.bank_account && (
+                <p><span className="font-semibold">Cuenta:</span> {bank_details.bank_account}</p>
+              )}
+              {bank_details.bank_account_holder && (
+                <p><span className="font-semibold">Titular:</span> {bank_details.bank_account_holder}</p>
+              )}
+              {bank_details.bank_account_ci && (
+                <p><span className="font-semibold">CI:</span> {bank_details.bank_account_ci}</p>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+              El vendedor todavía no cargó los datos bancarios en el panel de admin — te va a contactar para coordinarlos.
+            </p>
+          )}
+
+          <Link href="/orders" className="text-lime-500 hover:underline font-semibold">
+            Ver mis órdenes
           </Link>
         </div>
       </div>
@@ -145,10 +200,11 @@ export default function CheckoutPage() {
 
       // Redirigir según método de pago
       if (paymentMethod === "whatsapp" && data.data?.whatsapp_link) {
+        clear();
         window.location.href = data.data.whatsapp_link;
       } else {
-        // Mostrar datos bancarios o confirmación
-        alert(`Orden creada: ${data.data?.order_code}\n\nMira tu email para más detalles.`);
+        clear();
+        setTransferResult(data.data);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error creando orden");
@@ -162,8 +218,8 @@ export default function CheckoutPage() {
       <div className="max-w-6xl mx-auto px-4">
         {/* Header */}
         <div className="mb-8">
-          <Link href="/catalog" className="text-lime-500 hover:underline text-sm font-semibold mb-4 inline-block">
-            ← Volver al Catálogo
+          <Link href="/catalog" className="flex items-center gap-1 text-lime-500 hover:underline text-sm font-semibold mb-4 w-fit">
+            <ArrowLeft size={16} /> Volver al Catálogo
           </Link>
           <h1 className="text-4xl font-bold text-gray-900">Finalizar Compra</h1>
         </div>
@@ -270,8 +326,8 @@ export default function CheckoutPage() {
                       className="mt-1"
                     />
                     <div className="flex-1">
-                      <h3 className="font-semibold text-gray-900">
-                        💬 WhatsApp
+                      <h3 className="flex items-center gap-2 font-semibold text-gray-900">
+                        <MessageCircle size={18} /> WhatsApp
                       </h3>
                       <p className="text-sm text-gray-600">
                         Efectivo o Transferencia bancaria. Coordina directamente por WhatsApp.
@@ -298,8 +354,8 @@ export default function CheckoutPage() {
                       className="mt-1"
                     />
                     <div className="flex-1">
-                      <h3 className="font-semibold text-gray-900">
-                        🏦 Transferencia Bancaria
+                      <h3 className="flex items-center gap-2 font-semibold text-gray-900">
+                        <Landmark size={18} /> Transferencia Bancaria
                       </h3>
                       <p className="text-sm text-gray-600">
                         Recibirás los datos bancarios por email.

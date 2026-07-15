@@ -11,6 +11,7 @@ export interface User {
   email: string;
   full_name?: string;
   phone?: string;
+  role?: string;
   created_at: string;
   updated_at: string;
 }
@@ -59,8 +60,10 @@ export interface Product {
   brand_id?: number;
   base_price: number;
   image_url?: string;
+  media_type?: "image" | "video";
   sku?: string;
   is_active: boolean;
+  sort_order?: number;
   created_at: string;
   updated_at: string;
 
@@ -77,6 +80,9 @@ export interface ProductVariant {
   name: string; // e.g., "Perro Adulto - 15kg"
   price: number;
   stock: number;
+  weight_kg?: number | null;
+  image_url?: string | null;
+  media_type?: "image" | "video";
   attributes: Record<string, string>; // { especie: "perro", etapa: "adulto", peso: "15kg" }
   created_at: string;
   updated_at: string;

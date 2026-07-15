@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { ArrowUp, ArrowDown } from "lucide-react";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 
 interface AdminVariant {
@@ -18,8 +19,10 @@ interface AdminProduct {
   name: string;
   slug: string;
   image_url: string | null;
+  media_type: "image" | "video";
   base_price: number;
   is_active: boolean;
+  sort_order: number;
   category?: { name: string } | null;
   brand?: { name: string } | null;
   variants: AdminVariant[];
@@ -94,6 +97,34 @@ export default function AdminProductsPage() {
     }
   }
 
+  async function moveProduct(index: number, direction: -1 | 1) {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= products.length) return;
+
+    // Reordena la lista completa y persiste la posición (índice) de cada
+    // producto, así queda determinada sin depender de valores previos.
+    const reordered = [...products];
+    [reordered[index], reordered[targetIndex]] = [reordered[targetIndex], reordered[index]];
+
+    try {
+      await Promise.all(
+        reordered.map((product, i) =>
+          fetch(`/api/admin/products/${product.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ sort_order: i }),
+          })
+        )
+      );
+      await loadProducts();
+    } catch (error) {
+      setMessage({
+        type: "error",
+        text: error instanceof Error ? error.message : "Error reordenando productos",
+      });
+    }
+  }
+
   function stockLabel(product: AdminProduct) {
     const totalStock = product.variants.reduce((sum, v) => sum + (v.stock || 0), 0);
     if (totalStock === 0) {
@@ -136,39 +167,69 @@ export default function AdminProductsPage() {
             No hay productos todavía. Creá el primero.
           </div>
         ) : (
-          products.map((product) => (
-            <div key={product.id} className="p-4 flex items-center gap-4">
-              {product.image_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={product.image_url}
-                  alt=""
-                  className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
-                />
-              ) : (
-                <div className="w-16 h-16 rounded-lg bg-gray-100 flex-shrink-0" />
-              )}
-
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-semibold text-gray-900 truncate">{product.name}</h3>
-                  <span
-                    className={`text-xs font-bold px-2 py-0.5 rounded ${
-                      product.is_active
-                        ? "bg-green-100 text-green-800"
-                        : "bg-gray-100 text-gray-600"
-                    }`}
+          products.map((product, index) => (
+            <div key={product.id} className="p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex items-center gap-4 min-w-0">
+                {/* Reordenar */}
+                <div className="flex flex-col gap-1 flex-shrink-0">
+                  <button
+                    onClick={() => moveProduct(index, -1)}
+                    disabled={index === 0}
+                    aria-label="Subir posición"
+                    className="p-1 rounded text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
                   >
-                    {product.is_active ? "Publicado" : "Despublicado"}
-                  </span>
-                  {stockLabel(product)}
+                    <ArrowUp size={16} />
+                  </button>
+                  <button
+                    onClick={() => moveProduct(index, 1)}
+                    disabled={index === products.length - 1}
+                    aria-label="Bajar posición"
+                    className="p-1 rounded text-gray-500 hover:bg-gray-100 disabled:opacity-30 disabled:hover:bg-transparent"
+                  >
+                    <ArrowDown size={16} />
+                  </button>
                 </div>
-                <p className="text-sm text-gray-600">
-                  {product.category?.name} {product.brand ? `· ${product.brand.name}` : ""} · ${product.base_price.toLocaleString()}
-                </p>
+
+                {product.image_url ? (
+                  product.media_type === "video" ? (
+                    <video
+                      src={product.image_url}
+                      muted
+                      className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
+                    />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={product.image_url}
+                      alt=""
+                      className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
+                    />
+                  )
+                ) : (
+                  <div className="w-16 h-16 rounded-lg bg-gray-100 flex-shrink-0" />
+                )}
+
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-semibold text-gray-900 truncate">{product.name}</h3>
+                    <span
+                      className={`text-xs font-bold px-2 py-0.5 rounded ${
+                        product.is_active
+                          ? "bg-green-100 text-green-800"
+                          : "bg-gray-100 text-gray-600"
+                      }`}
+                    >
+                      {product.is_active ? "Publicado" : "Despublicado"}
+                    </span>
+                    {stockLabel(product)}
+                  </div>
+                  <p className="text-sm text-gray-600">
+                    {product.category?.name} {product.brand ? `· ${product.brand.name}` : ""} · ${product.base_price.toLocaleString()}
+                  </p>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3 flex-shrink-0">
+              <div className="flex items-center gap-3 flex-wrap sm:ml-auto sm:flex-shrink-0">
                 <button
                   onClick={() => toggleActive(product)}
                   className="text-sm font-semibold text-blue-600 hover:underline"
