@@ -137,11 +137,11 @@ export default function Home() {
             {/* Centro: cluster de productos + CTA (protagonista) */}
             <div className="order-first lg:order-2">
               {isLoading ? (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-2 sm:gap-4">
                   {Array.from({ length: 4 }).map((_, i) => (
                     <div
                       key={i}
-                      className="bg-white rounded-lg shadow-card animate-pulse h-80"
+                      className="bg-white rounded-lg shadow-card animate-pulse h-56 sm:h-80"
                     >
                       <div className="aspect-square bg-ink-200 rounded-t-lg" />
                       <div className="p-4 space-y-3">
@@ -162,7 +162,7 @@ export default function Home() {
                   </Link>
                 </div>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-2 sm:gap-4">
                   {products.map((product) => (
                     <ProductCard key={product.id} product={product} />
                   ))}

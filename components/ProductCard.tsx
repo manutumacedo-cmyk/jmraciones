@@ -67,14 +67,14 @@ export function ProductCard({
 
         {/* Badge de descuento */}
         {discountPercent && (
-          <div className="absolute top-3 right-3 bg-marigold-500 text-forest-900 text-xs font-black px-3 py-1 rounded-full pointer-events-none">
+          <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-marigold-500 text-forest-900 text-[10px] sm:text-xs font-black px-2 py-0.5 sm:px-3 sm:py-1 rounded-full pointer-events-none">
             -{discountPercent}%
           </div>
         )}
 
         {/* Badge de stock bajo */}
         {isLowStock && !outOfStock && (
-          <div className="absolute top-3 left-3 bg-danger text-white text-xs font-bold px-2 py-1 rounded-full pointer-events-none">
+          <div className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 bg-danger text-white text-[10px] sm:text-xs font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full pointer-events-none">
             Últimas {minStockVariant.stock}
           </div>
         )}
@@ -82,7 +82,7 @@ export function ProductCard({
         {/* Badge agotado */}
         {outOfStock && (
           <div className="absolute inset-0 bg-black/40 flex items-center justify-center pointer-events-none">
-            <div className="bg-danger text-white font-bold px-4 py-2 rounded">
+            <div className="bg-danger text-white font-bold text-xs sm:text-base px-2 py-1 sm:px-4 sm:py-2 rounded">
               Agotado
             </div>
           </div>
@@ -90,35 +90,35 @@ export function ProductCard({
       </div>
 
       {/* Contenido */}
-      <Link href={href} className="p-4 flex-1 flex flex-col">
+      <Link href={href} className="p-2 sm:p-4 flex-1 flex flex-col">
         {/* Marca */}
         {product.brand && (
-          <div className="text-xs font-semibold text-ink-500 uppercase tracking-wider mb-1">
+          <div className="text-[10px] sm:text-xs font-semibold text-ink-500 uppercase tracking-wider mb-1">
             {product.brand.name}
           </div>
         )}
 
         {/* Nombre */}
-        <h3 className="font-display text-base font-semibold text-ink-900 mb-2 line-clamp-2 flex-1">
+        <h3 className="font-display text-sm sm:text-base font-semibold text-ink-900 mb-1 sm:mb-2 line-clamp-2 flex-1">
           {product.name}
         </h3>
 
         {/* Variantes */}
         {hasVariations && (
-          <div className="text-xs text-ink-500 mb-2">
+          <div className="text-[10px] sm:text-xs text-ink-500 mb-1 sm:mb-2">
             {product.variants.length} opciones de peso
           </div>
         )}
 
         {/* Precio */}
-        <div className="mb-4">
+        <div className="mb-2 sm:mb-4">
           <PriceStamp
             price={minPrice}
             discountPercent={discountPercent}
             originalPrice={discountPercent ? Math.ceil(minPrice / (1 - discountPercent / 100)) : undefined}
           />
           {hasVariations && maxPrice !== minPrice && (
-            <div className="text-xs text-ink-500 mt-1">
+            <div className="text-[10px] sm:text-xs text-ink-500 mt-1">
               a {formatCurrency(maxPrice)}
             </div>
           )}
@@ -127,7 +127,7 @@ export function ProductCard({
         {/* Botón agregar */}
         <button
           disabled={outOfStock}
-          className={`w-full py-2 px-3 rounded-md font-semibold text-sm transition-all duration-base ${
+          className={`w-full py-1.5 sm:py-2 px-2 sm:px-3 rounded-md font-semibold text-xs sm:text-sm transition-all duration-base ${
             outOfStock
               ? "bg-ink-200 text-ink-500 cursor-not-allowed"
               : "bg-lime-500 text-forest-900 hover:bg-lime-600 active:scale-95"

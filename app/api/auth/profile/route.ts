@@ -19,11 +19,13 @@ export async function PATCH(request: NextRequest) {
     const token = authHeader.replace("Bearer ", "");
     const admin = supabaseAdmin();
 
-    // Verificar token
+    // Verificar token — getUser(token) valida el JWT de sesión; getUserById
+    // espera un UUID, no un access_token, y siempre fallaba con
+    // "Expected parameter to be UUID".
     const {
       data: { user },
       error: authError,
-    } = await admin.auth.admin.getUserById(token);
+    } = await admin.auth.getUser(token);
 
     if (authError || !user) {
       return NextResponse.json(

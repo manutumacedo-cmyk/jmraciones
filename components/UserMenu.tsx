@@ -7,11 +7,11 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { User, Package, Settings, LogOut } from "lucide-react";
+import { User, Package, Settings, LogOut, LayoutDashboard, LogIn } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export function UserMenu() {
-  const { user, logout, isLoading } = useAuth();
+  const { user, logout, isLoading, isAdmin } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -29,8 +29,20 @@ export function UserMenu() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  if (isLoading || !user) {
-    return null;
+  if (isLoading) {
+    return <div className="w-8 h-8 rounded-full bg-gray-100 animate-pulse" />;
+  }
+
+  if (!user) {
+    return (
+      <Link
+        href="/login"
+        className="flex items-center gap-2 bg-lime-500 text-forest-900 px-4 py-2 rounded-md font-semibold text-sm hover:bg-lime-600 transition-colors"
+      >
+        <LogIn size={18} />
+        Ingresar
+      </Link>
+    );
   }
 
   const handleLogout = async () => {
@@ -93,6 +105,16 @@ export function UserMenu() {
             >
               <Settings size={16} /> Configuración
             </Link>
+
+            {isAdmin && (
+              <Link
+                href="/admin"
+                onClick={() => setIsOpen(false)}
+                className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-lime-700 hover:bg-lime-50 transition-colors"
+              >
+                <LayoutDashboard size={16} /> Panel Admin
+              </Link>
+            )}
           </nav>
 
           <div className="border-t border-gray-200 py-2">

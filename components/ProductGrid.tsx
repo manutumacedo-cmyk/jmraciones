@@ -1,6 +1,6 @@
 /**
  * ProductGrid — Grid responsive de ProductCards
- * 1 col en mobile, 2 en tablet, 4 en desktop
+ * 2 cols en mobile, 3 en tablet, 4 en desktop
  */
 
 import { ProductCard } from "./ProductCard";
@@ -14,11 +14,11 @@ interface ProductGridProps {
 export function ProductGrid({ products, isLoading }: ProductGridProps) {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
         {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}
-            className="card bg-white rounded-lg shadow-card animate-pulse h-80"
+            className="card bg-white rounded-lg shadow-card animate-pulse h-56 sm:h-80"
           >
             <div className="aspect-square bg-ink-200 rounded-t-lg" />
             <div className="p-4 space-y-3">
@@ -41,7 +41,7 @@ export function ProductGrid({ products, isLoading }: ProductGridProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}

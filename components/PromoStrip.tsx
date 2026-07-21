@@ -6,17 +6,20 @@
 import { BadgeCheck, Truck, Heart, Smartphone, type LucideIcon } from "lucide-react";
 
 export function PromoStrip() {
-  const promos: { icon: LucideIcon; text: string }[] = [
+  const uniquePromos: { icon: LucideIcon; text: string }[] = [
     { icon: BadgeCheck, text: "Marcas confiables y premium" },
     { icon: Truck, text: "Entregas rápidas" },
     { icon: Heart, text: "Alimentos de calidad garantizada" },
     { icon: Smartphone, text: "Compra fácil por WhatsApp" },
-    { icon: BadgeCheck, text: "Marcas confiables y premium" }, // Repetido para efecto marquee continuo
   ];
+  // Duplicado exacto del set completo: translateX(-50%) debe caer justo
+  // donde termina la primera copia y empieza la segunda, para que el loop
+  // no salte ni se "reinicie" visualmente.
+  const promos = [...uniquePromos, ...uniquePromos];
 
   return (
     <div className="bg-gradient-to-r from-forest-900 via-forest-700 to-forest-900 text-white py-3 overflow-hidden">
-      <div className="flex gap-8 animate-scroll">
+      <div className="flex gap-8 animate-scroll w-max">
         {promos.map((promo, i) => (
           <div
             key={i}

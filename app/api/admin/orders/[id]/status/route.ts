@@ -5,7 +5,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
 import {
-  getAdminUser,
+  requireAdmin,
   updateOrderStatus,
   updateOrderStatusSchema,
   sendN8nWebhook,
@@ -21,32 +21,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   try {
     const { id } = await params;
 
-    // Obtener usuario actual
-    const authHeader = request.headers.get("authorization");
-    if (!authHeader) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
-    }
-
-    const token = authHeader.replace("Bearer ", "");
-    const admin = supabaseAdmin();
-
-    const {
-      data: { user },
-      error: authError,
-    } = await admin.auth.admin.getUserById(token);
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: "Invalid token" },
-        { status: 401 }
-      );
-    }
-
     // Verificar que sea admin
-    const adminUser = await getAdminUser(user.id);
+    const adminUser = await requireAdmin(request);
 
     const orderId = Number(id);
     if (isNaN(orderId)) {
@@ -73,7 +49,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     );
 
     // Obtener detalle de la orden para el webhook
-    const { data: orderData, error: orderError } = await admin
+    const { data: orderData, error: orderError } = await supabaseAdmin()
       .from("orders")
       .select("*, users(email)")
       .eq("id", orderId)

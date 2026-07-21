@@ -1,12 +1,15 @@
 /**
- * FilterBar — Filtros con pills interactivos
- * Maneja: categorías, marcas, ordenamiento
+ * FilterBar — Filtros con pills interactivos (categorías, marcas, tags,
+ * ordenamiento). Admin: alta, edición y borrado inline de especies y
+ * marcas vía EditableFilterGroup + useCatalogFilterAdmin.
  */
 
 "use client";
 
-import { useEffect, useState } from "react";
-import type { Category, Brand } from "@/lib/types";
+import { useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useCatalogFilterAdmin } from "@/hooks/useCatalogFilterAdmin";
+import { EditableFilterGroup } from "./EditableFilterGroup";
 
 interface FilterBarProps {
   selectedCategory?: number;
@@ -29,86 +32,59 @@ export function FilterBar({
   onTagChange,
   onSortChange,
 }: FilterBarProps) {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [brands, setBrands] = useState<Brand[]>([]);
-  const [tags, setTags] = useState<string[]>([]);
+  const { isAdmin } = useAuth();
+  const {
+    categories,
+    brands,
+    tags,
+    loadFilters,
+    createCategory,
+    updateCategoryName,
+    deleteCategoryById,
+    createBrand,
+    updateBrandName,
+    deleteBrandById,
+  } = useCatalogFilterAdmin({
+    selectedCategory,
+    selectedBrand,
+    onCategoryChange,
+    onBrandChange,
+  });
 
   useEffect(() => {
-    fetch("/api/catalog-filters")
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success) {
-          setCategories(data.data.categories);
-          setBrands(data.data.brands);
-          setTags(data.data.tags || []);
-        }
-      })
-      .catch(console.error);
+    loadFilters().catch(console.error);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div className="bg-white border-b border-ink-200 py-4 sticky top-16 z-30">
+    <div className="bg-white border-b border-ink-200 py-4">
       <div className="max-w-7xl mx-auto px-4">
         <div className="space-y-4">
-          {/* Categorías */}
-          <div>
-            <p className="text-sm font-semibold text-ink-900 mb-2">Especie</p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => onCategoryChange?.()}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-fast ${
-                  !selectedCategory
-                    ? "bg-lime-500 text-forest-900"
-                    : "bg-ink-200 text-ink-900 hover:bg-ink-300"
-                }`}
-              >
-                Todos
-              </button>
-              {categories.map((category) => (
-                <button
-                  key={category.id}
-                  onClick={() => onCategoryChange?.(category.id)}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-fast ${
-                    selectedCategory === category.id
-                      ? "bg-lime-500 text-forest-900"
-                      : "bg-ink-200 text-ink-900 hover:bg-ink-300"
-                  }`}
-                >
-                  {category.name}
-                </button>
-              ))}
-            </div>
-          </div>
+          <EditableFilterGroup
+            label="Especie"
+            allLabel="Todos"
+            items={categories}
+            selectedId={selectedCategory}
+            onSelect={onCategoryChange || (() => {})}
+            isAdmin={isAdmin}
+            addPlaceholder="Nombre de la especie"
+            onCreate={createCategory}
+            onUpdate={updateCategoryName}
+            onDelete={deleteCategoryById}
+          />
 
-          {/* Marcas */}
-          <div>
-            <p className="text-sm font-semibold text-ink-900 mb-2">Marca</p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => onBrandChange?.()}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-fast ${
-                  !selectedBrand
-                    ? "bg-lime-500 text-forest-900"
-                    : "bg-ink-200 text-ink-900 hover:bg-ink-300"
-                }`}
-              >
-                Todas
-              </button>
-              {brands.map((brand) => (
-                <button
-                  key={brand.id}
-                  onClick={() => onBrandChange?.(brand.id)}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-fast ${
-                    selectedBrand === brand.id
-                      ? "bg-lime-500 text-forest-900"
-                      : "bg-ink-200 text-ink-900 hover:bg-ink-300"
-                  }`}
-                >
-                  {brand.name}
-                </button>
-              ))}
-            </div>
-          </div>
+          <EditableFilterGroup
+            label="Marca"
+            allLabel="Todas"
+            items={brands}
+            selectedId={selectedBrand}
+            onSelect={onBrandChange || (() => {})}
+            isAdmin={isAdmin}
+            addPlaceholder="Nombre de la marca"
+            onCreate={createBrand}
+            onUpdate={updateBrandName}
+            onDelete={deleteBrandById}
+          />
 
           {/* Tags */}
           {tags.length > 0 && (
@@ -139,6 +115,12 @@ export function FilterBar({
                   </button>
                 ))}
               </div>
+              {isAdmin && (
+                <p className="text-xs text-ink-500 mt-2">
+                  Los tags se editan desde cada producto (Admin → Productos), no
+                  existen como lista independiente.
+                </p>
+              )}
             </div>
           )}
 
