@@ -1,3 +1,6 @@
+// Sin links desde la nav/home (2026-07-21): la página sigue viva en /blog
+// para cuando se implemente Fase 3, pero no se promociona hasta tener
+// contenido real.
 export default function BlogPage() {
   return (
     <main className="min-h-screen bg-gray-50">

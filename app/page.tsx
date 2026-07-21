@@ -86,12 +86,10 @@ export default function Home() {
               10% de descuento en tu primera compra
             </div>
 
+            {/* "Leer Blog" oculto hasta Fase 3 (ver nota en /app/blog/page.tsx) */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/catalog" className="btn-primary text-center">
                 Ir al Catálogo
-              </Link>
-              <Link href="/blog" className="btn-tertiary text-center">
-                Leer Blog
               </Link>
             </div>
           </div>
@@ -169,12 +167,10 @@ export default function Home() {
                 </div>
               )}
 
+              {/* "Leer Blog" oculto hasta Fase 3 (ver nota en /app/blog/page.tsx) */}
               <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
                 <Link href="/catalog" className="btn-primary text-center">
                   Ir al Catálogo
-                </Link>
-                <Link href="/blog" className="btn-tertiary text-center">
-                  Leer Blog
                 </Link>
               </div>
             </div>
@@ -232,9 +228,7 @@ export default function Home() {
             <Link href="/catalog" className="text-white hover:text-lime-500">
               Catálogo
             </Link>
-            <Link href="/blog" className="text-white hover:text-lime-500">
-              Blog
-            </Link>
+            {/* Link a "Blog" oculto hasta Fase 3 (ver nota en /app/blog/page.tsx) */}
             <a
               href="https://wa.me/59891420496"
               target="_blank"

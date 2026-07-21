@@ -69,6 +69,10 @@ Decisiones fijas (no volver a preguntar):
 3. **Fase 3** (1 sem): Blog
    - Convertir artículos `.md` → `.mdx`
    - Página listado + detalle
+   - **Oculto de la nav desde 2026-07-21**: `app/blog/page.tsx` sigue existiendo
+     (placeholder "en construcción") pero los links desde el home y el footer
+     se sacaron hasta que haya contenido real. Volver a linkearlo cuando esta
+     fase se implemente.
 
 4. **Fase 4** (2 sem): Auth + **Checkout Híbrido** ← CRÍTICO
    - Supabase Auth (Google OAuth)
