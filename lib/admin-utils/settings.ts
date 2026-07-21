@@ -4,6 +4,23 @@
 
 import { supabaseAdmin } from "../supabase";
 
+// Claves cuyo valor debe interpretarse como boolean/number. Todo lo que no
+// esté acá (admin_whatsapp, bank_account, bank_account_ci, etc.) se deja
+// como string, aunque sean solo dígitos: adivinar el tipo con
+// `!isNaN(value)` convertía números de teléfono como "+59891420496" en un
+// JS Number, y entonces `.replace()` en el cliente (useSiteSettings)
+// explotaba con "replace is not a function".
+const BOOLEAN_SETTINGS_KEYS = new Set([
+  "welcome_discount_enabled",
+  "shipping_enabled",
+]);
+
+const NUMBER_SETTINGS_KEYS = new Set([
+  "welcome_discount_percent",
+  "free_shipping_threshold",
+  "home_featured_limit",
+]);
+
 /**
  * Obtener configuración del admin
  */
@@ -19,14 +36,15 @@ export async function getSettings() {
   const settings: Record<string, string | boolean | number> = {};
   (data || []).forEach((setting: any) => {
     const key = setting.key;
-    let value: any = setting.value;
+    const rawValue = setting.value;
 
-    // Parsear valores especiales
-    if (value === "true") value = true;
-    else if (value === "false") value = false;
-    else if (value !== "" && !isNaN(value)) value = Number(value);
-
-    settings[key] = value;
+    if (BOOLEAN_SETTINGS_KEYS.has(key)) {
+      settings[key] = rawValue === "true";
+    } else if (NUMBER_SETTINGS_KEYS.has(key)) {
+      settings[key] = Number(rawValue);
+    } else {
+      settings[key] = rawValue;
+    }
   });
 
   return settings;
@@ -73,14 +91,22 @@ export async function updateSettings(
   // Actualizar cada setting
   for (const [key, value] of Object.entries(updates)) {
     const stringValue = String(value);
+    // onConflict: "key" — "key" (no "id", el PK) es la columna UNIQUE de esta
+    // tabla. Sin esto, upsert() apunta al PK por defecto, no encuentra
+    // conflicto (nunca mandamos "id") y el insert intenta duplicar una
+    // "key" ya existente: no actualiza nada. Encadenar .eq("key", key) como
+    // se hacía antes tampoco alcanza para que el upsert resuelva por esa
+    // columna.
     const { error } = await admin
       .from("settings")
-      .upsert({
-        key,
-        value: stringValue,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("key", key);
+      .upsert(
+        {
+          key,
+          value: stringValue,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "key" }
+      );
 
     if (error) {
       throw new Error(`Failed to update setting ${key}: ${error.message}`);
