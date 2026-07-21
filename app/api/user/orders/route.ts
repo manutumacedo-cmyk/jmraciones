@@ -9,10 +9,10 @@ export async function GET(request: NextRequest) {
   try {
     const supabase = getRequestSupabase(request);
     const {
-      data: { session },
-    } = await supabase.auth.getSession();
+      data: { user },
+    } = await supabase.auth.getUser();
 
-    if (!session?.user) {
+    if (!user) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     const { data: orders, error: ordersError } = await supabase
       .from("orders")
       .select("*")
-      .eq("user_id", session.user.id)
+      .eq("user_id", user.id)
       .order("created_at", { ascending: false });
 
     if (ordersError) {

@@ -11,10 +11,10 @@ export async function GET(request: NextRequest) {
   try {
     const supabase = getRequestSupabase(request);
     const {
-      data: { session },
-    } = await supabase.auth.getSession();
+      data: { user },
+    } = await supabase.auth.getUser();
 
-    if (!session?.user) {
+    if (!user) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase
       .from("user_addresses")
       .select("*")
-      .eq("user_id", session.user.id)
+      .eq("user_id", user.id)
       .order("is_default", { ascending: false })
       .order("created_at", { ascending: false });
 
@@ -49,10 +49,10 @@ export async function POST(request: NextRequest) {
   try {
     const supabase = getRequestSupabase(request);
     const {
-      data: { session },
-    } = await supabase.auth.getSession();
+      data: { user },
+    } = await supabase.auth.getUser();
 
-    if (!session?.user) {
+    if (!user) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }
@@ -69,14 +69,14 @@ export async function POST(request: NextRequest) {
       await supabase
         .from("user_addresses")
         .update({ is_default: false })
-        .eq("user_id", session.user.id);
+        .eq("user_id", user.id);
     }
 
     // Crear dirección
     const { data, error } = await supabase
       .from("user_addresses")
       .insert({
-        user_id: session.user.id,
+        user_id: user.id,
         label: validated.label,
         address: validated.address,
         city: validated.city,

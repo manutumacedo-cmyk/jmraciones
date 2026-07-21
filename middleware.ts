@@ -43,14 +43,17 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  // Obtener sesión actual
+  // Obtener usuario actual — getUser() valida el JWT contra el servidor de
+  // Supabase Auth (a diferencia de getSession(), que solo decodifica la
+  // cookie sin verificar la firma, y no debe usarse para decisiones de
+  // autorización).
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+  } = await supabase.auth.getUser();
 
   // Si accede a ruta protegida sin sesión → redirigir a login
   if (PROTECTED_ROUTES.some((route) => pathname.startsWith(route))) {
-    if (!session) {
+    if (!user) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);
       return NextResponse.redirect(loginUrl);
@@ -59,7 +62,7 @@ export async function middleware(request: NextRequest) {
 
   // Si accede a ruta admin sin sesión → redirigir a login
   if (ADMIN_ROUTES.some((route) => pathname.startsWith(route))) {
-    if (!session) {
+    if (!user) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("redirect", pathname);
       return NextResponse.redirect(loginUrl);
@@ -69,7 +72,7 @@ export async function middleware(request: NextRequest) {
     const { data: userData } = await supabase
       .from("users")
       .select("role")
-      .eq("id", session.user.id)
+      .eq("id", user.id)
       .single();
 
     if (userData?.role !== "admin") {
@@ -80,7 +83,7 @@ export async function middleware(request: NextRequest) {
 
   // Si accede a /auth/* habiendo una sesión → redirigir a /catalog
   if (AUTH_ROUTES.some((route) => pathname.startsWith(route))) {
-    if (session) {
+    if (user) {
       return NextResponse.redirect(new URL("/catalog", request.url));
     }
   }

@@ -19,10 +19,10 @@ export async function POST(request: NextRequest) {
   try {
     const supabase = getRequestSupabase(request);
     const {
-      data: { session },
-    } = await supabase.auth.getSession();
+      data: { user },
+    } = await supabase.auth.getUser();
 
-    if (!session?.user) {
+    if (!user) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       .from("user_addresses")
       .select("*")
       .eq("id", body.address_id)
-      .eq("user_id", session.user.id)
+      .eq("user_id", user.id)
       .single();
 
     if (addressError || !address) {
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
       const { count: previousOrders } = await admin
         .from("orders")
         .select("id", { count: "exact", head: true })
-        .eq("user_id", session.user.id);
+        .eq("user_id", user.id);
 
       if (!previousOrders) {
         const percent = Number(settings.welcome_discount_percent) || 0;
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
       .from("orders")
       .insert({
         order_code: orderCode,
-        user_id: session.user.id,
+        user_id: user.id,
         status: "pending_payment",
         subtotal,
         discount_applied: discountAmount,
