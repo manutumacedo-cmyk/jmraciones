@@ -36,7 +36,11 @@ export function ProductCard({
     <div className="card bg-white rounded-lg shadow-card hover:shadow-card-hover transition-all duration-base hover:-translate-y-1 h-full flex flex-col overflow-hidden">
       {/* Imagen — el link de edición admin es hermano, no anidado, para evitar <a> dentro de <a> */}
       <div className="aspect-square bg-lime-100 relative overflow-hidden">
-        <Link href={href} className="flex items-center justify-center w-full h-full">
+        <Link
+          href={href}
+          aria-label={`Ver detalles de ${product.name}`}
+          className="flex items-center justify-center w-full h-full"
+        >
           {product.image_url ? (
             product.media_type === "video" ? (
               <video
