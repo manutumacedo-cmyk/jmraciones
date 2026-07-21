@@ -7,6 +7,8 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { getRequestSupabase } from "@/lib/supabase-server";
 import { getSettings } from "@/lib/admin-utils";
 import { generateOrderCode } from "@/lib/utils";
+import { getDiscountedPrice } from "@/lib/pricing";
+import { formatCurrency } from "@/lib/utils";
 import type { CartItem } from "@/lib/types";
 
 interface OrderRequest {
@@ -56,11 +58,12 @@ export async function POST(request: NextRequest) {
     const admin = supabaseAdmin();
     let subtotal = 0;
     const orderItems = [];
+    const messageLines: string[] = [];
 
     for (const item of body.items) {
       const { data: variant, error: variantError } = await supabase
         .from("product_variants")
-        .select("price, product_id, stock")
+        .select("name, price, product_id, stock, products(name, discount_percent)")
         .eq("id", item.variant_id)
         .single();
 
@@ -78,15 +81,24 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const itemTotal = variant.price * item.quantity;
+      const productInfo = (variant as any).products;
+      const unitPrice = getDiscountedPrice(variant.price, productInfo?.discount_percent);
+      const itemTotal = unitPrice * item.quantity;
       subtotal += itemTotal;
 
       orderItems.push({
         variant_id: item.variant_id,
         quantity: item.quantity,
-        unit_price: variant.price,
+        unit_price: unitPrice,
         total: itemTotal,
       });
+
+      const productLabel = [productInfo?.name, variant.name]
+        .filter(Boolean)
+        .join(" - ");
+      messageLines.push(
+        `${item.quantity}x ${productLabel} — ${formatCurrency(itemTotal)}`
+      );
     }
 
     const settings = await getSettings();
@@ -148,10 +160,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const { data: userRow } = await admin
+      .from("users")
+      .select("full_name")
+      .eq("id", user.id)
+      .single();
+    const customerName = userRow?.full_name || user.email || "Cliente";
+
+    const addressLines = [
+      [address.label, address.address].filter(Boolean).join(" - "),
+      `${address.city} ${address.postal_code}`,
+    ];
+    if (address.phone) addressLines.push(`Tel: ${address.phone}`);
+
+    const totalsLines = [`Subtotal: ${formatCurrency(subtotal)}`];
+    if (discountAmount > 0) {
+      totalsLines.push(`Descuento: -${formatCurrency(discountAmount)}`);
+    }
+    totalsLines.push(`Total: ${formatCurrency(total)}`);
+
+    const messageSections = [
+      `Hola! Soy ${customerName} y quiero confirmar mi pedido ${orderCode}.`,
+      ["Productos:", ...messageLines].join("\n"),
+      totalsLines.join("\n"),
+      ["Dirección de envío:", ...addressLines].join("\n"),
+      "Método de pago: [completar: transferencia bancaria / efectivo]",
+    ];
+
     const adminPhone = String(settings.admin_whatsapp || process.env.NEXT_PUBLIC_ADMIN_WHATSAPP || "").replace(/\D/g, "");
-    const message = encodeURIComponent(
-      `Nueva orden: ${orderCode}\nTotal: $${total.toLocaleString()}`
-    );
+    const message = encodeURIComponent(messageSections.join("\n\n"));
     const whatsappLink = `https://wa.me/${adminPhone}?text=${message}`;
 
     return NextResponse.json(
