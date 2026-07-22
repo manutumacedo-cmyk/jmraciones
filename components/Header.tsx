@@ -73,7 +73,9 @@ export function Header({ onCartClick }: HeaderProps) {
             {/* WhatsApp Button */}
             {whatsappNumber && (
               <a
-                href={`https://wa.me/${whatsappNumber}`}
+                href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                  "Hola! Te escribo desde la página de JMRaciones 🐾, quería consultar por un producto."
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hidden sm:flex items-center gap-2 text-success hover:text-forest-700 transition-colors font-semibold text-sm"

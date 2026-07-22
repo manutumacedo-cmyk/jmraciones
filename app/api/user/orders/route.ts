@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
           .select(
             `
             *,
-            variant:product_variants(*)
+            variant:product_variants(*, product:products(id, name, slug, image_url))
           `
           )
           .eq("order_id", order.id);
