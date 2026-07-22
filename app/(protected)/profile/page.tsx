@@ -6,6 +6,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Pencil, Plus } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useAddresses } from "@/hooks/useAddresses";
@@ -198,12 +199,12 @@ export default function ProfilePage() {
           <div className="card p-6 md:sticky md:top-24">
             <h3 className="font-display font-bold text-forest-900 mb-4">Acciones Rápidas</h3>
             <nav className="space-y-1">
-              <a
+              <Link
                 href="/catalog"
                 className="block px-4 py-2 text-sm font-semibold text-ink-900 hover:bg-lime-100 rounded-md transition-colors"
               >
                 Seguir comprando
-              </a>
+              </Link>
             </nav>
           </div>
         </div>
