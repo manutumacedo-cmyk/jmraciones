@@ -10,18 +10,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { isAuthorizedWebhookRequest } from "@/lib/webhook-auth";
 import { z } from "zod";
-
-export function isAuthorizedWebhookRequest(request: NextRequest): boolean {
-  const expectedSecret = process.env.N8N_WEBHOOK_SECRET;
-  if (!expectedSecret) {
-    // Sin secreto configurado no se puede validar nada: rechazar por defecto
-    // en vez de aceptar cualquier request (fail closed, no fail open).
-    return false;
-  }
-  const providedSecret = request.headers.get("x-n8n-webhook-secret");
-  return providedSecret === expectedSecret;
-}
 
 // Validar payload del webhook
 const n8nWebhookSchema = z.object({

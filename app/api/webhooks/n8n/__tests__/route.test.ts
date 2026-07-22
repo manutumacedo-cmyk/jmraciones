@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { NextRequest } from "next/server";
-import { isAuthorizedWebhookRequest } from "../route";
+import { isAuthorizedWebhookRequest } from "@/lib/webhook-auth";
 
 function makeRequest(secretHeader?: string) {
   return new NextRequest("http://localhost/api/webhooks/n8n", {
