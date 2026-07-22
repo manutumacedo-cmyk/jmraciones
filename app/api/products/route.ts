@@ -28,6 +28,7 @@ const querySchema = z.object({
   min_price: z.coerce.number().min(0).optional(),
   max_price: z.coerce.number().min(0).optional(),
   tag: z.string().optional(),
+  discount: z.coerce.boolean().optional(),
   featured: z.coerce.boolean().optional(),
   sort: z
     .enum(["price_asc", "price_desc", "name", "newest"])
@@ -71,6 +72,10 @@ export async function GET(request: NextRequest) {
 
     if (queryParams.featured) {
       dbQuery = dbQuery.eq("is_featured", true);
+    }
+
+    if (queryParams.discount) {
+      dbQuery = dbQuery.gt("discount_percent", 0);
     }
 
     if (queryParams.search) {

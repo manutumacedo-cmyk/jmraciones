@@ -3,14 +3,16 @@
  */
 
 import { useState } from "react";
+import { MarginCalculator } from "@/components/admin/MarginCalculator";
 
-const EMPTY_VARIANT = { sku: "", name: "", price: "", stock: "", weight_kg: "" };
+const EMPTY_VARIANT = { sku: "", name: "", price: "", cost_price: "", stock: "", weight_kg: "" };
 
 interface NewVariantFormProps {
   onSubmit: (variant: {
     sku: string;
     name: string;
     price: number;
+    cost_price?: number;
     stock: number;
     weight_kg?: number;
   }) => Promise<void>;
@@ -30,6 +32,7 @@ export function NewVariantForm({ onSubmit }: NewVariantFormProps) {
       sku: variant.sku,
       name: variant.name,
       price: Number(variant.price),
+      cost_price: variant.cost_price ? Number(variant.cost_price) : undefined,
       stock: variant.stock ? Number(variant.stock) : 0,
       weight_kg: variant.weight_kg ? Number(variant.weight_kg) : undefined,
     });
@@ -40,7 +43,7 @@ export function NewVariantForm({ onSubmit }: NewVariantFormProps) {
     <div className="border-t border-gray-200 pt-4">
       <h3 className="text-sm font-semibold text-gray-900 mb-3">Agregar Ración</h3>
       {error && <p className="text-sm text-red-600 mb-2">{error}</p>}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
         <input
           type="text"
           placeholder="SKU"
@@ -57,7 +60,14 @@ export function NewVariantForm({ onSubmit }: NewVariantFormProps) {
         />
         <input
           type="number"
-          placeholder="Precio"
+          placeholder="Precio de compra"
+          value={variant.cost_price}
+          onChange={(e) => setVariant((v) => ({ ...v, cost_price: e.target.value }))}
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
+        />
+        <input
+          type="number"
+          placeholder="Precio de venta"
           value={variant.price}
           onChange={(e) => setVariant((v) => ({ ...v, price: e.target.value }))}
           className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
@@ -77,6 +87,15 @@ export function NewVariantForm({ onSubmit }: NewVariantFormProps) {
           className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
         />
       </div>
+
+      <div className="mt-3">
+        <MarginCalculator
+          price={Number(variant.price) || 0}
+          costPrice={variant.cost_price ? Number(variant.cost_price) : null}
+          onApplyPrice={(suggested) => setVariant((v) => ({ ...v, price: String(suggested) }))}
+        />
+      </div>
+
       <button
         onClick={handleAdd}
         className="mt-4 px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors text-sm font-semibold"

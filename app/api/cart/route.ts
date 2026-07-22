@@ -9,6 +9,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
+import { getDiscountedPrice } from "@/lib/pricing";
 
 const validateCartItemSchema = z.object({
   variant_id: z.number().int().positive(),
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest) {
 
     const { data: variants, error } = await supabase
       .from("product_variants")
-      .select("id, price, stock")
+      .select("id, price, stock, products(discount_percent)")
       .in(
         "id",
         items.map((item) => item.variant_id)
@@ -51,10 +52,12 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      const price = getDiscountedPrice(variant.price, (variant as any).products?.discount_percent);
+
       return {
         variant_id: item.variant_id,
         quantity: item.quantity,
-        price: variant.price,
+        price,
         available_stock: stock,
       };
     });

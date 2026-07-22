@@ -59,6 +59,7 @@ export interface Product {
   category_id: number;
   brand_id?: number;
   base_price: number;
+  discount_percent?: number | null; // descuento de venta (%), aplica a todas las variantes
   image_url?: string;
   media_type?: "image" | "video";
   sku?: string;
@@ -81,6 +82,7 @@ export interface ProductVariant {
   sku: string;
   name: string; // e.g., "Perro Adulto - 15kg"
   price: number;
+  cost_price?: number | null; // precio de compra, para calcular margen de ganancia
   stock: number;
   weight_kg?: number | null;
   image_url?: string | null;

@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   category_id INT NOT NULL REFERENCES public.categories(id) ON DELETE RESTRICT,
   brand_id INT REFERENCES public.brands(id) ON DELETE SET NULL,
   base_price DECIMAL(10, 2) NOT NULL,
+  discount_percent SMALLINT CHECK (discount_percent BETWEEN 0 AND 100), -- descuento de venta, aplica a todas las variantes
   image_url VARCHAR(500),
   sku VARCHAR(50) UNIQUE,
   is_active BOOLEAN DEFAULT TRUE,
@@ -133,6 +134,7 @@ CREATE TABLE IF NOT EXISTS public.product_variants (
   sku VARCHAR(50) UNIQUE NOT NULL,
   name VARCHAR(255) NOT NULL,
   price DECIMAL(10, 2) NOT NULL,
+  cost_price DECIMAL(10, 2), -- precio de compra, para calcular margen de ganancia
   stock INT DEFAULT 0,
   attributes JSONB,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,

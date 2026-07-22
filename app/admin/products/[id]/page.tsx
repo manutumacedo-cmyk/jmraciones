@@ -29,6 +29,7 @@ interface ProductDetail {
   category_id: number;
   brand_id: number | null;
   base_price: number;
+  discount_percent: number | null;
   image_url: string | null;
   media_type: "image" | "video";
   is_active: boolean;
@@ -106,6 +107,7 @@ export default function EditProductPage({ params }: PageProps) {
           category_id: product.category_id,
           brand_id: product.brand_id || undefined,
           base_price: product.base_price,
+          discount_percent: product.discount_percent ?? null,
           image_url: product.image_url || undefined,
           media_type: product.media_type,
           is_active: product.is_active,
@@ -148,6 +150,7 @@ export default function EditProductPage({ params }: PageProps) {
     sku: string;
     name: string;
     price: number;
+    cost_price?: number;
     stock: number;
     weight_kg?: number;
   }) {
@@ -287,6 +290,30 @@ export default function EditProductPage({ params }: PageProps) {
               onChange={(e) => updateField("base_price", Number(e.target.value))}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Descuento de venta (%)
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              placeholder="Sin descuento"
+              value={product.discount_percent ?? ""}
+              onChange={(e) =>
+                updateField(
+                  "discount_percent",
+                  e.target.value ? Number(e.target.value) : null
+                )
+              }
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              Se aplica a todas las raciones del producto. En el catálogo se
+              muestra el precio anterior tachado y el badge "-{product.discount_percent || "X"}%" sobre la imagen.
+            </p>
           </div>
 
           <div className="md:col-span-2">

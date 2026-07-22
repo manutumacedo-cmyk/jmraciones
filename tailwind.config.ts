@@ -33,6 +33,12 @@ const config: Config = {
           500: "#5C6355",
           200: "#DCE0D4",
         },
+        // Estados — usados como text-danger/bg-danger/text-success/etc en
+        // toda la app; existían como variable CSS pero nunca se habían
+        // registrado como color de Tailwind, así que esas clases no hacían nada.
+        success: "var(--color-success)",
+        danger: "var(--color-danger)",
+        warning: "var(--color-warning)",
         // Semantic aliases para shadcn/ui compatibility
         border: "var(--color-ink-200)",
         input: "var(--color-white)",

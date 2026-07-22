@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { CategoryBrandPicker } from "@/components/admin/CategoryBrandPicker";
 
 interface Category {
   id: number;
@@ -25,6 +26,7 @@ const EMPTY_FORM = {
   category_id: "",
   brand_id: "",
   base_price: "",
+  discount_percent: "",
   image_url: "",
   media_type: "image" as "image" | "video",
   tags: "",
@@ -73,6 +75,7 @@ export default function NewProductPage() {
           category_id: Number(form.category_id),
           brand_id: form.brand_id ? Number(form.brand_id) : undefined,
           base_price: Number(form.base_price),
+          discount_percent: form.discount_percent ? Number(form.discount_percent) : undefined,
           image_url: form.image_url || undefined,
           media_type: form.media_type,
           tags: form.tags
@@ -141,37 +144,17 @@ export default function NewProductPage() {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Categoría</label>
-            <select
-              value={form.category_id}
-              onChange={(e) => setForm((f) => ({ ...f, category_id: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Seleccionar...</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Marca</label>
-            <select
-              value={form.brand_id}
-              onChange={(e) => setForm((f) => ({ ...f, brand_id: e.target.value }))}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Sin marca</option>
-              {brands.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CategoryBrandPicker
+            token={token}
+            categories={categories}
+            brands={brands}
+            categoryId={form.category_id ? Number(form.category_id) : 0}
+            brandId={form.brand_id ? Number(form.brand_id) : null}
+            onCategoryIdChange={(categoryId) => setForm((f) => ({ ...f, category_id: String(categoryId) }))}
+            onBrandIdChange={(brandId) => setForm((f) => ({ ...f, brand_id: brandId ? String(brandId) : "" }))}
+            onCategoryCreated={(category) => setCategories((prev) => [...prev, category])}
+            onBrandCreated={(brand) => setBrands((prev) => [...prev, brand])}
+          />
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -181,6 +164,21 @@ export default function NewProductPage() {
               type="number"
               value={form.base_price}
               onChange={(e) => setForm((f) => ({ ...f, base_price: e.target.value }))}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Descuento de venta (%)
+            </label>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              placeholder="Sin descuento"
+              value={form.discount_percent}
+              onChange={(e) => setForm((f) => ({ ...f, discount_percent: e.target.value }))}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>

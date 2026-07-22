@@ -1,13 +1,15 @@
 /**
- * PriceStamp — Sello circular con precio o descuento
- * Componente reutilizable para mostrar precio en tarjetas
+ * PriceStamp — precio con o sin descuento.
+ * Con descuento: precio anterior tachado en rojo + precio nuevo destacado.
+ * El % de descuento se muestra aparte, como badge sobre la imagen del
+ * producto (no acá) para no duplicar la información.
  */
 
 import { formatCurrency } from "@/lib/utils";
 
 interface PriceStampProps {
   price: number;
-  discountPercent?: number;
+  discountPercent?: number | null;
   originalPrice?: number;
 }
 
@@ -20,14 +22,9 @@ export function PriceStamp({
 
   if (discountPercent && originalPrice) {
     return (
-      <div className="flex items-center gap-2">
-        <div className="relative inline-flex">
-          <div className="absolute -top-1 -right-1 bg-marigold-500 text-forest-900 text-xs font-black rounded-full w-10 h-10 flex items-center justify-center shadow-lg">
-            -{discountPercent}%
-          </div>
-          <div className="font-mono text-sm text-ink-500 line-through">
-            {formatCurrency(originalPrice)}
-          </div>
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="font-mono text-sm text-danger line-through">
+          {formatCurrency(originalPrice)}
         </div>
         <div className="font-mono text-lg font-bold text-lime-500">
           {formattedPrice}

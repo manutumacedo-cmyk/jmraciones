@@ -224,6 +224,38 @@ export async function updateOrderStatus(
 }
 
 /**
+ * Ganancia de las órdenes pagadas: (precio de venta - precio de compra) x
+ * cantidad, para cada item. Los items cuya ración no tiene cost_price
+ * cargado se excluyen del cálculo y se cuentan aparte, así el dashboard
+ * puede avisar que la ganancia mostrada es parcial.
+ */
+async function getProfitForOrders(orderIds: number[]) {
+  if (orderIds.length === 0) {
+    return { totalProfit: 0, itemsMissingCost: 0 };
+  }
+
+  const admin = supabaseAdmin();
+  const { data: items } = await admin
+    .from("order_items")
+    .select("quantity, unit_price, product_variants(cost_price)")
+    .in("order_id", orderIds);
+
+  let totalProfit = 0;
+  let itemsMissingCost = 0;
+
+  for (const item of items || []) {
+    const costPrice = (item as any).product_variants?.cost_price;
+    if (costPrice === null || costPrice === undefined) {
+      itemsMissingCost++;
+      continue;
+    }
+    totalProfit += (item.unit_price - costPrice) * item.quantity;
+  }
+
+  return { totalProfit, itemsMissingCost };
+}
+
+/**
  * Obtener estadísticas del dashboard
  */
 export async function getAdminStatistics() {
@@ -235,13 +267,17 @@ export async function getAdminStatistics() {
 
   const { data: paidOrders } = await admin
     .from("orders")
-    .select("total", { count: "exact" })
+    .select("id, total")
     .eq("status", "paid")
     .gte("created_at", thirtyDaysAgo.toISOString());
 
   const totalRevenue = (paidOrders || []).reduce(
-    (sum, order: any) => sum + order.total,
+    (sum, order) => sum + order.total,
     0
+  );
+
+  const { totalProfit, itemsMissingCost } = await getProfitForOrders(
+    (paidOrders || []).map((o) => o.id)
   );
 
   // Órdenes pendientes
@@ -263,6 +299,8 @@ export async function getAdminStatistics() {
 
   return {
     totalRevenue: totalRevenue || 0,
+    totalProfit,
+    itemsMissingCost,
     totalOrders: totalOrdersCount || 0,
     pendingOrders: pendingCount || 0,
     confirmedOrders: confirmedCount || 0,

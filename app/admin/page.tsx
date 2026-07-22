@@ -13,6 +13,8 @@ export default function AdminDashboard() {
   const { token, isLoading: tokenLoading } = useAdminAuth();
   const [stats, setStats] = useState({
     totalRevenue: 0,
+    totalProfit: 0,
+    itemsMissingCost: 0,
     totalOrders: 0,
     pendingOrders: 0,
     confirmedOrders: 0,

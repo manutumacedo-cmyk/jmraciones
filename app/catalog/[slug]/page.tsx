@@ -21,6 +21,7 @@ import { PriceStamp } from "@/components/PriceStamp";
 import { AddToCartNotification } from "@/components/AddToCartNotification";
 import { AdminEditLink } from "@/components/AdminEditLink";
 import { formatCurrency } from "@/lib/utils";
+import { getDiscountedPrice } from "@/lib/pricing";
 import type { Product, ProductVariant } from "@/lib/types";
 
 interface ProductDetail extends Product {
@@ -78,7 +79,8 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
 
   const handleAddToCart = () => {
     if (selectedVariant) {
-      addItem(selectedVariant.id, quantity, selectedVariant.price);
+      const price = getDiscountedPrice(selectedVariant.price, product?.discount_percent);
+      addItem(selectedVariant.id, quantity, price);
       setAddedToCart(true);
       setShowNotification(true);
       setTimeout(() => setAddedToCart(false), 2000);
@@ -132,6 +134,11 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                 href={`/admin/products/${product.id}`}
                 className="absolute top-3 right-3"
               />
+              {!!product.discount_percent && (
+                <div className="absolute top-3 left-3 bg-danger text-white text-sm font-black px-3 py-1.5 rounded-full pointer-events-none z-10">
+                  -{product.discount_percent}%
+                </div>
+              )}
               {(() => {
                 const mediaUrl = selectedVariant?.image_url || product.image_url;
                 const mediaType = selectedVariant?.image_url
@@ -186,7 +193,11 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                 {selectedVariant && (
                   <>
                     <div className="mb-4">
-                      <PriceStamp price={selectedVariant.price} />
+                      <PriceStamp
+                        price={getDiscountedPrice(selectedVariant.price, product.discount_percent)}
+                        discountPercent={product.discount_percent || undefined}
+                        originalPrice={product.discount_percent ? selectedVariant.price : undefined}
+                      />
                     </div>
 
                     <div className={`flex items-center gap-2 text-sm font-semibold ${
@@ -236,7 +247,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                           {variant.name}
                         </div>
                         <div className="text-sm text-ink-500 mt-1">
-                          {formatCurrency(variant.price)}
+                          {formatCurrency(getDiscountedPrice(variant.price, product.discount_percent))}
                         </div>
                       </button>
                     ))}

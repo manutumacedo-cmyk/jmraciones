@@ -1,5 +1,10 @@
 /**
  * GET /api/catalog-filters — Categorías y marcas para los filtros del catálogo
+ *
+ * Devuelve marcas y categorías ordenadas por relevancia (cantidad de
+ * productos activos) en vez de alfabético — así el filtro no es "acá tenés
+ * todo, hacé lo que quieras" sino que prioriza lo que más mueve el negocio.
+ * También marca qué marcas/categorías tienen productos con descuento activo.
  */
 
 import { NextResponse } from "next/server";
@@ -10,27 +15,58 @@ export async function GET() {
     const [
       { data: categories, error: categoriesError },
       { data: brands, error: brandsError },
-      { data: taggedProducts, error: tagsError },
+      { data: products, error: productsError },
     ] = await Promise.all([
-      supabase.from("categories").select("*").order("name"),
-      supabase.from("brands").select("*").order("name"),
-      supabase.from("products").select("tags"),
+      supabase.from("categories").select("*"),
+      supabase.from("brands").select("*"),
+      supabase
+        .from("products")
+        .select("category_id, brand_id, discount_percent, tags")
+        .eq("is_active", true),
     ]);
 
-    if (categoriesError || brandsError || tagsError) {
+    if (categoriesError || brandsError || productsError) {
       throw new Error(
-        (categoriesError || brandsError || tagsError)?.message ||
+        (categoriesError || brandsError || productsError)?.message ||
           "Failed to fetch filters"
       );
     }
 
+    const activeProducts = products || [];
+
+    function rank<T extends { id: number }>(
+      items: T[],
+      key: "category_id" | "brand_id"
+    ) {
+      return items
+        .map((item) => {
+          const matching = activeProducts.filter((p) => p[key] === item.id);
+          return {
+            ...item,
+            productCount: matching.length,
+            hasDiscount: matching.some((p) => (p.discount_percent || 0) > 0),
+          };
+        })
+        .sort((a, b) => b.productCount - a.productCount || a.id - b.id);
+    }
+
+    const rankedCategories = rank(categories || [], "category_id");
+    const rankedBrands = rank(brands || [], "brand_id");
+
     const tags = Array.from(
-      new Set((taggedProducts || []).flatMap((p) => p.tags || []))
+      new Set(activeProducts.flatMap((p) => p.tags || []))
     ).sort();
+
+    const hasAnyDiscount = activeProducts.some((p) => (p.discount_percent || 0) > 0);
 
     return NextResponse.json({
       success: true,
-      data: { categories: categories || [], brands: brands || [], tags },
+      data: {
+        categories: rankedCategories,
+        brands: rankedBrands,
+        tags,
+        hasAnyDiscount,
+      },
     });
   } catch (error) {
     console.error("GET /api/catalog-filters error:", error);

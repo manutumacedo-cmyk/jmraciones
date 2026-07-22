@@ -12,6 +12,7 @@ import { Plus, Pencil, Check, X, Trash2 } from "lucide-react";
 interface NamedItem {
   id: number;
   name: string;
+  hasDiscount?: boolean;
 }
 
 interface EditableFilterGroupProps {
@@ -170,13 +171,19 @@ export function EditableFilterGroup({
             <div key={item.id} className="flex items-center gap-1">
               <button
                 onClick={() => onSelect(item.id)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-fast ${
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-fast ${
                   selectedId === item.id
                     ? "bg-lime-500 text-forest-900"
                     : "bg-ink-200 text-ink-900 hover:bg-ink-300"
                 }`}
               >
                 {item.name}
+                {item.hasDiscount && (
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-danger"
+                    title="Tiene productos en oferta"
+                  />
+                )}
               </button>
               {isAdmin && (
                 <button

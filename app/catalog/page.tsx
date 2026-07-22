@@ -23,6 +23,7 @@ export default function CatalogPage() {
   const [selectedCategory, setSelectedCategory] = useState<number>();
   const [selectedBrand, setSelectedBrand] = useState<number>();
   const [selectedTag, setSelectedTag] = useState<string>();
+  const [discountOnly, setDiscountOnly] = useState(false);
   const [sortBy, setSortBy] = useState("newest");
 
   // Cargar productos
@@ -34,6 +35,7 @@ export default function CatalogPage() {
         if (selectedCategory) params.set("category_id", String(selectedCategory));
         if (selectedBrand) params.set("brand_id", String(selectedBrand));
         if (selectedTag) params.set("tag", selectedTag);
+        if (discountOnly) params.set("discount", "true");
         params.set("sort", sortBy);
 
         const response = await fetch(`/api/products?${params}`);
@@ -50,7 +52,7 @@ export default function CatalogPage() {
     };
 
     fetchProducts();
-  }, [selectedCategory, selectedBrand, selectedTag, sortBy]);
+  }, [selectedCategory, selectedBrand, selectedTag, discountOnly, sortBy]);
 
   return (
     <>
@@ -62,10 +64,12 @@ export default function CatalogPage() {
         selectedCategory={selectedCategory}
         selectedBrand={selectedBrand}
         selectedTag={selectedTag}
+        discountOnly={discountOnly}
         sortBy={sortBy}
         onCategoryChange={setSelectedCategory}
         onBrandChange={setSelectedBrand}
         onTagChange={setSelectedTag}
+        onDiscountOnlyChange={setDiscountOnly}
         onSortChange={setSortBy}
       />
 

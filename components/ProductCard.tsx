@@ -10,23 +10,23 @@ import { ImageOff } from "lucide-react";
 import { PriceStamp } from "./PriceStamp";
 import { AdminEditLink } from "./AdminEditLink";
 import { formatCurrency } from "@/lib/utils";
+import { getDiscountedPrice } from "@/lib/pricing";
 import type { Product, ProductVariant } from "@/lib/types";
 
 interface ProductCardProps {
   product: Product & { variants: ProductVariant[] };
-  discountPercent?: number;
 }
 
-export function ProductCard({
-  product,
-  discountPercent,
-}: ProductCardProps) {
+export function ProductCard({ product }: ProductCardProps) {
   const minPrice = Math.min(...product.variants.map((v) => v.price));
   const maxPrice = Math.max(...product.variants.map((v) => v.price));
   const hasVariations = product.variants.length > 1;
   const minStockVariant = product.variants.reduce((prev, current) =>
     prev.stock < current.stock ? prev : current
   );
+
+  const discountPercent = product.discount_percent || undefined;
+  const discountedMinPrice = getDiscountedPrice(minPrice, discountPercent);
 
   const isLowStock = minStockVariant.stock < 5;
   const outOfStock = minStockVariant.stock === 0;
@@ -69,16 +69,16 @@ export function ProductCard({
           className="absolute bottom-2 right-2 z-10"
         />
 
-        {/* Badge de descuento */}
+        {/* Badge de descuento — arriba a la izquierda, como en las góndolas */}
         {discountPercent && (
-          <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-marigold-500 text-forest-900 text-[10px] sm:text-xs font-black px-2 py-0.5 sm:px-3 sm:py-1 rounded-full pointer-events-none">
+          <div className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 bg-danger text-white text-[10px] sm:text-xs font-black px-2 py-0.5 sm:px-3 sm:py-1 rounded-full pointer-events-none">
             -{discountPercent}%
           </div>
         )}
 
         {/* Badge de stock bajo */}
         {isLowStock && !outOfStock && (
-          <div className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 bg-danger text-white text-[10px] sm:text-xs font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full pointer-events-none">
+          <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-forest-900 text-white text-[10px] sm:text-xs font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full pointer-events-none">
             Últimas {minStockVariant.stock}
           </div>
         )}
@@ -117,13 +117,13 @@ export function ProductCard({
         {/* Precio */}
         <div className="mb-2 sm:mb-4">
           <PriceStamp
-            price={minPrice}
+            price={discountedMinPrice}
             discountPercent={discountPercent}
-            originalPrice={discountPercent ? Math.ceil(minPrice / (1 - discountPercent / 100)) : undefined}
+            originalPrice={discountPercent ? minPrice : undefined}
           />
           {hasVariations && maxPrice !== minPrice && (
             <div className="text-[10px] sm:text-xs text-ink-500 mt-1">
-              a {formatCurrency(maxPrice)}
+              a {formatCurrency(getDiscountedPrice(maxPrice, discountPercent))}
             </div>
           )}
         </div>

@@ -6,6 +6,8 @@ import { formatCurrency } from "@/lib/utils";
 
 interface AdminStatsProps {
   totalRevenue: number;
+  totalProfit: number;
+  itemsMissingCost: number;
   totalOrders: number;
   pendingOrders: number;
   confirmedOrders: number;
@@ -13,6 +15,8 @@ interface AdminStatsProps {
 
 export function AdminStats({
   totalRevenue,
+  totalProfit,
+  itemsMissingCost,
   totalOrders,
   pendingOrders,
   confirmedOrders,
@@ -22,6 +26,15 @@ export function AdminStats({
       label: "Ingresos (30 días)",
       value: formatCurrency(totalRevenue),
       color: "bg-green-500",
+    },
+    {
+      label: "Ganancia (30 días)",
+      value: formatCurrency(totalProfit),
+      color: "bg-emerald-500",
+      note:
+        itemsMissingCost > 0
+          ? `${itemsMissingCost} ${itemsMissingCost === 1 ? "venta no incluida" : "ventas no incluidas"} (falta cargar precio de compra)`
+          : undefined,
     },
     {
       label: "Órdenes Totales",
@@ -41,7 +54,7 @@ export function AdminStats({
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
       {statCards.map((card) => (
         <div
           key={card.label}
@@ -54,6 +67,9 @@ export function AdminStats({
             </h3>
             <div className={`w-12 h-12 rounded-lg ${card.color} opacity-10`} />
           </div>
+          {card.note && (
+            <p className="text-xs text-amber-700 mt-2">{card.note}</p>
+          )}
         </div>
       ))}
     </div>

@@ -393,6 +393,7 @@ export type Database = {
       product_variants: {
         Row: {
           attributes: Json | null
+          cost_price: number | null
           created_at: string | null
           id: number
           image_url: string | null
@@ -407,6 +408,7 @@ export type Database = {
         }
         Insert: {
           attributes?: Json | null
+          cost_price?: number | null
           created_at?: string | null
           id?: number
           image_url?: string | null
@@ -421,6 +423,7 @@ export type Database = {
         }
         Update: {
           attributes?: Json | null
+          cost_price?: number | null
           created_at?: string | null
           id?: number
           image_url?: string | null
@@ -450,6 +453,7 @@ export type Database = {
           category_id: number
           created_at: string | null
           description: string | null
+          discount_percent: number | null
           id: number
           image_url: string | null
           is_active: boolean | null
@@ -468,6 +472,7 @@ export type Database = {
           category_id: number
           created_at?: string | null
           description?: string | null
+          discount_percent?: number | null
           id?: number
           image_url?: string | null
           is_active?: boolean | null
@@ -486,6 +491,7 @@ export type Database = {
           category_id?: number
           created_at?: string | null
           description?: string | null
+          discount_percent?: number | null
           id?: number
           image_url?: string | null
           is_active?: boolean | null

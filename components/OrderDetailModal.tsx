@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
+import { CancelOrderButton } from "./admin/CancelOrderButton";
 import { formatCurrency } from "@/lib/utils";
 import type { OrderStatus } from "@/lib/types";
 
@@ -105,13 +106,22 @@ export function OrderDetailModal({
           <div className="text-right">
             <p className="text-gray-600 text-sm mb-2">Estado Actual</p>
             <StatusBadge status={order.status} />
-            <button
-              onClick={() => setShowStatusModal(true)}
-              className="mt-2 px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              disabled={isUpdating}
-            >
-              Cambiar Estado
-            </button>
+            <div className="mt-3 flex flex-col sm:flex-row items-end sm:items-center gap-2">
+              {onStatusChange && (
+                <CancelOrderButton
+                  status={order.status}
+                  size="md"
+                  onCancel={() => onStatusChange("cancelled", "Anulada desde el detalle de la orden")}
+                />
+              )}
+              <button
+                onClick={() => setShowStatusModal(true)}
+                className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                disabled={isUpdating}
+              >
+                Cambiar Estado
+              </button>
+            </div>
           </div>
         </div>
 

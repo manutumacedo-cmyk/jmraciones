@@ -2,12 +2,24 @@
  * useCatalogFilterAdmin — CRUD de categorías y marcas desde el FilterBar del
  * catálogo (alta rápida + edición/borrado inline para admin). Separa la
  * lógica de fetch del componente de presentación (FilterBar).
+ *
+ * Categorías y marcas vienen del backend ya ordenadas por relevancia
+ * (cantidad de productos activos) y marcadas si tienen algún producto con
+ * descuento, para que el filtro priorice lo importante en vez de listar
+ * todo por igual.
  */
 
 import { useState } from "react";
 import { supabaseAuth } from "@/lib/auth-client";
 import { slugify } from "@/lib/utils";
 import type { Category, Brand } from "@/lib/types";
+
+export interface RankedFilterItem {
+  id: number;
+  name: string;
+  productCount: number;
+  hasDiscount: boolean;
+}
 
 async function getToken() {
   const {
@@ -41,9 +53,10 @@ export function useCatalogFilterAdmin({
   onCategoryChange,
   onBrandChange,
 }: UseCatalogFilterAdminOptions) {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [brands, setBrands] = useState<Brand[]>([]);
+  const [categories, setCategories] = useState<RankedFilterItem[]>([]);
+  const [brands, setBrands] = useState<RankedFilterItem[]>([]);
   const [tags, setTags] = useState<string[]>([]);
+  const [hasAnyDiscount, setHasAnyDiscount] = useState(false);
 
   async function loadFilters() {
     const res = await fetch("/api/catalog-filters");
@@ -52,6 +65,7 @@ export function useCatalogFilterAdmin({
       setCategories(data.data.categories);
       setBrands(data.data.brands);
       setTags(data.data.tags || []);
+      setHasAnyDiscount(Boolean(data.data.hasAnyDiscount));
     }
   }
 
@@ -62,7 +76,7 @@ export function useCatalogFilterAdmin({
     });
     if (!res.ok) throw new Error("No se pudo crear la especie/categoría");
     const { data } = await res.json();
-    setCategories((prev) => [...prev, data]);
+    setCategories((prev) => [...prev, { ...(data as Category), productCount: 0, hasDiscount: false }]);
   }
 
   async function updateCategoryName(id: number, name: string) {
@@ -72,7 +86,7 @@ export function useCatalogFilterAdmin({
     });
     if (!res.ok) throw new Error("No se pudo actualizar la especie/categoría");
     const { data } = await res.json();
-    setCategories((prev) => prev.map((c) => (c.id === id ? data : c)));
+    setCategories((prev) => prev.map((c) => (c.id === id ? { ...c, name: data.name } : c)));
   }
 
   async function deleteCategoryById(id: number) {
@@ -92,7 +106,7 @@ export function useCatalogFilterAdmin({
     });
     if (!res.ok) throw new Error("No se pudo crear la marca");
     const { data } = await res.json();
-    setBrands((prev) => [...prev, data]);
+    setBrands((prev) => [...prev, { ...(data as Brand), productCount: 0, hasDiscount: false }]);
   }
 
   async function updateBrandName(id: number, name: string) {
@@ -102,7 +116,7 @@ export function useCatalogFilterAdmin({
     });
     if (!res.ok) throw new Error("No se pudo actualizar la marca");
     const { data } = await res.json();
-    setBrands((prev) => prev.map((b) => (b.id === id ? data : b)));
+    setBrands((prev) => prev.map((b) => (b.id === id ? { ...b, name: data.name } : b)));
   }
 
   async function deleteBrandById(id: number) {
@@ -119,6 +133,7 @@ export function useCatalogFilterAdmin({
     categories,
     brands,
     tags,
+    hasAnyDiscount,
     loadFilters,
     createCategory,
     updateCategoryName,

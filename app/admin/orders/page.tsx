@@ -59,6 +59,28 @@ export default function AdminOrdersPage() {
 
   const totalPages = Math.ceil(totalCount / limit);
 
+  async function handleCancelOrder(orderId: number) {
+    const response = await fetch(`/api/admin/orders/${orderId}/status`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        new_status: "cancelled",
+        reason: "Anulada desde el listado de órdenes",
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("No se pudo anular la orden");
+    }
+
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, status: "cancelled" } : o))
+    );
+  }
+
   const handleReset = () => {
     setStatusFilter("");
     setFromDate("");
@@ -143,7 +165,7 @@ export default function AdminOrdersPage() {
       </div>
 
       {/* Tabla */}
-      <OrdersTable orders={orders} isLoading={isLoading} />
+      <OrdersTable orders={orders} isLoading={isLoading} onCancelOrder={handleCancelOrder} />
 
       {/* Paginación */}
       {totalPages > 1 && (

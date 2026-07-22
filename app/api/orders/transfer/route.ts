@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { getRequestSupabase } from "@/lib/supabase-server";
 import { getSettings } from "@/lib/admin-utils";
 import { generateOrderCode } from "@/lib/utils";
+import { getDiscountedPrice } from "@/lib/pricing";
 import type { CartItem } from "@/lib/types";
 
 interface OrderRequest {
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest) {
     for (const item of body.items) {
       const { data: variant, error: variantError } = await supabase
         .from("product_variants")
-        .select("price, product_id, stock")
+        .select("price, product_id, stock, products(discount_percent)")
         .eq("id", item.variant_id)
         .single();
 
@@ -78,13 +79,14 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const itemTotal = variant.price * item.quantity;
+      const unitPrice = getDiscountedPrice(variant.price, (variant as any).products?.discount_percent);
+      const itemTotal = unitPrice * item.quantity;
       subtotal += itemTotal;
 
       orderItems.push({
         variant_id: item.variant_id,
         quantity: item.quantity,
-        unit_price: variant.price,
+        unit_price: unitPrice,
         total: itemTotal,
       });
     }
