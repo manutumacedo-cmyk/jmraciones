@@ -312,7 +312,7 @@ export default function EditProductPage({ params }: PageProps) {
             />
             <p className="text-xs text-gray-500 mt-1">
               Se aplica a todas las raciones del producto. En el catálogo se
-              muestra el precio anterior tachado y el badge "-{product.discount_percent || "X"}%" sobre la imagen.
+              muestra el precio anterior tachado y el badge &quot;-{product.discount_percent || "X"}%&quot; sobre la imagen.
             </p>
           </div>
 
