@@ -11,7 +11,7 @@
 
 import { useRef, useState } from "react";
 import { supabaseAuth } from "@/lib/auth-client";
-import { getImageDimensions, describeImageRequirement } from "@/lib/image-dimensions";
+import { getImageDimensions, describeImageRequirement, resizeImage } from "@/lib/image-dimensions";
 
 interface ImageUploaderProps {
   bucket: string;
@@ -39,10 +39,11 @@ export function ImageUploader({
 }: ImageUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isOptimizing, setIsOptimizing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    let file = e.target.files?.[0];
     if (!file) return;
 
     setError(null);
@@ -79,6 +80,17 @@ export function ImageUploader({
       }
     }
 
+    if (!isVideo) {
+      setIsOptimizing(true);
+      try {
+        file = await resizeImage(file);
+      } catch {
+        // Si falla la optimización, subimos el archivo original tal cual.
+      } finally {
+        setIsOptimizing(false);
+      }
+    }
+
     setIsUploading(true);
 
     try {
@@ -107,9 +119,10 @@ export function ImageUploader({
         {label}
       </label>
 
-      {!value && (aspectRatio || minWidth || minHeight) && (
+      {(aspectRatio || minWidth || minHeight) && (
         <p className="text-xs text-gray-500 mb-2">
-          Requiere {describeImageRequirement(aspectRatio, minWidth, minHeight)}.
+          Requiere {describeImageRequirement(aspectRatio, minWidth, minHeight)}. El peso y la
+          resolución se optimizan solos al subir, no hace falta achicarla vos.
         </p>
       )}
 
@@ -135,10 +148,13 @@ export function ImageUploader({
         type="file"
         accept={allowVideo ? "image/*,video/*" : "image/*"}
         onChange={handleFileChange}
-        disabled={isUploading}
+        disabled={isUploading || isOptimizing}
         className="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold hover:file:bg-blue-100 disabled:opacity-50"
       />
 
+      {isOptimizing && (
+        <p className="text-xs text-gray-500 mt-1">Optimizando imagen...</p>
+      )}
       {isUploading && (
         <p className="text-xs text-gray-500 mt-1">Subiendo...</p>
       )}

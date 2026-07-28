@@ -116,6 +116,9 @@ export default function NewProductPage() {
           value={form.image_url}
           mediaType={form.media_type}
           allowVideo
+          aspectRatio={1}
+          minWidth={800}
+          minHeight={800}
           onUploaded={(url, mediaType) => setForm((f) => ({ ...f, image_url: url, media_type: mediaType }))}
           label="Imagen o video del producto"
         />
