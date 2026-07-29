@@ -90,8 +90,9 @@ export async function GET(request: NextRequest) {
       throw new Error(`Failed to fetch products: ${dbError.message}`);
     }
 
-    let productsWithVariants: ProductWithVariants[] = (dbProducts ||
-      []) as unknown as ProductWithVariants[];
+    let productsWithVariants: ProductWithVariants[] = (
+      (dbProducts || []) as unknown as ProductWithVariants[]
+    ).filter((product) => product.variants.length > 0);
 
     // Filtrar por rango de precio (basado en el precio mínimo de variantes)
     if (queryParams.min_price !== undefined || queryParams.max_price !== undefined) {
