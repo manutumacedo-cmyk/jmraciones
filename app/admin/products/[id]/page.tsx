@@ -11,6 +11,7 @@ import { ImageUploader } from "@/components/admin/ImageUploader";
 import { CategoryBrandPicker } from "@/components/admin/CategoryBrandPicker";
 import { VariantRow, type Variant } from "@/components/admin/VariantRow";
 import { NewVariantForm } from "@/components/admin/NewVariantForm";
+import { MissingVariantsNotice } from "@/components/admin/MissingVariantsNotice";
 
 interface Category {
   id: number;
@@ -240,6 +241,12 @@ export default function EditProductPage({ params }: PageProps) {
         </div>
       )}
 
+      {product.variants.length === 0 && (
+        <div className="mb-6">
+          <MissingVariantsNotice href="#raciones" />
+        </div>
+      )}
+
       {/* Datos del producto */}
       <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200 mb-6 space-y-4">
         <ImageUploader
@@ -380,8 +387,11 @@ export default function EditProductPage({ params }: PageProps) {
       </div>
 
       {/* Raciones / variantes */}
-      <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">Raciones</h2>
+      <div id="raciones" className="bg-white rounded-lg shadow-sm p-6 border border-gray-200 scroll-mt-6">
+        <h2 className="text-xl font-bold text-gray-900 mb-1">Raciones</h2>
+        <p className="text-sm text-gray-600 mb-4">
+          Sin al menos una ración el producto no se muestra en el catálogo.
+        </p>
 
         <div className="space-y-4 mb-6">
           {product.variants.map((variant) => (

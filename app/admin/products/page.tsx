@@ -153,6 +153,9 @@ export default function AdminProductsPage() {
   }
 
   function stockLabel(product: AdminProduct) {
+    if (product.variants.length === 0) {
+      return <span className="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">Sin raciones</span>;
+    }
     const totalStock = product.variants.reduce((sum, v) => sum + (v.stock || 0), 0);
     if (totalStock === 0) {
       return <span className="text-xs font-bold px-2 py-0.5 rounded bg-red-100 text-red-800">Sin stock</span>;
@@ -279,14 +282,22 @@ export default function AdminProductsPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <h3 className="font-semibold text-sm text-gray-900 truncate">{product.name}</h3>
+                    {/* Un producto sin raciones no llega al catálogo aunque
+                        esté activo, así que no puede decir "Publicado". */}
                     <span
                       className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                        product.is_active
-                          ? "bg-green-100 text-green-800"
-                          : "bg-gray-100 text-gray-600"
+                        !product.is_active
+                          ? "bg-gray-100 text-gray-600"
+                          : product.variants.length === 0
+                            ? "bg-amber-100 text-amber-900"
+                            : "bg-green-100 text-green-800"
                       }`}
                     >
-                      {product.is_active ? "Publicado" : "Despublicado"}
+                      {!product.is_active
+                        ? "Despublicado"
+                        : product.variants.length === 0
+                          ? "Falta ración"
+                          : "Publicado"}
                     </span>
                     {product.is_featured && (
                       <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">

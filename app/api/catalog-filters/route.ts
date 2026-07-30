@@ -9,6 +9,7 @@
 
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { uniqueDisplayTags } from "@/lib/tags";
 
 export async function GET() {
   try {
@@ -21,7 +22,7 @@ export async function GET() {
       supabase.from("brands").select("*"),
       supabase
         .from("products")
-        .select("category_id, brand_id, discount_percent, tags")
+        .select("category_id, brand_id, discount_percent, tags, variants:product_variants(id)")
         .eq("is_active", true),
     ]);
 
@@ -32,7 +33,12 @@ export async function GET() {
       );
     }
 
-    const activeProducts = products || [];
+    // Los conteos tienen que coincidir con lo que GET /api/products muestra:
+    // un producto sin raciones no llega al catálogo, así que tampoco cuenta
+    // acá (si no, un filtro dice "3" y devuelve 1 resultado).
+    const activeProducts = (products || []).filter(
+      (p) => ((p.variants as { id: number }[] | null) || []).length > 0
+    );
 
     function rank<T extends { id: number }>(
       items: T[],
@@ -53,9 +59,7 @@ export async function GET() {
     const rankedCategories = rank(categories || [], "category_id");
     const rankedBrands = rank(brands || [], "brand_id");
 
-    const tags = Array.from(
-      new Set(activeProducts.flatMap((p) => p.tags || []))
-    ).sort();
+    const tags = uniqueDisplayTags(activeProducts.flatMap((p) => p.tags || []));
 
     const hasAnyDiscount = activeProducts.some((p) => (p.discount_percent || 0) > 0);
 

@@ -70,10 +70,21 @@ export function FilterBar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Una marca o especie sin productos visibles solo lleva a un catálogo
+  // vacío, así que no se le ofrece al cliente. El admin sí las ve, porque
+  // desde acá mismo las crea, renombra y borra.
+  const withResults = (items: typeof brands, selectedId?: number) =>
+    isAdmin
+      ? items
+      : items.filter((i) => i.productCount > 0 || i.id === selectedId);
+
+  const availableCategories = withResults(categories, selectedCategory);
+  const availableBrands = withResults(brands, selectedBrand);
+
   const visibleBrands =
-    showAllBrands || brands.length <= VISIBLE_BRANDS_COLLAPSED
-      ? brands
-      : brands.slice(0, VISIBLE_BRANDS_COLLAPSED);
+    showAllBrands || availableBrands.length <= VISIBLE_BRANDS_COLLAPSED
+      ? availableBrands
+      : availableBrands.slice(0, VISIBLE_BRANDS_COLLAPSED);
 
   return (
     <div className="bg-white border-b border-ink-200 py-4">
@@ -96,7 +107,7 @@ export function FilterBar({
           <EditableFilterGroup
             label="Especie"
             allLabel="Todos"
-            items={categories}
+            items={availableCategories}
             selectedId={selectedCategory}
             onSelect={onCategoryChange || (() => {})}
             isAdmin={isAdmin}
@@ -119,7 +130,7 @@ export function FilterBar({
               onUpdate={updateBrandName}
               onDelete={deleteBrandById}
             />
-            {brands.length > VISIBLE_BRANDS_COLLAPSED && (
+            {availableBrands.length > VISIBLE_BRANDS_COLLAPSED && (
               <button
                 onClick={() => setShowAllBrands((v) => !v)}
                 className="flex items-center gap-1 text-xs font-semibold text-forest-700 hover:underline mt-2"
@@ -130,7 +141,7 @@ export function FilterBar({
                   </>
                 ) : (
                   <>
-                    Ver todas las marcas ({brands.length}) <ChevronDown size={14} />
+                    Ver todas las marcas ({availableBrands.length}) <ChevronDown size={14} />
                   </>
                 )}
               </button>

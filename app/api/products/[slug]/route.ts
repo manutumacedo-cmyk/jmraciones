@@ -17,6 +17,8 @@ export async function GET(
       .from("products")
       .select("*, brand:brands(*), variants:product_variants(*)")
       .eq("slug", slug)
+      // Un producto despublicado no debe ser accesible por URL directa
+      .eq("is_active", true)
       .single();
 
     if (error || !product) {

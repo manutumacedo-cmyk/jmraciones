@@ -19,6 +19,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
+import { normalizeTag } from "@/lib/tags";
 import type { Product, ProductVariant, Brand } from "@/lib/types";
 
 const querySchema = z.object({
@@ -56,7 +57,8 @@ export async function GET(request: NextRequest) {
       .from("products")
       .select(
         "*, brand:brands(*), variants:product_variants(*)"
-      );
+      )
+      .eq("is_active", true);
 
     if (queryParams.category_id) {
       dbQuery = dbQuery.eq("category_id", queryParams.category_id);
@@ -66,9 +68,8 @@ export async function GET(request: NextRequest) {
       dbQuery = dbQuery.eq("brand_id", queryParams.brand_id);
     }
 
-    if (queryParams.tag) {
-      dbQuery = dbQuery.contains("tags", [queryParams.tag]);
-    }
+    // El tag se filtra más abajo en JS: contains() de Postgres es sensible a
+    // mayúsculas, y los tags cargados a mano mezclan "Perro" con "perro".
 
     if (queryParams.featured) {
       dbQuery = dbQuery.eq("is_featured", true);
@@ -93,6 +94,13 @@ export async function GET(request: NextRequest) {
     let productsWithVariants: ProductWithVariants[] = (
       (dbProducts || []) as unknown as ProductWithVariants[]
     ).filter((product) => product.variants.length > 0);
+
+    if (queryParams.tag) {
+      const wanted = normalizeTag(queryParams.tag);
+      productsWithVariants = productsWithVariants.filter((product) =>
+        (product.tags || []).some((t) => normalizeTag(t) === wanted)
+      );
+    }
 
     // Filtrar por rango de precio (basado en el precio mínimo de variantes)
     if (queryParams.min_price !== undefined || queryParams.max_price !== undefined) {
@@ -124,12 +132,14 @@ export async function GET(request: NextRequest) {
         break;
 
       case "price_desc":
+        // Ordena por el precio mínimo igual que price_asc: es el que muestra
+        // la card ("desde $X"), así el listado se ve efectivamente ordenado.
         productsWithVariants.sort((a, b) => {
           const aPrices = a.variants.map((v) => v.price);
           const bPrices = b.variants.map((v) => v.price);
-          const aMax = aPrices.length > 0 ? Math.max(...aPrices) : 0;
-          const bMax = bPrices.length > 0 ? Math.max(...bPrices) : 0;
-          return bMax - aMax;
+          const aMin = aPrices.length > 0 ? Math.min(...aPrices) : 0;
+          const bMin = bPrices.length > 0 ? Math.min(...bPrices) : 0;
+          return bMin - aMin;
         });
         break;
 
