@@ -53,8 +53,15 @@ export default function NewProductPage() {
   }, []);
 
   async function handleSubmit() {
-    if (!form.slug || !form.name || !form.category_id || !form.base_price) {
-      setError("Completá slug, nombre, categoría y precio base");
+    const missing = [
+      !form.name && "nombre",
+      !form.slug && "slug",
+      !form.category_id && "categoría",
+      !form.base_price && "precio base",
+    ].filter(Boolean);
+
+    if (missing.length > 0) {
+      setError(`Falta completar: ${missing.join(", ")}`);
       return;
     }
 

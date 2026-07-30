@@ -93,10 +93,13 @@ export function CategoryBrandPicker({
         <label className="block text-sm font-medium text-gray-700 mb-2">Categoría</label>
         <div className="flex gap-2">
           <select
-            value={categoryId}
+            value={categoryId || ""}
             onChange={(e) => onCategoryIdChange(Number(e.target.value))}
             className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
+            {/* Sin este placeholder el select mostraría la primera categoría
+                aunque el formulario todavía no tenga ninguna elegida. */}
+            {!categoryId && <option value="">Elegí una categoría</option>}
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
