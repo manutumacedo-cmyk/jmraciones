@@ -8,12 +8,12 @@ import { useCallback, useEffect, useState } from "react";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 import { BannerForm, type BannerFormValues } from "@/components/admin/BannerForm";
 import { BannerListItem, type Banner } from "@/components/admin/BannerListItem";
-import { BannerPlacementFilter } from "@/components/admin/BannerPlacementFilter";
+import { PlacementMap } from "@/components/admin/PlacementMap";
 
 const EMPTY_FORM: BannerFormValues = {
   image_url: "",
   media_type: "image",
-  placement: "hero",
+  placement: "home_hero_main",
   title: "",
   subtitle: "",
   link_url: "",
@@ -72,6 +72,13 @@ export default function AdminBannersPage() {
   function cancelEdit() {
     setEditingId(null);
     setForm(EMPTY_FORM);
+  }
+
+  /** Empezar una promoción nueva ya apuntada a una ubicación concreta. */
+  function startCreateAt(placement: string) {
+    setEditingId(null);
+    setForm({ ...EMPTY_FORM, placement });
+    setPlacementFilter(placement);
   }
 
   async function handleSubmit() {
@@ -154,25 +161,34 @@ export default function AdminBannersPage() {
     placementFilter === "all" ? banners : banners.filter((b) => b.placement === placementFilter);
 
   if (tokenLoading || isLoading) {
-    return <div className="text-center text-gray-600 py-8">Cargando banners...</div>;
+    return (
+      <div className="text-center text-ink-500 py-8">Cargando promociones...</div>
+    );
   }
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">Banners</h1>
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-2xl font-semibold text-ink-900">Promociones</h1>
+        <p className="text-sm text-ink-500">
+          Imágenes, anuncios y videos que se muestran en la web.
+        </p>
+      </div>
 
       {message && (
         <div
-          className={`mb-6 p-4 rounded-lg ${
-            message.type === "success" ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+          className={`p-4 rounded-md text-sm ${
+            message.type === "success"
+              ? "bg-lime-100 text-forest-900"
+              : "bg-danger/10 text-danger"
           }`}
         >
           {message.text}
         </div>
       )}
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-1">
+      <div className="grid lg:grid-cols-3 gap-5 items-start">
+        <div className="lg:col-span-1 space-y-5">
           <BannerForm
             form={form}
             onChange={(patch) => setForm((f) => ({ ...f, ...patch }))}
@@ -184,17 +200,18 @@ export default function AdminBannersPage() {
         </div>
 
         <div className="lg:col-span-2 space-y-4">
-          <BannerPlacementFilter
+          <PlacementMap
             banners={banners}
             value={placementFilter}
             onChange={setPlacementFilter}
+            onAddTo={startCreateAt}
           />
 
           {visibleBanners.length === 0 ? (
-            <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200 text-center text-gray-600">
+            <div className="bg-card rounded-md shadow-card p-6 border border-ink-200 text-center text-ink-500">
               {banners.length === 0
-                ? "No hay banners todavía. Creá el primero desde el formulario."
-                : "No hay banners en esta ubicación."}
+                ? "Todavía no cargaste promociones. Creá la primera desde el formulario."
+                : "No hay promociones en esta ubicación."}
             </div>
           ) : (
             visibleBanners.map((banner) => (

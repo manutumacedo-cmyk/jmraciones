@@ -7,6 +7,7 @@
 export * from "./schemas";
 export * from "./auth";
 export * from "./orders";
+export * from "./statistics";
 export * from "./settings";
 export * from "./banners";
 export * from "./products";

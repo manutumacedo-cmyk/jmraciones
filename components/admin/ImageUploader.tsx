@@ -1,17 +1,21 @@
 /**
- * ImageUploader — Sube una imagen a un bucket de Supabase Storage
+ * ImageUploader — Sube una imagen o video a un bucket de Supabase Storage
  * y devuelve la URL pública. Reutilizable en cualquier pantalla de admin.
  *
- * Valida dimensiones antes de subir (aspectRatio/minWidth/minHeight) para
- * que las fotos no queden recortadas de forma inconsistente por el
- * object-cover del lugar donde se muestran.
+ * No rechaza imágenes por su proporción: recorta centrada a la forma del
+ * lugar donde se va a mostrar (`aspectRatio`) y optimiza peso/resolución.
+ * Si la foto es más chica de lo ideal avisa, pero igual la sube.
  */
 
 "use client";
 
 import { useRef, useState } from "react";
 import { supabaseAuth } from "@/lib/auth-client";
-import { getImageDimensions, describeImageRequirement, resizeImage } from "@/lib/image-dimensions";
+import {
+  getImageDimensions,
+  describeAspectRatio,
+  prepareImage,
+} from "@/lib/image-dimensions";
 
 interface ImageUploaderProps {
   bucket: string;
@@ -20,8 +24,9 @@ interface ImageUploaderProps {
   label?: string;
   allowVideo?: boolean;
   mediaType?: "image" | "video";
-  /** Proporción ancho/alto requerida (ej. 1 para cuadrada, 16/9 para panorámica). Tolerancia ±3%. */
+  /** Forma del lugar donde se muestra (1 = cuadrada, 16/9 = panorámica). La imagen se recorta a esto. */
   aspectRatio?: number;
+  /** Resolución ideal. Si la imagen es menor solo se advierte, no se bloquea. */
   minWidth?: number;
   minHeight?: number;
 }
@@ -41,51 +46,35 @@ export function ImageUploader({
   const [isUploading, setIsUploading] = useState(false);
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     let file = e.target.files?.[0];
     if (!file) return;
 
     setError(null);
+    setWarning(null);
 
     const isVideo = file.type.startsWith("video/");
-    if (!isVideo && (aspectRatio || minWidth || minHeight)) {
-      try {
-        const { width, height } = await getImageDimensions(file);
-
-        if (minWidth && width < minWidth) {
-          setError(`La imagen debe medir al menos ${minWidth}px de ancho (subiste ${width}px).`);
-          if (inputRef.current) inputRef.current.value = "";
-          return;
-        }
-        if (minHeight && height < minHeight) {
-          setError(`La imagen debe medir al menos ${minHeight}px de alto (subiste ${height}px).`);
-          if (inputRef.current) inputRef.current.value = "";
-          return;
-        }
-        if (aspectRatio) {
-          const actual = width / height;
-          const tolerance = 0.03;
-          if (Math.abs(actual - aspectRatio) / aspectRatio > tolerance) {
-            setError(
-              `Esta imagen necesita ${describeImageRequirement(aspectRatio, minWidth, minHeight)} (subiste ${width}×${height}px).`
-            );
-            if (inputRef.current) inputRef.current.value = "";
-            return;
-          }
-        }
-      } catch {
-        // Si no se puede leer la imagen para medirla, dejamos que la subida
-        // siga su curso normal en vez de bloquear al usuario.
-      }
-    }
 
     if (!isVideo) {
+      // Aviso (no bloqueante) si la foto está por debajo de la resolución ideal.
+      if (minWidth || minHeight) {
+        try {
+          const { width, height } = await getImageDimensions(file);
+          if ((minWidth && width < minWidth) || (minHeight && height < minHeight)) {
+            setWarning(
+              `La imagen es de ${width}×${height}px; lo ideal es al menos ${minWidth ?? "?"}×${minHeight ?? "?"}px. Se subió igual, pero puede verse algo borrosa.`
+            );
+          }
+        } catch {
+          // Si no se puede medir, seguimos con la subida igual.
+        }
+      }
+
       setIsOptimizing(true);
       try {
-        file = await resizeImage(file);
-      } catch {
-        // Si falla la optimización, subimos el archivo original tal cual.
+        file = await prepareImage(file, { aspectRatio });
       } finally {
         setIsOptimizing(false);
       }
@@ -115,33 +104,29 @@ export function ImageUploader({
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">
+      <label className="block text-sm font-medium text-ink-900 mb-2">
         {label}
       </label>
 
-      {(aspectRatio || minWidth || minHeight) && (
-        <p className="text-xs text-gray-500 mb-2">
-          Requiere {describeImageRequirement(aspectRatio, minWidth, minHeight)}. El peso y la
-          resolución se optimizan solos al subir, no hace falta achicarla vos.
-        </p>
-      )}
+      <p className="text-xs text-ink-500 mb-2">
+        Subí cualquier foto o video: se recorta solo
+        {aspectRatio ? ` a la forma ${describeAspectRatio(aspectRatio)}` : ""} y se
+        optimiza el peso. No hace falta que la edites vos.
+      </p>
 
-      {value &&
-        (mediaType === "video" ? (
-          <video
-            src={value}
-            controls
-            muted
-            className="w-full h-32 object-cover rounded-lg border border-gray-200 mb-2"
-          />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={value}
-            alt=""
-            className="w-full h-32 object-cover rounded-lg border border-gray-200 mb-2"
-          />
-        ))}
+      {value && (
+        <div
+          className="relative w-full mb-2 rounded-md overflow-hidden border border-ink-200 bg-cream-50"
+          style={aspectRatio ? { aspectRatio: String(aspectRatio) } : undefined}
+        >
+          {mediaType === "video" ? (
+            <video src={value} controls muted className="w-full h-full object-cover" />
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={value} alt="" className="w-full h-full object-cover" />
+          )}
+        </div>
+      )}
 
       <input
         ref={inputRef}
@@ -149,16 +134,15 @@ export function ImageUploader({
         accept={allowVideo ? "image/*,video/*" : "image/*"}
         onChange={handleFileChange}
         disabled={isUploading || isOptimizing}
-        className="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:font-semibold hover:file:bg-blue-100 disabled:opacity-50"
+        className="w-full text-sm text-ink-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-lime-100 file:text-forest-700 file:font-semibold hover:file:bg-lime-500 hover:file:text-forest-900 file:cursor-pointer disabled:opacity-50"
       />
 
       {isOptimizing && (
-        <p className="text-xs text-gray-500 mt-1">Optimizando imagen...</p>
+        <p className="text-xs text-ink-500 mt-1">Adaptando imagen...</p>
       )}
-      {isUploading && (
-        <p className="text-xs text-gray-500 mt-1">Subiendo...</p>
-      )}
-      {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+      {isUploading && <p className="text-xs text-ink-500 mt-1">Subiendo...</p>}
+      {warning && <p className="text-xs text-marigold-600 mt-1">{warning}</p>}
+      {error && <p className="text-xs text-danger mt-1">{error}</p>}
     </div>
   );
 }

@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
-  Gift,
   Truck,
   ShieldCheck,
   Heart,
@@ -11,6 +10,7 @@ import {
   CreditCard,
   Clock,
   MapPin,
+  Tag,
 } from "lucide-react";
 import { Header } from "@/components/Header";
 import { PromoStrip } from "@/components/PromoStrip";
@@ -19,6 +19,10 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { SocialProof } from "@/components/SocialProof";
 import { BannerSlot } from "@/components/BannerSlot";
 import { HomeInfoColumn } from "@/components/HomeInfoColumn";
+import { HomeHero } from "@/components/home/HomeHero";
+import { PromoSlotRow } from "@/components/home/PromoSlotRow";
+import { VideoShowcase } from "@/components/home/VideoShowcase";
+import { PromoPlaceholder } from "@/components/home/PromoPlaceholder";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import type { Product, ProductVariant } from "@/lib/types";
 
@@ -30,7 +34,7 @@ export default function Home() {
   const [products, setProducts] = useState<ProductWithVariants[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const { settings, isLoading: isLoadingSettings } = useSiteSettings();
+  const { settings, isLoading: isLoadingSettings, whatsappNumber } = useSiteSettings();
 
   useEffect(() => {
     if (isLoadingSettings) return;
@@ -49,52 +53,11 @@ export default function Home() {
       <Header onCartClick={() => setIsCartOpen(true)} />
       <PromoStrip />
 
-      {/* ============ HERO: slots superiores + headline + CTA ============ */}
-      <section className="bg-gradient-to-b from-lime-100 to-cream-50 py-10 sm:py-16 px-4">
-        <div className="max-w-7xl mx-auto">
-          {/* Banda superior de slots (cajas "1": izquierda / centro / derecha) */}
-          <div className="grid gap-4 sm:grid-cols-3 mb-10">
-            <BannerSlot
-              placement="home_hero_left"
-              className="w-full h-36 sm:h-40 object-cover"
-              showCaption
-            />
-            <BannerSlot
-              placement="home_hero_center"
-              className="w-full h-36 sm:h-40 object-cover"
-              showCaption
-            />
-            <BannerSlot
-              placement="home_hero_right"
-              className="w-full h-36 sm:h-40 object-cover"
-              showCaption
-            />
-          </div>
+      {/* ============ HERO comercial: copy + media grande ============ */}
+      <HomeHero />
 
-          {/* Headline */}
-          <div className="text-center max-w-3xl mx-auto">
-            <h1 className="font-display text-4xl sm:text-6xl font-black text-forest-900 mb-4 leading-tight">
-              Alimentos Premium para tus Mascotas
-            </h1>
-            <p className="font-body text-lg sm:text-xl text-ink-500 mb-8">
-              Marcas confiables y de calidad para perros, gatos y más. Comprá
-              fácil por WhatsApp o carrito online.
-            </p>
-
-            <div className="inline-flex items-center justify-center gap-2 bg-marigold-500 text-forest-900 px-6 py-3 rounded-full font-bold text-lg shadow-lg mb-8">
-              <Gift size={22} />
-              10% de descuento en tu primera compra
-            </div>
-
-            {/* "Leer Blog" oculto hasta Fase 3 (ver nota en /app/blog/page.tsx) */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/catalog" className="btn-primary text-center">
-                Ir al Catálogo
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* ============ Tres cajas promocionales ============ */}
+      <PromoSlotRow />
 
       {/* ======= PRODUCTOS (centro) flanqueado por columnas 4 y 5 ======= */}
       <section className="bg-cream-50 py-12 sm:py-16 px-4">
@@ -203,12 +166,26 @@ export default function Home() {
           <div className="mt-12">
             <BannerSlot
               placement="home_promo_wide"
-              className="w-full h-40 sm:h-56 object-cover"
+              className="w-full aspect-[3/1] object-cover"
               showCaption
+              fallback={
+                <PromoPlaceholder
+                  icon={Tag}
+                  size="lg"
+                  variant="forest"
+                  title="Precios que te convienen todo el mes"
+                  text="Mirá el catálogo completo y aprovechá los descuentos vigentes."
+                  cta="Ver catálogo completo"
+                  className="w-full aspect-[3/1]"
+                />
+              }
             />
           </div>
         </div>
       </section>
+
+      {/* ============ Video / anuncio destacado ============ */}
+      <VideoShowcase />
 
       {/* ============ Testimonios ============ */}
       <SocialProof />
@@ -229,14 +206,16 @@ export default function Home() {
               Catálogo
             </Link>
             {/* Link a "Blog" oculto hasta Fase 3 (ver nota en /app/blog/page.tsx) */}
-            <a
-              href="https://wa.me/59891420496"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white hover:text-lime-500"
-            >
-              WhatsApp
-            </a>
+            {whatsappNumber && (
+              <a
+                href={`https://wa.me/${whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white hover:text-lime-500"
+              >
+                WhatsApp
+              </a>
+            )}
           </nav>
         </div>
         <p className="text-white/50 text-xs text-center mt-8">

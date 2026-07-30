@@ -11,7 +11,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 interface Banner {
   id: number;
@@ -28,6 +28,13 @@ interface BannerSlotProps {
   className?: string;
   intervalMs?: number;
   showCaption?: boolean;
+  /**
+   * Qué mostrar mientras el slot no tenga banners cargados. Sin esto el slot
+   * desaparece y deja un hueco en blanco en la página.
+   */
+  fallback?: ReactNode;
+  /** Mostrar controles del video (para el video destacado, con audio). */
+  videoControls?: boolean;
 }
 
 export function BannerSlot({
@@ -35,6 +42,8 @@ export function BannerSlot({
   className = "w-full h-40 object-cover",
   intervalMs = 6000,
   showCaption = false,
+  fallback = null,
+  videoControls = false,
 }: BannerSlotProps) {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [index, setIndex] = useState(0);
@@ -61,7 +70,7 @@ export function BannerSlot({
     return () => clearInterval(timer);
   }, [banners.length, intervalMs]);
 
-  if (banners.length === 0) return null;
+  if (banners.length === 0) return <>{fallback}</>;
 
   const current = banners[index % banners.length];
 
@@ -69,7 +78,8 @@ export function BannerSlot({
     current.media_type === "video" ? (
       <video
         src={current.image_url}
-        autoPlay
+        autoPlay={!videoControls}
+        controls={videoControls}
         loop
         muted
         playsInline
@@ -97,6 +107,21 @@ export function BannerSlot({
           {current.subtitle && (
             <p className="text-xs text-white/80">{current.subtitle}</p>
           )}
+        </div>
+      )}
+
+      {banners.length > 1 && (
+        <div className="absolute top-2 right-2 flex gap-1">
+          {banners.map((banner, i) => (
+            <span
+              key={banner.id}
+              className={`h-1.5 rounded-full transition-all duration-base ${
+                i === index % banners.length
+                  ? "w-4 bg-white"
+                  : "w-1.5 bg-white/50"
+              }`}
+            />
+          ))}
         </div>
       )}
     </div>
