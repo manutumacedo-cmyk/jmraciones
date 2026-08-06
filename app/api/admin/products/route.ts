@@ -8,6 +8,8 @@ import {
   getAdminProducts,
   createProduct,
   productSchema,
+  validationMessage,
+  friendlyDbError,
 } from "@/lib/admin-utils";
 
 export async function GET(request: NextRequest) {
@@ -35,7 +37,10 @@ export async function POST(request: NextRequest) {
 
     if (!validation.success) {
       return NextResponse.json(
-        { error: "Validation failed", details: validation.error.flatten() },
+        {
+          error: validationMessage(validation.error),
+          details: validation.error.flatten(),
+        },
         { status: 400 }
       );
     }
@@ -47,7 +52,7 @@ export async function POST(request: NextRequest) {
     const message = error instanceof Error ? error.message : "Internal error";
     console.error("POST /api/admin/products:", message);
     return NextResponse.json(
-      { error: message },
+      { error: friendlyDbError(message) },
       { status: message.includes("Unauthorized") ? 403 : 500 }
     );
   }

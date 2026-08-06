@@ -3,7 +3,13 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin, createVariant, variantSchema } from "@/lib/admin-utils";
+import {
+  requireAdmin,
+  createVariant,
+  variantSchema,
+  validationMessage,
+  friendlyDbError,
+} from "@/lib/admin-utils";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -19,7 +25,10 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     if (!validation.success) {
       return NextResponse.json(
-        { error: "Validation failed", details: validation.error.flatten() },
+        {
+          error: validationMessage(validation.error),
+          details: validation.error.flatten(),
+        },
         { status: 400 }
       );
     }
@@ -31,7 +40,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     const message = error instanceof Error ? error.message : "Internal error";
     console.error("POST /api/admin/products/[id]/variants:", message);
     return NextResponse.json(
-      { error: message },
+      { error: friendlyDbError(message) },
       { status: message.includes("Unauthorized") ? 403 : 500 }
     );
   }

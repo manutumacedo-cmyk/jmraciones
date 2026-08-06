@@ -404,7 +404,7 @@ export default function EditProductPage({ params }: PageProps) {
           ))}
         </div>
 
-        <NewVariantForm onSubmit={handleAddVariant} />
+        <NewVariantForm productSlug={product.slug} onSubmit={handleAddVariant} />
       </div>
     </div>
   );

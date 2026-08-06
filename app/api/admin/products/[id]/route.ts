@@ -9,6 +9,8 @@ import {
   updateProduct,
   deleteProduct,
   productSchema,
+  validationMessage,
+  friendlyDbError,
 } from "@/lib/admin-utils";
 
 interface RouteParams {
@@ -27,7 +29,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     const message = error instanceof Error ? error.message : "Internal error";
     console.error("GET /api/admin/products/[id]:", message);
     return NextResponse.json(
-      { error: message },
+      { error: friendlyDbError(message) },
       { status: message.includes("Unauthorized") ? 403 : 500 }
     );
   }
@@ -43,7 +45,10 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     if (!validation.success) {
       return NextResponse.json(
-        { error: "Validation failed", details: validation.error.flatten() },
+        {
+          error: validationMessage(validation.error),
+          details: validation.error.flatten(),
+        },
         { status: 400 }
       );
     }
@@ -55,7 +60,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     const message = error instanceof Error ? error.message : "Internal error";
     console.error("PATCH /api/admin/products/[id]:", message);
     return NextResponse.json(
-      { error: message },
+      { error: friendlyDbError(message) },
       { status: message.includes("Unauthorized") ? 403 : 500 }
     );
   }
@@ -73,7 +78,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     const message = error instanceof Error ? error.message : "Internal error";
     console.error("DELETE /api/admin/products/[id]:", message);
     return NextResponse.json(
-      { error: message },
+      { error: friendlyDbError(message) },
       { status: message.includes("Unauthorized") ? 403 : 400 }
     );
   }

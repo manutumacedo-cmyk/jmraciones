@@ -1,13 +1,20 @@
 /**
  * NewVariantForm — formulario para agregar una ración nueva a un producto.
+ *
+ * El SKU se deriva del producto y del nombre de la presentación; el campo
+ * queda disponible por si hay que usar el código del proveedor, pero no hace
+ * falta completarlo.
  */
 
 import { useState } from "react";
 import { MarginCalculator } from "@/components/admin/MarginCalculator";
+import { buildSku } from "@/lib/product-form";
 
 const EMPTY_VARIANT = { sku: "", name: "", price: "", cost_price: "", stock: "", weight_kg: "" };
 
 interface NewVariantFormProps {
+  /** Slug del producto: base del SKU automático. */
+  productSlug: string;
   onSubmit: (variant: {
     sku: string;
     name: string;
@@ -18,18 +25,21 @@ interface NewVariantFormProps {
   }) => Promise<void>;
 }
 
-export function NewVariantForm({ onSubmit }: NewVariantFormProps) {
+export function NewVariantForm({ productSlug, onSubmit }: NewVariantFormProps) {
   const [variant, setVariant] = useState(EMPTY_VARIANT);
+  const [showSku, setShowSku] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const autoSku = variant.name ? buildSku(productSlug, variant.name) : "";
+
   async function handleAdd() {
-    if (!variant.sku || !variant.name || !variant.price) {
-      setError("Completá SKU, nombre y precio de la ración");
+    if (!variant.name || !variant.price) {
+      setError("Completá el nombre de la presentación y su precio de venta");
       return;
     }
     setError(null);
     await onSubmit({
-      sku: variant.sku,
+      sku: variant.sku.trim() || autoSku,
       name: variant.name,
       price: Number(variant.price),
       cost_price: variant.cost_price ? Number(variant.cost_price) : undefined,
@@ -37,20 +47,14 @@ export function NewVariantForm({ onSubmit }: NewVariantFormProps) {
       weight_kg: variant.weight_kg ? Number(variant.weight_kg) : undefined,
     });
     setVariant(EMPTY_VARIANT);
+    setShowSku(false);
   }
 
   return (
     <div className="border-t border-gray-200 pt-4">
       <h3 className="text-sm font-semibold text-gray-900 mb-3">Agregar Ración</h3>
       {error && <p className="text-sm text-red-600 mb-2">{error}</p>}
-      <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
-        <input
-          type="text"
-          placeholder="SKU"
-          value={variant.sku}
-          onChange={(e) => setVariant((v) => ({ ...v, sku: e.target.value }))}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-        />
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         <input
           type="text"
           placeholder="Nombre (ej: Bolsa 15kg)"
@@ -86,6 +90,31 @@ export function NewVariantForm({ onSubmit }: NewVariantFormProps) {
           onChange={(e) => setVariant((v) => ({ ...v, stock: e.target.value }))}
           className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
         />
+      </div>
+
+      <div className="mt-2">
+        {showSku ? (
+          <div>
+            <input
+              type="text"
+              placeholder={autoSku || "SKU"}
+              value={variant.sku}
+              onChange={(e) => setVariant((v) => ({ ...v, sku: e.target.value }))}
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm w-full md:w-1/2"
+            />
+            <p className="text-xs text-gray-500 mt-1">
+              Si lo dejás vacío se usa <span className="font-mono">{autoSku || "el generado del nombre"}</span>.
+            </p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowSku(true)}
+            className="text-xs text-gray-600 hover:underline"
+          >
+            Usar un código (SKU) propio en vez del automático
+          </button>
+        )}
       </div>
 
       <div className="mt-3">

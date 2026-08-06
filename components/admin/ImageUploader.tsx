@@ -114,9 +114,11 @@ export function ImageUploader({
         optimiza el peso. No hace falta que la edites vos.
       </p>
 
+      {/* La preview va acotada en ancho: a ancho completo, una foto cuadrada
+          empuja el resto del formulario fuera de pantalla. */}
       {value && (
         <div
-          className="relative w-full mb-2 rounded-md overflow-hidden border border-ink-200 bg-cream-50"
+          className="relative w-full max-w-sm mb-2 rounded-md overflow-hidden border border-ink-200 bg-cream-50"
           style={aspectRatio ? { aspectRatio: String(aspectRatio) } : undefined}
         >
           {mediaType === "video" ? (

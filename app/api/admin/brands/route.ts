@@ -3,7 +3,13 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin, createBrand, brandSchema } from "@/lib/admin-utils";
+import {
+  requireAdmin,
+  createBrand,
+  brandSchema,
+  validationMessage,
+  friendlyDbError,
+} from "@/lib/admin-utils";
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,7 +20,10 @@ export async function POST(request: NextRequest) {
 
     if (!validation.success) {
       return NextResponse.json(
-        { error: "Validation failed", details: validation.error.flatten() },
+        {
+          error: validationMessage(validation.error),
+          details: validation.error.flatten(),
+        },
         { status: 400 }
       );
     }
@@ -26,7 +35,7 @@ export async function POST(request: NextRequest) {
     const message = error instanceof Error ? error.message : "Internal error";
     console.error("POST /api/admin/brands:", message);
     return NextResponse.json(
-      { error: message },
+      { error: friendlyDbError(message) },
       { status: message.includes("Unauthorized") ? 403 : 500 }
     );
   }
