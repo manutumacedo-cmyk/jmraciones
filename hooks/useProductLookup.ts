@@ -18,7 +18,7 @@ export function useProductLookup() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/products?limit=100")
+    fetch("/api/products?limit=500")
       .then((res) => res.json())
       .then((data) => {
         if (data.success) setProducts(data.data);

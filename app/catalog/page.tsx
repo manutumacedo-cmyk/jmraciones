@@ -52,7 +52,7 @@ function Catalog() {
         params.set("sort", sortBy);
         // El catálogo no tiene paginación todavía: sin esto el default de 20
         // recortaría el listado en silencio al superar los 20 productos.
-        params.set("limit", "100");
+        params.set("limit", "500");
 
         const response = await fetch(`/api/products?${params}`);
         const result = await response.json();

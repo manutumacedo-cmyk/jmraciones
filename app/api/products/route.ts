@@ -19,7 +19,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
-import { PUBLIC_VARIANT_COLUMNS } from "@/lib/public-columns";
+import { PUBLIC_VARIANT_COLUMNS, sortVariants } from "@/lib/public-columns";
 import { normalizeTag } from "@/lib/tags";
 import type { Product, ProductVariant, Brand } from "@/lib/types";
 
@@ -35,7 +35,7 @@ const querySchema = z.object({
   sort: z
     .enum(["price_asc", "price_desc", "name", "newest"])
     .default("newest"),
-  limit: z.coerce.number().int().positive().max(100).default(20),
+  limit: z.coerce.number().int().positive().max(500).default(20),
   offset: z.coerce.number().int().min(0).default(0),
 });
 
@@ -100,7 +100,9 @@ export async function GET(request: NextRequest) {
 
     let productsWithVariants: ProductWithVariants[] = (
       (dbProducts || []) as unknown as ProductWithVariants[]
-    ).filter((product) => product.variants.length > 0);
+    )
+      .filter((product) => product.variants.length > 0)
+      .map((product) => ({ ...product, variants: sortVariants(product.variants) }));
 
     if (queryParams.tag) {
       const wanted = normalizeTag(queryParams.tag);

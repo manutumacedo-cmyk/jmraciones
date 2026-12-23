@@ -5,7 +5,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
-import { PUBLIC_VARIANT_COLUMNS } from "@/lib/public-columns";
+import { PUBLIC_VARIANT_COLUMNS, sortVariants } from "@/lib/public-columns";
+import { OLD_SLUGS } from "@/lib/old-slugs";
 
 export async function GET(
   request: NextRequest,
@@ -14,15 +15,25 @@ export async function GET(
   try {
     const { slug } = await params;
 
-    const { data: product, error } = await supabase
-      .from("products")
-      .select(`*, brand:brands(*), variants:product_variants(${PUBLIC_VARIANT_COLUMNS})`)
-      .eq("slug", slug)
-      // Un producto despublicado no debe ser accesible por URL directa
-      .eq("is_active", true)
-      .single();
+    const findBySlug = (value: string) =>
+      supabase
+        .from("products")
+        .select(`*, brand:brands(*), variants:product_variants(${PUBLIC_VARIANT_COLUMNS})`)
+        .eq("slug", value)
+        // Un producto despublicado no debe ser accesible por URL directa
+        .eq("is_active", true)
+        .maybeSingle();
 
-    if (error || !product) {
+    let { data: product, error } = await findBySlug(slug);
+    const newSlug = OLD_SLUGS[slug];
+    if (!error && !product && newSlug) {
+      ({ data: product, error } = await findBySlug(newSlug));
+    }
+
+    // Un corte de la base no es lo mismo que un producto que no existe
+    if (error) throw new Error(error.message);
+
+    if (!product) {
       return NextResponse.json(
         {
           success: false,
@@ -34,7 +45,7 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      data: product,
+      data: { ...product, variants: sortVariants(product.variants) },
     });
   } catch (error) {
     console.error(`GET /api/products/[slug] error:`, error);
