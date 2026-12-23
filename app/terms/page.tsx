@@ -50,9 +50,10 @@ export default function TermsPage() {
               3. Métodos de pago
             </h2>
             <p>
-              Podés pagar en efectivo, al momento de la entrega o el retiro, o
-              por transferencia bancaria. Lo coordinamos por WhatsApp cuando
-              confirmamos tu pedido.
+              Podés pagar en efectivo, al momento de la entrega o el retiro,
+              por transferencia bancaria, o con tarjeta de débito o crédito
+              por Mercado Pago. Lo coordinamos por WhatsApp cuando confirmamos
+              tu pedido.
             </p>
           </section>
 

@@ -3,7 +3,7 @@
 const STEPS = [
   { title: "Armá tu carrito", text: "Elegí los productos y la presentación en el catálogo." },
   { title: "Mandalo por WhatsApp", text: "El mensaje ya sale escrito con tu pedido. No necesitás cuenta." },
-  { title: "Coordinamos la entrega", text: "Pagás en efectivo o por transferencia." },
+  { title: "Coordinamos la entrega", text: "Pagás en efectivo, por transferencia o con Mercado Pago, débito o crédito." },
 ];
 
 export function HowToBuy() {

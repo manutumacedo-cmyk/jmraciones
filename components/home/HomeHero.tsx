@@ -31,7 +31,7 @@ export function HomeHero() {
           perros y gatos
         </h1>
         <p className="text-cream-50 text-lg sm:text-2xl mb-7">
-          Envíos a todo Uruguay. Pagás en efectivo o por transferencia.
+          Envíos a todo Uruguay. Pagás en efectivo, por transferencia o con Mercado Pago, débito o crédito.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 mb-12 sm:mb-16">
           <Link href="/catalog" className="btn-on-dark">

@@ -109,7 +109,7 @@ Decisiones fijas (no volver a preguntar):
 - Desde el navegador la base es de **solo lectura** (`lib/migrations/011_security_hardening.sql`). Toda escritura va por una API route con `supabaseAdmin()` y validación. Única excepción: `user_addresses`.
 - Los pedidos se validan y se les pone precio en `lib/order-items.ts`, nunca con el precio que manda el navegador.
 - En rutas públicas usar `PUBLIC_VARIANT_COLUMNS`, nunca `product_variants(*)`: expone `cost_price`.
-- MercadoPago **no está conectado**: no ofrecerlo en la tienda hasta que lo esté.
+- Mercado Pago (débito o crédito) se ofrece como forma de pago, pero **se cobra a mano por WhatsApp** (el dueño manda el link de pago). El pago automático en la web **no está conectado**: no mostrar un botón "Pagar" hasta que lo esté.
 - Precio 0 = "Consultar precio": no se puede agregar al carrito y el servidor lo rechaza (`hasPrice` en `lib/pricing.ts`).
 - La transferencia directa solo se ofrece si hay `bank_account` cargado en /admin/settings (`transfer_enabled`).
 - El envío no tiene costo calculado: siempre se muestra "A coordinar", nunca "Gratis".

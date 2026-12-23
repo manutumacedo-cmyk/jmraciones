@@ -87,7 +87,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
     "",
     "Mi nombre: ",
     "Dirección y barrio: ",
-    "Pago con (efectivo o transferencia): ",
+    "Pago con (efectivo, transferencia o Mercado Pago débito/crédito): ",
   ].join("\n");
 
   return (
@@ -247,7 +247,8 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             </button>
 
             <p className="text-xs text-ink-500 text-center">
-              Se abre WhatsApp con tu pedido escrito. No necesitás cuenta.
+              Se abre WhatsApp con tu pedido escrito. Pagás en efectivo, por
+              transferencia o con Mercado Pago, débito o crédito.
             </p>
           </div>
         )}
