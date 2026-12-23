@@ -97,8 +97,8 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
       {/* Drawer */}
       <div
-        className={`fixed right-0 top-0 h-full w-full sm:w-96 bg-white shadow-drawer transition-transform duration-base z-50 flex flex-col ${
-          isOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed right-0 top-0 h-full w-full sm:w-96 bg-white transition-transform duration-base z-50 flex flex-col ${
+          isOpen ? "translate-x-0 shadow-drawer" : "translate-x-full"
         }`}
       >
         {/* Header */}
