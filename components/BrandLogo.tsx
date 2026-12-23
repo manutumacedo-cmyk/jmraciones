@@ -1,5 +1,5 @@
 /**
- * BrandLogo — Logo de JM Raciones (el mismo de Instagram).
+ * BrandLogo — Logo de JM Agro con el lema.
  * "crema" para fondos verdes, "verde" para fondos claros.
  */
 
@@ -12,10 +12,8 @@ export function BrandLogo({ variant = "verde", className = "h-14" }: BrandLogoPr
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/brand/logo-${variant}.webp`}
-      alt="JM Raciones"
-      width={480}
-      height={376}
+      src={`/brand/jm-agro-${variant}.svg`}
+      alt="JM Agro. Calidad y confianza en cada producto"
       className={`w-auto ${className}`}
     />
   );

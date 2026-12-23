@@ -5,8 +5,8 @@
 /* Colores y letra: los mismos de las publicaciones de Instagram.
    Las clases (bg-forest-900, text-cream-50...) se definen en tailwind.config.ts. */
 :root {
-  --color-forest-900: #143614;
-  --color-forest-700: #1F4D1F;
+  --color-forest-900: #183B2A;
+  --color-forest-700: #25533C;
   --color-cream-50: #F0ECE8;
   --color-marigold-500: #FFC93C;
   --color-white: #FFFFFF;

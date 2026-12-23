@@ -12,9 +12,9 @@ const config: Config = {
     extend: {
       colors: {
         forest: {
-          900: "#143614",
-          700: "#1F4D1F",
-          600: "#2B602B",
+          900: "#183B2A",
+          700: "#25533C",
+          600: "#33684D",
         },
         marigold: {
           500: "#FFC93C",
@@ -41,7 +41,7 @@ const config: Config = {
           600: "#50594F",
           700: "#333D32",
           800: "#1F2C1F",
-          900: "#143614",
+          900: "#183B2A",
         },
         // Estados — usados como text-danger/bg-danger/text-success/etc en
         // toda la app; existían como variable CSS pero nunca se habían
@@ -109,9 +109,9 @@ const config: Config = {
         full: "999px",
       },
       boxShadow: {
-        card: "0 1px 3px rgba(20, 54, 20, 0.08), 0 1px 2px rgba(20, 54, 20, 0.06)",
-        "card-hover": "0 8px 20px rgba(20, 54, 20, 0.12)",
-        drawer: "-8px 0 24px rgba(20, 54, 20, 0.18)",
+        card: "0 1px 3px rgba(24, 59, 42, 0.08), 0 1px 2px rgba(24, 59, 42, 0.06)",
+        "card-hover": "0 8px 20px rgba(24, 59, 42, 0.12)",
+        drawer: "-8px 0 24px rgba(24, 59, 42, 0.18)",
       },
       transitionTimingFunction: {
         standard: "cubic-bezier(0.4, 0, 0.2, 1)",
