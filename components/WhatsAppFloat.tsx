@@ -1,6 +1,7 @@
 /**
  * WhatsAppFloat — Botón fijo de WhatsApp en las páginas de la tienda.
- * No aparece en el admin ni en el checkout, donde taparía acciones.
+ * No aparece en el admin, el checkout ni la ficha de producto (que ya tiene su
+ * propio botón de WhatsApp): ahí taparía acciones.
  */
 
 "use client";
@@ -9,7 +10,7 @@ import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
-const HIDDEN_ON = ["/admin", "/checkout"];
+const HIDDEN_ON = ["/admin", "/checkout", "/catalog/"];
 
 export function WhatsAppFloat() {
   const pathname = usePathname();

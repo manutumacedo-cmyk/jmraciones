@@ -161,7 +161,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                   <img
                     src={mediaUrl}
                     alt={product.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                 );
               })()}

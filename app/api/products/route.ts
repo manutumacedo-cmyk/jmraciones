@@ -83,7 +83,10 @@ export async function GET(request: NextRequest) {
     if (queryParams.search) {
       // Los signos , ( ) " \\ % * tienen significado en el filtro de Supabase:
       // sin sacarlos, buscar "15,5 kg" rompía el catálogo.
-      const term = queryParams.search.replace(/[,()"\\%*]/g, " ").trim();
+      const term = queryParams.search
+        .replace(/,/g, "_") // "_" = cualquier letra: "7,5" encuentra "7.5" y "7,5"
+        .replace(/[()"\\%*]/g, " ")
+        .trim();
       if (term) {
         dbQuery = dbQuery.or(`name.ilike.%${term}%,description.ilike.%${term}%`);
       }

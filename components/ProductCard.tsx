@@ -37,7 +37,7 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <div className="card bg-white rounded-lg shadow-card hover:shadow-card-hover transition-all duration-base hover:-translate-y-1 h-full flex flex-col overflow-hidden">
       {/* Imagen — el link de edición admin es hermano, no anidado, para evitar <a> dentro de <a> */}
-      <div className="aspect-square bg-lime-100 relative overflow-hidden">
+      <div className="aspect-square bg-white relative overflow-hidden">
         <Link
           href={href}
           aria-label={`Ver detalles de ${product.name}`}
@@ -58,7 +58,7 @@ export function ProductCard({ product }: ProductCardProps) {
               <img
                 src={product.image_url}
                 alt={product.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             )
           ) : (
