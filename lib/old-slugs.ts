@@ -24,4 +24,5 @@ export const OLD_SLUGS: Record<string, string> = {
   "hills-perro-raza-pequena-12-kg": "hills-perro-adulto-raza-pequena",
   "hills-gato-adulto-1-6-anos-7-25kg-4-9-calificacion-4-9-de-5-128-opiniones-128": "hills-gato-adulto",
   "eukanuba-adult-para-perro-adulto-de-raza-grande-sabor-mix-en-bolsa-de-18kg": "eukanuba-perro-adulto-raza-grande",
+  "fff": "nexgard-combo-gato",
 };

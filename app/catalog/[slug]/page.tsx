@@ -20,7 +20,7 @@ import { PriceStamp } from "@/components/PriceStamp";
 import { AddToCartNotification } from "@/components/AddToCartNotification";
 import { AdminEditLink } from "@/components/AdminEditLink";
 import { formatCurrency } from "@/lib/utils";
-import { getDiscountedPrice } from "@/lib/pricing";
+import { getDiscountedPrice, hasPrice } from "@/lib/pricing";
 import type { Product, ProductVariant } from "@/lib/types";
 
 interface ProductDetail extends Product {
@@ -77,7 +77,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
   }, [slug]);
 
   const handleAddToCart = () => {
-    if (selectedVariant) {
+    if (selectedVariant && hasPrice(selectedVariant)) {
       const price = getDiscountedPrice(selectedVariant.price, product?.discount_percent);
       addItem(selectedVariant.id, quantity, price);
       setAddedToCart(true);
@@ -112,6 +112,9 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
       </>
     );
   }
+
+  // Sin precio cargado: no se agrega al carrito, se consulta por WhatsApp
+  const askPrice = !!selectedVariant && !hasPrice(selectedVariant);
 
   return (
     <>
@@ -182,7 +185,10 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
 
               {/* Precio y stock */}
               <div className="border-t-2 border-forest-900 pt-5">
-                {selectedVariant && (
+                {askPrice && (
+                  <p className="font-extrabold text-2xl text-forest-900">Consultar precio</p>
+                )}
+                {selectedVariant && !askPrice && (
                   <>
                     <div className="mb-4">
                       <PriceStamp
@@ -239,7 +245,9 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                           {variant.name}
                         </div>
                         <div className="text-sm text-ink-500 mt-1">
-                          {formatCurrency(getDiscountedPrice(variant.price, product.discount_percent))}
+                          {hasPrice(variant)
+                            ? formatCurrency(getDiscountedPrice(variant.price, product.discount_percent))
+                            : "Consultar precio"}
                         </div>
                       </button>
                     ))}
@@ -248,7 +256,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
               )}
 
               {/* Cantidad */}
-              <div>
+              <div className={askPrice ? "hidden" : ""}>
                 <label className="block text-sm font-semibold text-forest-900 mb-3">
                   Cantidad
                 </label>
@@ -279,8 +287,9 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
               <div className="space-y-3 pt-4">
                 <button
                   onClick={handleAddToCart}
+                  hidden={askPrice}
                   disabled={!selectedVariant || selectedVariant.stock === 0}
-                  className={`btn-primary w-full text-lg py-4 flex items-center justify-center gap-2 ${
+                  className={`${askPrice ? "!hidden" : ""} btn-primary w-full text-lg py-4 flex items-center justify-center gap-2 ${
                     selectedVariant?.stock === 0
                       ? "opacity-50 cursor-not-allowed"
                       : ""
@@ -299,13 +308,16 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
 
                 <a
                   href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-                    `Hola! Quiero comprar: ${product.name}${selectedVariant ? ` - ${selectedVariant.name}` : ""} (x${quantity})`
+                    askPrice
+                      ? `Hola! Quiero saber el precio de: ${product.name} - ${selectedVariant.name}`
+                      : `Hola! Quiero comprar: ${product.name}${selectedVariant ? ` - ${selectedVariant.name}` : ""} (x${quantity})`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-tertiary w-full text-lg py-4 flex items-center justify-center gap-2"
+                  className={`${askPrice ? "btn-primary" : "btn-tertiary"} w-full text-lg py-4 flex items-center justify-center gap-2`}
                 >
-                  <MessageCircle size={20} aria-hidden /> Comprar por WhatsApp
+                  <MessageCircle size={20} aria-hidden />{" "}
+                  {askPrice ? "Consultar precio por WhatsApp" : "Comprar por WhatsApp"}
                 </a>
               </div>
 

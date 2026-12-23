@@ -9,7 +9,7 @@ import Link from "next/link";
 import { ImageOff } from "lucide-react";
 import { PriceStamp } from "./PriceStamp";
 import { AdminEditLink } from "./AdminEditLink";
-import { getDiscountedPrice } from "@/lib/pricing";
+import { getDiscountedPrice, visiblePrices } from "@/lib/pricing";
 import type { Product, ProductVariant } from "@/lib/types";
 
 interface ProductCardProps {
@@ -19,8 +19,9 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   if (product.variants.length === 0) return null;
 
-  const minPrice = Math.min(...product.variants.map((v) => v.price));
-  const maxPrice = Math.max(...product.variants.map((v) => v.price));
+  const prices = visiblePrices(product.variants);
+  const minPrice = Math.min(...prices);
+  const maxPrice = Math.max(...prices);
   const hasVariations = product.variants.length > 1;
   // Con varias presentaciones, está agotado solo si no queda ninguna.
   const maxStock = Math.max(...product.variants.map((v) => v.stock));
@@ -70,7 +71,7 @@ export function ProductCard({ product }: ProductCardProps) {
         />
 
         {/* Badge de descuento — arriba a la izquierda, como en las góndolas */}
-        {discountPercent && (
+        {discountPercent && prices.length > 0 && (
           <div className="absolute top-1.5 left-1.5 sm:top-3 sm:left-3 bg-danger text-white text-[10px] sm:text-xs font-black px-2 py-0.5 sm:px-3 sm:py-1 rounded-full pointer-events-none">
             -{discountPercent}%
           </div>
@@ -103,14 +104,20 @@ export function ProductCard({ product }: ProductCardProps) {
         </div>
 
         <div className="border-t-2 border-forest-900 pt-3">
-          {hasVariations && minPrice !== maxPrice && (
-            <p className="text-xs text-ink-500 leading-none mb-1">Desde</p>
+          {prices.length === 0 ? (
+            <p className="font-extrabold text-base sm:text-lg">Consultar precio</p>
+          ) : (
+            <>
+              {hasVariations && minPrice !== maxPrice && (
+                <p className="text-xs text-ink-500 leading-none mb-1">Desde</p>
+              )}
+              <PriceStamp
+                price={discountedMinPrice}
+                discountPercent={discountPercent}
+                originalPrice={discountPercent ? minPrice : undefined}
+              />
+            </>
           )}
-          <PriceStamp
-            price={discountedMinPrice}
-            discountPercent={discountPercent}
-            originalPrice={discountPercent ? minPrice : undefined}
-          />
           <p className="text-xs sm:text-sm text-ink-500 mt-1">
             {hasVariations
               ? `${product.variants.length} presentaciones`

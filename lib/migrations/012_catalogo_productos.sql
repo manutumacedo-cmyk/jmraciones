@@ -1,11 +1,13 @@
 -- ============================================================================
--- Migration 012: carga del catálogo (94 productos, 125 presentaciones)
+-- Migration 012: carga del catálogo (106 productos, 137 presentaciones)
 --
 -- Se corre UNA sola vez, después de la 011. Si se corre de nuevo, corta sin
 -- tocar nada (para no pisar precios que se hayan cambiado después en el admin).
 -- No borra nada: antes guarda una copia de productos, presentaciones y marcas
 -- en las tablas respaldo_20261223_*, y las presentaciones de prueba quedan en
 -- un producto oculto. Los productos que ya existían conservan su id.
+-- Precio 0 = "Consultar precio" en la tienda (no se puede comprar online).
+-- Apaga el descuento de primera compra (se vuelve a prender desde el admin).
 -- Stock inicial de las presentaciones nuevas: 10 (ajustar en el admin).
 -- ============================================================================
 
@@ -46,7 +48,9 @@ INSERT INTO public.brands (slug, name) VALUES
   ('equilibrio', 'Equilíbrio'),
   ('gemon', 'Gemon'),
   ('hills', 'Hill''s'),
-  ('eukanuba', 'Eukanuba')
+  ('eukanuba', 'Eukanuba'),
+  ('wabee', 'Wabee'),
+  ('nexgard', 'NexGard')
 ON CONFLICT (slug) DO NOTHING;
 UPDATE public.brands SET name = 'Pro Plan' WHERE slug = 'proplan';
 UPDATE public.brands SET name = 'N&D Ancestral' WHERE slug = 'nyd-ancestral';
@@ -146,7 +150,19 @@ ON COMMIT DROP AS VALUES
   ('nd-ancestral-gato-castrado', 3, 'guabi-gato-adulto', 'nyd-ancestral', 2, 'N&D Ancestral gato castrado', 'Alimento seco para gatos adultos castrados. Sabor pollo.', NULL, ARRAY['Gato', 'Castrado'], 910),
   ('hills-perro-adulto-raza-pequena', 25, 'hills-perro-raza-pequena-12-kg', 'hills', 1, 'Hill''s perro adulto, raza pequeña', 'Alimento seco para perros adultos de raza pequeña.', NULL, ARRAY['Perro', 'Adulto'], 920),
   ('hills-gato-adulto', 24, 'hills-gato-adulto-1-6-anos-7-25kg-4-9-calificacion-4-9-de-5-128-opiniones-128', 'hills', 2, 'Hill''s gato adulto, 1 a 6 años', 'Alimento seco para gatos adultos de 1 a 6 años.', NULL, ARRAY['Gato', 'Adulto'], 930),
-  ('eukanuba-perro-adulto-raza-grande', 28, 'eukanuba-adult-para-perro-adulto-de-raza-grande-sabor-mix-en-bolsa-de-18kg', 'eukanuba', 1, 'Eukanuba perro adulto, raza grande', 'Alimento seco para perros adultos de raza grande.', NULL, ARRAY['Perro', 'Adulto'], 940);
+  ('eukanuba-perro-adulto-raza-grande', 28, 'eukanuba-adult-para-perro-adulto-de-raza-grande-sabor-mix-en-bolsa-de-18kg', 'eukanuba', 1, 'Eukanuba perro adulto, raza grande', 'Alimento seco para perros adultos de raza grande.', NULL, ARRAY['Perro', 'Adulto'], 940),
+  ('equilibrio-veterinary-renal', NULL::int, NULL, 'equilibrio', 1, 'Equilíbrio Veterinary Renal, perro', 'Alimento seco de uso veterinario para perros, línea Renal. Usalo solo si te lo indicó el veterinario.', 'https://jmraciones.vercel.app/products/equilibrio-veterinary-renal.webp', ARRAY['Perro', 'Veterinario'], 950),
+  ('equilibrio-veterinary-urinary', NULL::int, NULL, 'equilibrio', 1, 'Equilíbrio Veterinary Urinary, perro', 'Alimento seco de uso veterinario para perros, línea Urinary. Usalo solo si te lo indicó el veterinario.', 'https://jmraciones.vercel.app/products/equilibrio-veterinary-urinary.webp', ARRAY['Perro', 'Veterinario'], 960),
+  ('equilibrio-veterinary-intestinal', NULL::int, NULL, 'equilibrio', 1, 'Equilíbrio Veterinary Intestinal, perro', 'Alimento seco de uso veterinario para perros, línea Intestinal. Usalo solo si te lo indicó el veterinario.', 'https://jmraciones.vercel.app/products/equilibrio-veterinary-intestinal.webp', ARRAY['Perro', 'Veterinario'], 970),
+  ('equilibrio-veterinary-hepatic', NULL::int, NULL, 'equilibrio', 1, 'Equilíbrio Veterinary Hepatic, perro', 'Alimento seco de uso veterinario para perros, línea Hepatic. Usalo solo si te lo indicó el veterinario.', 'https://jmraciones.vercel.app/products/equilibrio-veterinary-hepatic.webp', ARRAY['Perro', 'Veterinario'], 980),
+  ('equilibrio-veterinary-hipoalergenico', NULL::int, NULL, 'equilibrio', 1, 'Equilíbrio Veterinary Hypoallergenic, perro', 'Alimento seco de uso veterinario para perros, línea Hypoallergenic. Usalo solo si te lo indicó el veterinario.', 'https://jmraciones.vercel.app/products/equilibrio-veterinary-hipoalergenico.webp', ARRAY['Perro', 'Veterinario'], 990),
+  ('equilibrio-veterinary-obesity-diabetic', NULL::int, NULL, 'equilibrio', 1, 'Equilíbrio Veterinary Obesity & Diabetic, perro', 'Alimento seco de uso veterinario para perros, línea Obesity & Diabetic. Usalo solo si te lo indicó el veterinario.', 'https://jmraciones.vercel.app/products/equilibrio-veterinary-obesity-diabetic.webp', ARRAY['Perro', 'Veterinario'], 1000),
+  ('max-vita-buffet-perro-raza-pequena', NULL::int, NULL, 'max', 1, 'Max Vita Buffet perro adulto, raza pequeña', 'Alimento seco para perros adultos de raza pequeña. Sabor pollo y vegetales.', 'https://jmraciones.vercel.app/products/max-vita-buffet-perro-raza-pequena.webp', ARRAY['Perro', 'Adulto'], 1010),
+  ('max-vita-cachorro', NULL::int, NULL, 'max', 1, 'Max Vita cachorro', 'Alimento seco para cachorros. Sabor pollo.', 'https://jmraciones.vercel.app/products/max-vita-cachorro.webp', ARRAY['Perro', 'Cachorro'], 1020),
+  ('cama-wabee-rectangular', NULL::int, NULL, 'wabee', 1, 'Cama Wabee rectangular', 'Cama rectangular para perros y gatos.', 'https://jmraciones.vercel.app/products/cama-wabee-rectangular.webp', ARRAY['Perro', 'Gato', 'Cama'], 1030),
+  ('cama-wabee-acolchada', NULL::int, NULL, 'wabee', 1, 'Cama Wabee acolchada', 'Cama acolchada para perros y gatos.', 'https://jmraciones.vercel.app/products/cama-wabee-acolchada.webp', ARRAY['Perro', 'Gato', 'Cama'], 1040),
+  ('cama-wabee-redonda', NULL::int, NULL, 'wabee', 1, 'Cama Wabee redonda', 'Cama redonda para perros y gatos.', 'https://jmraciones.vercel.app/products/cama-wabee-redonda.webp', ARRAY['Perro', 'Gato', 'Cama'], 1050),
+  ('nexgard-combo-gato', 19, 'fff', 'nexgard', 2, 'NexGard Combo para gatos', 'Pipeta para gatos contra pulgas, sarna y gusanos. Decinos cuánto pesa tu gato para pasarte la medida justa.', NULL, ARRAY['Gato', 'Pipeta'], 1060);
 
 CREATE TEMP TABLE carga_v (slug, old_id, sku, name, price, weight_kg)
 ON COMMIT DROP AS VALUES
@@ -200,12 +216,12 @@ ON COMMIT DROP AS VALUES
   ('equilibrio-gato-adulto', NULL::int, 'JM-035-1', 'Bolsa 7,5 kg', 2190, 7.5),
   ('equilibrio-gato-castrado', NULL::int, 'JM-036-1', 'Bolsa 7,5 kg', 2290, 7.5),
   ('equilibrio-gatitos', NULL::int, 'JM-037-1', 'Bolsa 7,5 kg', 2340, 7.5),
-  ('gran-plus-choice-perro-adulto', NULL::int, 'JM-038-1', 'Bolsa 20 kg', 2390, 20),
+  ('gran-plus-choice-perro-adulto', NULL::int, 'JM-038-1', 'Bolsa 20 kg', 0, 20),
   ('gran-plus-menu-perro-adulto', NULL::int, 'JM-039-1', 'Bolsa 20 kg', 2490, 20),
   ('gran-plus-gourmet-perro-adulto', NULL::int, 'JM-040-1', 'Bolsa 15 + 1,5 kg', 2640, 16.5),
   ('gran-plus-gourmet-gato-castrado', NULL::int, 'JM-041-1', 'Bolsa 3 kg', 970, 3),
-  ('gran-plus-gourmet-gato-castrado', NULL::int, 'JM-041-2', 'Bolsa 10 kg', 2240, 10),
-  ('gran-plus-galletas-perro', NULL::int, 'JM-042-1', 'Paquete 300 g', 190, 0.3),
+  ('gran-plus-gourmet-gato-castrado', NULL::int, 'JM-041-2', 'Bolsa 10 kg', 0, 10),
+  ('gran-plus-galletas-perro', NULL::int, 'JM-042-1', 'Paquete 300 g', 0, 0.3),
   ('matisse-gato-castrado-salmon', NULL::int, 'JM-043-1', 'Bolsa 7,5 kg', 2140, 7.5),
   ('matisse-gato-castrado-pollo', 37, 'JM-044-1', 'Bolsa 7,5 kg', 2140, 7.5),
   ('matisse-gato-castrado-cordero', NULL::int, 'JM-045-1', 'Bolsa 7,5 kg', 2140, 7.5),
@@ -219,7 +235,7 @@ ON COMMIT DROP AS VALUES
   ('maxine-cachorro', NULL::int, 'JM-052-2', 'Bolsa 21 kg', 3190, 21),
   ('maxine-perro-adulto-raza-pequena', NULL::int, 'JM-053-1', 'Bolsa 7,5 kg', 1340, 7.5),
   ('maxine-perro-adulto-raza-pequena', NULL::int, 'JM-053-2', 'Bolsa 21 kg', 3190, 21),
-  ('maxine-perro-senior', NULL::int, 'JM-054-1', 'Bolsa 7,5 kg', 1290, 7.5),
+  ('maxine-perro-senior', NULL::int, 'JM-054-1', 'Bolsa 7,5 kg', 0, 7.5),
   ('maxine-perro-senior', NULL::int, 'JM-054-2', 'Bolsa 21 kg', 3190, 21),
   ('maxine-gato-adulto', NULL::int, 'JM-055-1', 'Bolsa 7,5 kg', 1540, 7.5),
   ('maxine-gato-adulto', NULL::int, 'JM-055-2', 'Bolsa 21 kg', 3990, 21),
@@ -227,8 +243,8 @@ ON COMMIT DROP AS VALUES
   ('maxine-gato-castrado', NULL::int, 'JM-056-2', 'Bolsa 21 kg', 4290, 21),
   ('nutrican-perro-adulto', NULL::int, 'JM-057-1', 'Bolsa 20 + 2 kg', 2190, 22),
   ('nutrican-cordero-perro-adulto', NULL::int, 'JM-058-1', 'Bolsa 20 kg', 2840, 20),
-  ('nutrican-cachorro', NULL::int, 'JM-059-1', 'Bolsa 8 kg', 1340, 8),
-  ('nutrican-cachorro', NULL::int, 'JM-059-2', 'Bolsa 13 + 2 kg', 2090, 15),
+  ('nutrican-cachorro', NULL::int, 'JM-059-1', 'Bolsa 8 kg', 0, 8),
+  ('nutrican-cachorro', NULL::int, 'JM-059-2', 'Bolsa 13 + 2 kg', 0, 15),
   ('primocao-perro-adulto', NULL::int, 'JM-060-1', 'Bolsa 10,1 kg', 1390, 10.1),
   ('primocao-perro-adulto', NULL::int, 'JM-060-2', 'Bolsa 22 kg', 2290, 22),
   ('primocao-perro-adulto-raza-pequena', NULL::int, 'JM-061-1', 'Bolsa 10,1 kg', 1840, 10.1),
@@ -244,9 +260,9 @@ ON COMMIT DROP AS VALUES
   ('pro-plan-calorias-reducidas-perro', 34, 'JM-067-1', 'Bolsa 12 kg', 3740, 12),
   ('pro-plan-urinary-gato', 33, 'JM-068-1', 'Bolsa 7,5 kg', 3690, 7.5),
   ('royal-canin-maxi-adulto', NULL::int, 'JM-069-1', 'Bolsa 15 kg', 5640, 15),
-  ('royal-canin-mini-adulto', NULL::int, 'JM-070-1', 'Bolsa 3 kg', 2840, 3),
+  ('royal-canin-mini-adulto', NULL::int, 'JM-070-1', 'Bolsa 3 kg', 0, 3),
   ('royal-canin-mini-adulto', NULL::int, 'JM-070-2', 'Bolsa 7,5 kg', 4990, 7.5),
-  ('royal-canin-fit-gato-adulto', NULL::int, 'JM-071-1', 'Bolsa 1,5 kg', 1540, 1.5),
+  ('royal-canin-fit-gato-adulto', NULL::int, 'JM-071-1', 'Bolsa 1,5 kg', 0, 1.5),
   ('royal-canin-fit-gato-adulto', NULL::int, 'JM-071-2', 'Bolsa 7,5 kg', 6190, 7.5),
   ('three-cats-super-premium-castrado-pollo', NULL::int, 'JM-072-1', 'Bolsa 10,1 kg', 2640, 10.1),
   ('three-cats-super-premium-castrado-salmon', NULL::int, 'JM-073-1', 'Bolsa 3 kg', 1040, 3),
@@ -274,7 +290,19 @@ ON COMMIT DROP AS VALUES
   ('nd-ancestral-gato-castrado', 6, 'JM-091-1', 'Bolsa 7,5 kg', 3390, 7.5),
   ('hills-perro-adulto-raza-pequena', 36, 'JM-092-1', 'Bolsa 12 kg', 5070, 12),
   ('hills-gato-adulto', 35, 'JM-093-1', 'Bolsa 7,25 kg', 5274, 7.25),
-  ('eukanuba-perro-adulto-raza-grande', 39, 'JM-094-1', 'Bolsa 18 kg', 3490, 18);
+  ('eukanuba-perro-adulto-raza-grande', 39, 'JM-094-1', 'Bolsa 18 kg', 3490, 18),
+  ('equilibrio-veterinary-renal', NULL::int, 'JM-095-1', 'Bolsa 7,5 kg', 0, 7.5),
+  ('equilibrio-veterinary-urinary', NULL::int, 'JM-096-1', 'Bolsa 7,5 kg', 0, 7.5),
+  ('equilibrio-veterinary-intestinal', NULL::int, 'JM-097-1', 'Bolsa 7,5 kg', 0, 7.5),
+  ('equilibrio-veterinary-hepatic', NULL::int, 'JM-098-1', 'Bolsa 7,5 kg', 0, 7.5),
+  ('equilibrio-veterinary-hipoalergenico', NULL::int, 'JM-099-1', 'Bolsa 7,5 kg', 0, 7.5),
+  ('equilibrio-veterinary-obesity-diabetic', NULL::int, 'JM-100-1', 'Bolsa 7,5 kg', 0, 7.5),
+  ('max-vita-buffet-perro-raza-pequena', NULL::int, 'JM-101-1', 'Bolsa 8 kg', 0, 8),
+  ('max-vita-cachorro', NULL::int, 'JM-102-1', 'Bolsa 20 kg', 0, 20),
+  ('cama-wabee-rectangular', NULL::int, 'JM-103-1', '97 x 66 cm', 0, NULL::numeric),
+  ('cama-wabee-acolchada', NULL::int, 'JM-104-1', '97 x 66 cm', 0, NULL::numeric),
+  ('cama-wabee-redonda', NULL::int, 'JM-105-1', '71 cm', 0, NULL::numeric),
+  ('nexgard-combo-gato', 30, 'JM-106-1', 'Pipeta', 0, NULL::numeric);
 
 -- Si algo no coincide con lo que se revisó, corta y no cambia nada
 DO $$
@@ -298,7 +326,6 @@ VALUES ('archivo-oculto', 'ARCHIVO (oculto): presentaciones de prueba', 'No publ
 UPDATE public.product_variants SET stock = 0,
   product_id = (SELECT id FROM public.products WHERE slug = 'archivo-oculto')
 WHERE id IN (2, 4, 5, 15);
-UPDATE public.products SET is_active = false WHERE id = 19 AND slug = 'fff'; -- NexGard a $11.111
 
 -- Productos que ya existían (si no hay foto nueva, queda la que tenían)
 UPDATE public.products p SET
@@ -318,7 +345,7 @@ ORDER BY c.sort_order;
 -- Presentaciones
 UPDATE public.product_variants v SET
   product_id = p.id, sku = c.sku, name = c.name, price = c.price, weight_kg = c.weight_kg,
-  image_url = NULL, attributes = NULL, updated_at = now()
+  image_url = NULL, media_type = 'image', attributes = NULL, updated_at = now()
 FROM carga_v c JOIN public.products p ON p.slug = c.slug
 WHERE v.id = c.old_id;
 
@@ -329,19 +356,22 @@ WHERE c.old_id IS NULL
 ORDER BY c.sku;
 
 UPDATE public.products p SET base_price = m.price
-FROM (SELECT product_id, MIN(price) AS price FROM public.product_variants GROUP BY product_id) m
+FROM (SELECT product_id, COALESCE(MIN(price) FILTER (WHERE price > 0), 0) AS price FROM public.product_variants GROUP BY product_id) m
 WHERE m.product_id = p.id AND p.slug IN (SELECT slug FROM carga_p);
+
+-- Sin descuento de primera compra
+UPDATE public.settings SET value = 'false' WHERE key = 'welcome_discount_enabled';
 
 -- Control final: tiene que quedar exactamente lo cargado
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM public.products WHERE is_active) <> 94 THEN
-    RAISE EXCEPTION 'Quedaron % productos visibles y tenían que ser 94. No se cargó nada.',
+  IF (SELECT count(*) FROM public.products WHERE is_active) <> 106 THEN
+    RAISE EXCEPTION 'Quedaron % productos visibles y tenían que ser 106. No se cargó nada.',
       (SELECT count(*) FROM public.products WHERE is_active);
   END IF;
   IF (SELECT count(*) FROM public.product_variants v JOIN public.products p ON p.id = v.product_id
       JOIN carga_v c ON c.sku = v.sku AND c.slug = p.slug AND c.price = v.price
-      WHERE p.is_active) <> 125 THEN
+      WHERE p.is_active) <> 137 THEN
     RAISE EXCEPTION 'Las presentaciones no coinciden. No se cargó nada.';
   END IF;
 END $$;

@@ -20,6 +20,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
 import { PUBLIC_VARIANT_COLUMNS, sortVariants } from "@/lib/public-columns";
+import { visiblePrices } from "@/lib/pricing";
 import { normalizeTag } from "@/lib/tags";
 import type { Product, ProductVariant, Brand } from "@/lib/types";
 
@@ -44,6 +45,11 @@ type QueryParams = z.infer<typeof querySchema>;
 interface ProductWithVariants extends Product {
   variants: ProductVariant[];
   brand?: Brand;
+}
+
+function lowestPrice(product: ProductWithVariants, withoutPrice: number): number {
+  const prices = visiblePrices(product.variants);
+  return prices.length > 0 ? Math.min(...prices) : withoutPrice;
 }
 
 export async function GET(request: NextRequest) {
@@ -114,8 +120,10 @@ export async function GET(request: NextRequest) {
     // Filtrar por rango de precio (basado en el precio mínimo de variantes)
     if (queryParams.min_price !== undefined || queryParams.max_price !== undefined) {
       productsWithVariants = productsWithVariants.filter((product) => {
-        const minPrice = Math.min(...product.variants.map((v) => v.price));
-        const maxPrice = Math.max(...product.variants.map((v) => v.price));
+        const prices = visiblePrices(product.variants);
+        if (prices.length === 0) return false; // "Consultar precio"
+        const minPrice = Math.min(...prices);
+        const maxPrice = Math.max(...prices);
 
         if (queryParams.min_price && minPrice < queryParams.min_price) {
           return false;
@@ -130,26 +138,14 @@ export async function GET(request: NextRequest) {
 
     // Ordenar
     switch (queryParams.sort) {
+      // Los dos ordenan por el precio más bajo, que es el que muestra la
+      // tarjeta. Los de "Consultar precio" van siempre al final.
       case "price_asc":
-        productsWithVariants.sort((a, b) => {
-          const aPrices = a.variants.map((v) => v.price);
-          const bPrices = b.variants.map((v) => v.price);
-          const aMin = aPrices.length > 0 ? Math.min(...aPrices) : 0;
-          const bMin = bPrices.length > 0 ? Math.min(...bPrices) : 0;
-          return aMin - bMin;
-        });
+        productsWithVariants.sort((a, b) => lowestPrice(a, Infinity) - lowestPrice(b, Infinity) || 0);
         break;
 
       case "price_desc":
-        // Ordena por el precio mínimo igual que price_asc: es el que muestra
-        // la card ("desde $X"), así el listado se ve efectivamente ordenado.
-        productsWithVariants.sort((a, b) => {
-          const aPrices = a.variants.map((v) => v.price);
-          const bPrices = b.variants.map((v) => v.price);
-          const aMin = aPrices.length > 0 ? Math.min(...aPrices) : 0;
-          const bMin = bPrices.length > 0 ? Math.min(...bPrices) : 0;
-          return bMin - aMin;
-        });
+        productsWithVariants.sort((a, b) => lowestPrice(b, -1) - lowestPrice(a, -1));
         break;
 
       case "name":

@@ -110,6 +110,7 @@ Decisiones fijas (no volver a preguntar):
 - Los pedidos se validan y se les pone precio en `lib/order-items.ts`, nunca con el precio que manda el navegador.
 - En rutas públicas usar `PUBLIC_VARIANT_COLUMNS`, nunca `product_variants(*)`: expone `cost_price`.
 - MercadoPago **no está conectado**: no ofrecerlo en la tienda hasta que lo esté.
+- Precio 0 = "Consultar precio": no se puede agregar al carrito y el servidor lo rechaza (`hasPrice` en `lib/pricing.ts`).
 - El stock se controla al pedir pero **no se descuenta solo**: se ajusta a mano en el admin.
 - Verificar con `npx tsc --noEmit`, `npm test` y `npm run build`.
 
