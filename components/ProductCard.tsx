@@ -57,6 +57,7 @@ export function ProductCard({ product }: ProductCardProps) {
               <img
                 src={product.image_url}
                 alt={product.name}
+                loading="lazy"
                 className="w-full h-full object-contain p-3"
               />
             )
