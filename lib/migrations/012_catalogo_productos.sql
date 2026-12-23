@@ -365,9 +365,13 @@ UPDATE public.settings SET value = 'false' WHERE key = 'welcome_discount_enabled
 -- Control final: tiene que quedar exactamente lo cargado
 DO $$
 BEGIN
-  IF (SELECT count(*) FROM public.products WHERE is_active) <> 106 THEN
-    RAISE EXCEPTION 'Quedaron % productos visibles y tenían que ser 106. No se cargó nada.',
-      (SELECT count(*) FROM public.products WHERE is_active);
+  -- Los productos sin ninguna presentación no se ven en la tienda: no se cuentan
+  IF (SELECT count(*) FROM public.products p WHERE p.is_active
+      AND EXISTS (SELECT 1 FROM public.product_variants v WHERE v.product_id = p.id)) <> 106 THEN
+    RAISE EXCEPTION 'La cantidad de productos visibles no coincide. No se cargó nada. Sobran: %',
+      (SELECT string_agg(p.id || ' ' || p.name, ' | ') FROM public.products p WHERE p.is_active
+        AND EXISTS (SELECT 1 FROM public.product_variants v WHERE v.product_id = p.id)
+        AND p.slug NOT IN (SELECT slug FROM carga_p));
   END IF;
   IF (SELECT count(*) FROM public.product_variants v JOIN public.products p ON p.id = v.product_id
       JOIN carga_v c ON c.sku = v.sku AND c.slug = p.slug AND c.price = v.price
