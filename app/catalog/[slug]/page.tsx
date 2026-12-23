@@ -129,7 +129,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
 
           <div className="grid md:grid-cols-2 gap-8">
             {/* Imagen */}
-            <div className="bg-lime-100 rounded-lg overflow-hidden flex items-center justify-center min-h-72 sm:min-h-96 md:sticky md:top-24 relative">
+            <div className="bg-white rounded-lg overflow-hidden flex items-center justify-center min-h-72 sm:min-h-96 md:sticky md:top-24 relative self-start aspect-square">
               <AdminEditLink
                 href={`/admin/products/${product.id}`}
                 className="absolute top-3 right-3"
