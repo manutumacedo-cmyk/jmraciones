@@ -12,6 +12,7 @@ interface SiteSettings {
   admin_whatsapp?: string;
   welcome_discount_enabled?: boolean;
   welcome_discount_percent?: number;
+  transfer_enabled?: boolean;
   shipping_enabled?: boolean;
   free_shipping_threshold?: number;
   site_logo_url?: string;

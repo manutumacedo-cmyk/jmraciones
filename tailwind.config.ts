@@ -29,6 +29,20 @@ const config: Config = {
           500: "#50594F",
           200: "#DAD6D0",
         },
+        // Las páginas de cuenta y de compra usan "gray": acá se vuelven los
+        // tonos cálidos de la marca, así toda la tienda se ve igual.
+        gray: {
+          50: "#F0ECE8",
+          100: "#E8E3DD",
+          200: "#DAD6D0",
+          300: "#C6C1B9",
+          400: "#7C8479",
+          500: "#50594F",
+          600: "#50594F",
+          700: "#333D32",
+          800: "#1F2C1F",
+          900: "#143614",
+        },
         // Estados — usados como text-danger/bg-danger/text-success/etc en
         // toda la app; existían como variable CSS pero nunca se habían
         // registrado como color de Tailwind, así que esas clases no hacían nada.

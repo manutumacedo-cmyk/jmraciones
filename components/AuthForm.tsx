@@ -95,7 +95,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
               htmlFor="fullName"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
-              Nombre Completo
+              Nombre y apellido
             </label>
             <input
               id="fullName"
@@ -159,7 +159,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
           )}
           {type === "signup" && (
             <p className="text-xs text-gray-500 mt-1">
-              Mínimo 8 caracteres, incluir mayúsculas y números
+              Mínimo 8 caracteres, con mayúsculas y números
             </p>
           )}
         </div>
@@ -171,7 +171,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
               htmlFor="passwordConfirm"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
-              Confirmar Contraseña
+              Repetí la contraseña
             </label>
             <input
               id="passwordConfirm"
@@ -229,8 +229,8 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
           {isLoading
             ? "Procesando..."
             : type === "login"
-              ? "Iniciar Sesión"
-              : "Registrarse"}
+              ? "Ingresar"
+              : "Crear cuenta"}
         </button>
 
         {/* Divider */}
@@ -239,7 +239,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
             <div className="w-full border-t border-gray-300" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-white text-gray-500">o continúa con</span>
+            <span className="px-2 bg-gray-50 text-gray-500">o ingresá con</span>
           </div>
         </div>
 

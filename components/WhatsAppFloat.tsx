@@ -10,7 +10,7 @@ import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
-const HIDDEN_ON = ["/admin", "/checkout", "/catalog/"];
+const HIDDEN_ON = ["/admin", "/checkout", "/login", "/signup", "/catalog/"];
 
 export function WhatsAppFloat() {
   const pathname = usePathname();

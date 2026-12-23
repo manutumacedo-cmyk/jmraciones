@@ -95,7 +95,7 @@ export function UserMenu() {
               onClick={() => setIsOpen(false)}
               className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
             >
-              <Package size={16} /> Mis Órdenes
+              <Package size={16} /> Mis pedidos
             </Link>
 
             <Link

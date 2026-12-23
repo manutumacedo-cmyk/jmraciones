@@ -6,7 +6,6 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -41,19 +40,13 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+    <main className="min-h-[70vh] bg-gray-50 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-block mb-6">
-            <div className="flex items-center gap-2 justify-center">
-              <BrandLogo className="h-20" />
-            </div>
-          </Link>
-
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
             Nueva Contraseña
           </h1>
-          <p className="text-gray-600">Ingresa tu nueva contraseña</p>
+          <p className="text-gray-600">Escribí tu contraseña nueva</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -86,7 +79,7 @@ export default function ResetPasswordPage() {
               htmlFor="passwordConfirm"
               className="block text-sm font-medium text-gray-700 mb-1"
             >
-              Confirmar Contraseña
+              Repetí la contraseña
             </label>
             <input
               id="passwordConfirm"

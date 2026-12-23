@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Unauthorized" },
+        { error: "Tu sesión venció. Ingresá de nuevo." },
         { status: 401 }
       );
     }
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
 
     if (addressError || !address) {
       return NextResponse.json(
-        { error: "Invalid address" },
+        { error: "Elegí una dirección de envío." },
         { status: 400 }
       );
     }
@@ -52,6 +52,10 @@ export async function POST(request: NextRequest) {
     const { items: pricedItems, subtotal } = await priceOrderItems(admin, requestedItems);
 
     const settings = await getSettings();
+
+    if (!settings.bank_account) {
+      throw new OrderError("Por ahora coordinamos el pago por WhatsApp. Elegí esa opción.");
+    }
 
     // Descuento de bienvenida: solo en la primera orden del cliente
     let discountAmount = 0;

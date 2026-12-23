@@ -62,11 +62,11 @@ export default function OrderDetailPage({ params }: PageProps) {
     (async () => {
       try {
         const res = await fetch(`/api/user/orders/${id}`);
-        if (!res.ok) throw new Error("No pudimos encontrar esta orden");
+        if (!res.ok) throw new Error("No encontramos ese pedido");
         const data = await res.json();
         setOrder(data.data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "No pudimos encontrar esta orden");
+        setError(err instanceof Error ? err.message : "No encontramos ese pedido");
       } finally {
         setIsLoading(false);
       }
@@ -74,21 +74,21 @@ export default function OrderDetailPage({ params }: PageProps) {
   }, [id]);
 
   return (
-    <AccountShell title="Detalle de Orden" subtitle="Seguimiento de tu pedido">
+    <AccountShell title="Detalle del pedido" subtitle="Seguimiento de tu pedido">
       <Link
         href="/orders"
         className="inline-flex items-center gap-1 text-sm font-semibold text-forest-700 hover:underline mb-6"
       >
-        <ArrowLeft size={14} /> Volver a Mis Órdenes
+        <ArrowLeft size={14} /> Volver a Mis pedidos
       </Link>
 
       {isLoading ? (
-        <p className="text-ink-500 text-center py-12">Cargando orden…</p>
+        <p className="text-ink-500 text-center py-12">Cargando pedido…</p>
       ) : error || !order ? (
         <div className="card p-12 text-center">
-          <p className="text-danger mb-4">{error || "No pudimos encontrar esta orden"}</p>
+          <p className="text-danger mb-4">{error || "No encontramos ese pedido"}</p>
           <Link href="/orders" className="btn-primary inline-block">
-            Volver a Mis Órdenes
+            Volver a Mis pedidos
           </Link>
         </div>
       ) : (

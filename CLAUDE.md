@@ -111,6 +111,9 @@ Decisiones fijas (no volver a preguntar):
 - En rutas públicas usar `PUBLIC_VARIANT_COLUMNS`, nunca `product_variants(*)`: expone `cost_price`.
 - MercadoPago **no está conectado**: no ofrecerlo en la tienda hasta que lo esté.
 - Precio 0 = "Consultar precio": no se puede agregar al carrito y el servidor lo rechaza (`hasPrice` en `lib/pricing.ts`).
+- La transferencia directa solo se ofrece si hay `bank_account` cargado en /admin/settings (`transfer_enabled`).
+- El envío no tiene costo calculado: siempre se muestra "A coordinar", nunca "Gratis".
+- Desde el carrito se puede pedir por WhatsApp sin cuenta (no crea un pedido en el admin).
 - El stock se controla al pedir pero **no se descuenta solo**: se ajusta a mano en el admin.
 - Verificar con `npx tsc --noEmit`, `npm test` y `npm run build`.
 

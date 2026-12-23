@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Unauthorized" },
+        { error: "Tu sesión venció. Ingresá de nuevo." },
         { status: 401 }
       );
     }

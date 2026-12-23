@@ -10,6 +10,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/hooks/useCart";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useProductLookup } from "@/hooks/useProductLookup";
 import { AddressSection } from "@/components/checkout/AddressSection";
 import { PaymentMethodPicker, type PaymentMethod } from "@/components/checkout/PaymentMethodPicker";
@@ -18,8 +19,9 @@ import { TransferResultCard, type TransferResult } from "@/components/checkout/T
 
 export default function CheckoutPage() {
   const { user, isLoading } = useAuth();
-  const { items, getTotal, clear } = useCart();
-  const { getVariant } = useProductLookup();
+  const { items, clear } = useCart();
+  const { settings } = useSiteSettings();
+  const { getVariant, getPrice } = useProductLookup();
 
   const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("whatsapp");
@@ -29,7 +31,7 @@ export default function CheckoutPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-[70vh] flex items-center justify-center">
         <p>Cargando...</p>
       </div>
     );
@@ -37,14 +39,14 @@ export default function CheckoutPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-[70vh] flex items-center justify-center">
         <div className="text-center">
-          <p className="mb-4">Necesitas autenticarte para continuar</p>
+          <p className="mb-6 px-4 text-lg">Para comprar desde la web necesitás ingresar. También podés pedir por WhatsApp desde el carrito, sin cuenta.</p>
           <Link
             href="/login?redirect=/checkout"
-            className="text-forest-900 hover:underline font-semibold"
+            className="btn-primary inline-block"
           >
-            Inicia sesión
+            Ingresar o crear cuenta
           </Link>
         </div>
       </div>
@@ -57,26 +59,31 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-[70vh] flex items-center justify-center">
         <div className="text-center">
           <p className="mb-4">Tu carrito está vacío</p>
           <Link href="/catalog" className="text-forest-900 hover:underline font-semibold">
-            Volver al Catálogo
+            Volver al catálogo
           </Link>
         </div>
       </div>
     );
   }
 
-  const total = getTotal();
   const cartItems = items.map((item) => {
     const found = getVariant(item.variant_id);
-    return { ...item, variant: found?.variant, product: found?.product };
+    return {
+      ...item,
+      price: getPrice(item.variant_id, item.price),
+      variant: found?.variant,
+      product: found?.product,
+    };
   });
+  const total = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
   const handleSubmitOrder = async () => {
     if (!selectedAddressId) {
-      setError("Por favor selecciona una dirección");
+      setError("Elegí una dirección");
       return;
     }
 
@@ -95,7 +102,7 @@ export default function CheckoutPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Error creando orden");
+        throw new Error(data.error || "No pudimos crear el pedido. Probá de nuevo.");
       }
 
       const data = await res.json();
@@ -108,23 +115,23 @@ export default function CheckoutPage() {
         setTransferResult(data.data);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error creando orden");
+      setError(err instanceof Error ? err.message : "No pudimos crear el pedido. Probá de nuevo.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 py-12">
+    <main className="min-h-[70vh] bg-gray-50 py-12">
       <div className="max-w-6xl mx-auto px-4">
         <div className="mb-8">
           <Link
             href="/catalog"
             className="flex items-center gap-1 text-forest-900 hover:underline text-sm font-semibold mb-4 w-fit"
           >
-            <ArrowLeft size={16} /> Volver al Catálogo
+            <ArrowLeft size={16} /> Volver al catálogo
           </Link>
-          <h1 className="text-4xl font-bold text-gray-900">Finalizar Compra</h1>
+          <h1 className="text-4xl font-bold text-gray-900">Terminar la compra</h1>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
@@ -136,7 +143,7 @@ export default function CheckoutPage() {
             )}
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Dirección de Envío</h2>
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Dirección de envío</h2>
               <AddressSection
                 selectedAddressId={selectedAddressId}
                 onSelect={setSelectedAddressId}
@@ -144,8 +151,8 @@ export default function CheckoutPage() {
             </div>
 
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Método de Pago</h2>
-              <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Forma de pago</h2>
+              <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} transferEnabled={settings.transfer_enabled === true} />
             </div>
           </div>
 

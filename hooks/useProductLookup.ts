@@ -7,6 +7,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { getDiscountedPrice } from "@/lib/pricing";
 import type { Product, ProductVariant } from "@/lib/types";
 
 interface ProductWithVariants extends Product {
@@ -34,5 +35,13 @@ export function useProductLookup() {
     return null;
   }
 
-  return { products, isLoading, getVariant };
+  /** Precio de hoy; si todavía no cargó el catálogo, el que se guardó al agregar. */
+  function getPrice(variantId: number, savedPrice: number) {
+    const found = getVariant(variantId);
+    return found
+      ? getDiscountedPrice(found.variant.price, found.product.discount_percent)
+      : savedPrice;
+  }
+
+  return { products, isLoading, getVariant, getPrice };
 }

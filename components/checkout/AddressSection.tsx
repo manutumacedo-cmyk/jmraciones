@@ -61,8 +61,8 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
   }, [loadAddresses]);
 
   async function handleCreate() {
-    if (!form.label || !form.address || !form.city || !form.postal_code) {
-      setError("Completá etiqueta, dirección, ciudad y código postal");
+    if (!form.address || !form.city || !form.phone) {
+      setError("Completá dirección, ciudad y teléfono");
       return;
     }
 
@@ -72,7 +72,7 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
       const res = await fetch("/api/user/addresses", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, label: form.label.trim() || "Casa" }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -156,14 +156,17 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
           <div className="grid sm:grid-cols-2 gap-3">
             <input
               type="text"
-              placeholder="Etiqueta (Ej: Casa, Trabajo)"
+              aria-label="Nombre de la dirección"
+              placeholder="Nombre (Casa, Trabajo…)"
               value={form.label}
               onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
               className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"
             />
             <input
               type="text"
-              placeholder="Teléfono (opcional)"
+              aria-label="Teléfono"
+              inputMode="tel"
+              placeholder="Teléfono"
               value={form.phone}
               onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
               className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"
@@ -171,7 +174,8 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
           </div>
           <input
             type="text"
-            placeholder="Dirección"
+            aria-label="Dirección"
+            placeholder="Calle, número, apto"
             value={form.address}
             onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"
@@ -179,14 +183,16 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
           <div className="grid sm:grid-cols-2 gap-3">
             <input
               type="text"
-              placeholder="Ciudad"
+              aria-label="Ciudad o barrio"
+              placeholder="Ciudad o barrio"
               value={form.city}
               onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
               className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"
             />
             <input
               type="text"
-              placeholder="Código postal"
+              aria-label="Código postal, opcional"
+              placeholder="Código postal (opcional)"
               value={form.postal_code}
               onChange={(e) => setForm((f) => ({ ...f, postal_code: e.target.value }))}
               className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"

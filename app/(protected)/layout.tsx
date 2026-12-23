@@ -24,7 +24,7 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
   // Mostrar loading mientras se verifica autenticación
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-cream-50">
+      <div className="min-h-[70vh] flex items-center justify-center bg-cream-50">
         <p className="text-ink-900">Cargando...</p>
       </div>
     );
@@ -33,7 +33,7 @@ export default function ProtectedLayout({ children }: { children: ReactNode }) {
   // Si no hay usuario y estamos redirigiendo, mostrar loading
   if (!user && isRedirecting) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-cream-50">
+      <div className="min-h-[70vh] flex items-center justify-center bg-cream-50">
         <p className="text-ink-900">Redirigiendo...</p>
       </div>
     );

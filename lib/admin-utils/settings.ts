@@ -70,7 +70,10 @@ const PUBLIC_SETTINGS_KEYS = [
 
 export async function getPublicSettings() {
   const settings = await getSettings();
-  const publicSettings: Record<string, string | boolean | number> = {};
+  // Sin cuenta cargada, la tienda no ofrece pagar por transferencia directa.
+  const publicSettings: Record<string, string | boolean | number> = {
+    transfer_enabled: Boolean(settings.bank_account),
+  };
   for (const key of PUBLIC_SETTINGS_KEYS) {
     if (key in settings) publicSettings[key] = settings[key];
   }

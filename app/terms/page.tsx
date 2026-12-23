@@ -8,7 +8,7 @@ export default function TermsPage() {
   const whatsappHref = whatsappNumber ? `https://wa.me/${whatsappNumber}` : null;
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-[70vh] bg-gray-50">
       <div className="max-w-3xl mx-auto px-4 py-16">
         <Link href="/" className="text-forest-900 hover:underline text-sm">
           ← Volver al inicio
@@ -17,7 +17,7 @@ export default function TermsPage() {
         <h1 className="text-4xl font-bold text-gray-900 mt-4 mb-2">
           Términos y Condiciones
         </h1>
-        <p className="text-gray-500 mb-10">Última actualización: julio de 2026</p>
+        <p className="text-gray-500 mb-10">Última actualización: diciembre de 2026</p>
 
         <div className="bg-white rounded-lg shadow-sm p-8 space-y-8 text-gray-700 leading-relaxed">
           <section>
@@ -37,8 +37,8 @@ export default function TermsPage() {
               2. Productos y precios
             </h2>
             <p>
-              Los precios publicados están expresados en la moneda local y
-              pueden actualizarse sin previo aviso. La disponibilidad de stock
+              Los precios publicados están expresados en pesos uruguayos y no incluyen el envío.
+              Pueden actualizarse sin previo aviso. La disponibilidad de stock
               se muestra en cada ficha de producto y puede variar entre el
               momento en que agregás un producto al carrito y la confirmación
               de la orden.
@@ -85,7 +85,8 @@ export default function TermsPage() {
               5. Cuenta de usuario
             </h2>
             <p>
-              Para comprar necesitás crear una cuenta con tu email (o
+              Podés pedir por WhatsApp sin registrarte. Para comprar desde la
+              web necesitás crear una cuenta con tu email (o
               ingresar con Google) y confirmar tu dirección de correo. Sos
               responsable de mantener la confidencialidad de tu contraseña y
               de toda la actividad realizada desde tu cuenta.

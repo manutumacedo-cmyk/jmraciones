@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Unauthorized" },
+        { error: "Tu sesión venció. Ingresá de nuevo." },
         { status: 401 }
       );
     }
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
 
     if (addressError || !address) {
       return NextResponse.json(
-        { error: "Invalid address" },
+        { error: "Elegí una dirección de envío." },
         { status: 400 }
       );
     }

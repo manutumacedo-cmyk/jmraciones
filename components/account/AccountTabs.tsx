@@ -12,7 +12,7 @@ import { User, Package, Settings } from "lucide-react";
 
 const TABS = [
   { href: "/profile", label: "Perfil", icon: User },
-  { href: "/orders", label: "Mis Órdenes", icon: Package },
+  { href: "/orders", label: "Mis pedidos", icon: Package },
   { href: "/account/settings", label: "Configuración", icon: Settings },
 ];
 

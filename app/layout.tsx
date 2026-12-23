@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { SITE_URL } from "@/lib/site-url";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 
 // La misma letra de las publicaciones de Instagram, servida desde el sitio.
@@ -17,8 +18,8 @@ const description =
   "Ración para perros y gatos con envíos a todo Uruguay. Mirá precios y pedí por la web o por WhatsApp.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jmraciones.vercel.app"),
-  title,
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: "%s | JM Raciones" },
   description,
   openGraph: {
     title,

@@ -25,7 +25,7 @@ export function AccountShell({ title, subtitle, children }: AccountShellProps) {
     <>
       <Header onCartClick={() => setIsCartOpen(true)} />
 
-      <main className="min-h-screen bg-cream-50">
+      <main className="min-h-[70vh] bg-cream-50">
         <div className="max-w-6xl mx-auto px-4 py-10">
           <div className="mb-8">
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-forest-900 mb-1">

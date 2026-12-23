@@ -33,31 +33,25 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+    <main className="min-h-[70vh] bg-gray-50 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link href="/" className="inline-block mb-6">
-            <div className="flex items-center gap-2 justify-center">
-              <BrandLogo className="h-20" />
-            </div>
-          </Link>
-
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Recuperar Contraseña
+            Recuperar contraseña
           </h1>
           <p className="text-gray-600">
-            Te enviaremos un enlace para restablecer tu contraseña
+            Te mandamos un link para poner una nueva
           </p>
         </div>
 
         {sent ? (
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center">
             <p className="text-gray-700 mb-4">
-              Si el email existe en nuestro sistema, recibirás un enlace para
-              restablecer tu contraseña.
+              Si ese email tiene una cuenta, te va a llegar un link para poner una
+              contraseña nueva.
             </p>
             <Link href="/login" className="text-forest-900 hover:underline font-semibold">
-              Volver a Login
+              Volver a ingresar
             </Link>
           </div>
         ) : (
@@ -91,14 +85,14 @@ export default function ForgotPasswordPage() {
               disabled={isLoading}
               className="w-full bg-forest-900 text-cream-50 font-semibold py-2 rounded-lg hover:bg-forest-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isLoading ? "Enviando..." : "Enviar Enlace"}
+              {isLoading ? "Enviando..." : "Mandar link"}
             </button>
           </form>
         )}
 
         <div className="mt-8 text-center text-sm text-gray-600">
           <Link href="/login" className="text-forest-900 hover:underline">
-            Volver a Login
+            Volver a ingresar
           </Link>
         </div>
       </div>

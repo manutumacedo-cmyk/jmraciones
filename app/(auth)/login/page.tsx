@@ -26,7 +26,7 @@ function LoginContent() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-[70vh] flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <div className="w-12 h-12 rounded-full bg-cream-100 animate-pulse mx-auto mb-4" />
           <p className="text-gray-600">Verificando sesión...</p>
@@ -36,21 +36,15 @@ function LoginContent() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+    <main className="min-h-[70vh] bg-gray-50 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <Link href="/" className="inline-block mb-6">
-            <div className="flex items-center gap-2 justify-center">
-              <BrandLogo className="h-20" />
-            </div>
-          </Link>
-
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Bienvenido
+            Ingresar
           </h1>
           <p className="text-gray-600">
-            Inicia sesión para acceder a tu cuenta
+            Ingresá para hacer pedidos y ver los que ya hiciste
           </p>
         </div>
 
@@ -64,9 +58,9 @@ function LoginContent() {
 
         {/* Footer */}
         <div className="mt-8 text-center text-sm text-gray-600">
-          ¿No tienes cuenta?{" "}
+          ¿No tenés cuenta?{" "}
           <Link href="/signup" className="text-forest-900 hover:underline">
-            Regístrate aquí
+            Creá una
           </Link>
         </div>
 
@@ -84,7 +78,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="min-h-[70vh] flex items-center justify-center bg-gray-50">
           <div className="w-12 h-12 rounded-full bg-cream-100 animate-pulse" />
         </div>
       }

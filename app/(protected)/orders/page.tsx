@@ -38,7 +38,7 @@ export default function OrdersPage() {
   }, []);
 
   return (
-    <AccountShell title="Mis Órdenes" subtitle="Historial de compras y estado de cada pedido">
+    <AccountShell title="Mis pedidos" subtitle="Historial de compras y estado de cada pedido">
       {isLoading ? (
         <p className="text-ink-500 text-center py-12">Cargando órdenes…</p>
       ) : orders.length === 0 ? (
@@ -51,7 +51,7 @@ export default function OrdersPage() {
             No tenés órdenes registradas. ¡Empezá a comprar!
           </p>
           <Link href="/catalog" className="btn-primary inline-block">
-            Ir al Catálogo
+            Ir al catálogo
           </Link>
         </div>
       ) : (
@@ -65,7 +65,7 @@ export default function OrdersPage() {
               <div className="flex justify-between items-start mb-4 gap-3 flex-wrap">
                 <div>
                   <h3 className="font-display text-lg font-bold text-forest-900">
-                    Orden {order.order_code}
+                    Pedido {order.order_code}
                   </h3>
                   <p className="text-sm text-ink-500">
                     {new Date(order.created_at).toLocaleDateString("es-UY", {

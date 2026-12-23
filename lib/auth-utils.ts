@@ -42,7 +42,7 @@ export const signupSchema = z
     password_confirm: z.string(),
     accept_terms: z
       .boolean()
-      .refine((val) => val === true, "Debes aceptar los términos"),
+      .refine((val) => val === true, "Tenés que aceptar los términos"),
   })
   .refine((data) => data.password === data.password_confirm, {
     message: "Las contraseñas no coinciden",
@@ -78,7 +78,7 @@ export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>;
 export const addressSchema = z.object({
   label: z
     .string()
-    .min(2, "Etiqueta debe tener al menos 2 caracteres")
+    .min(2, "Poné un nombre para la dirección, por ejemplo Casa")
     .max(50, "Etiqueta muy larga"),
   address: z
     .string()
@@ -90,11 +90,11 @@ export const addressSchema = z.object({
     .max(50, "Ciudad muy larga"),
   postal_code: z
     .string()
-    .min(4, "Código postal muy corto")
-    .max(20, "Código postal muy largo"),
+    .max(20, "Código postal muy largo")
+    .default(""),
   phone: z
     .string()
-    .min(9, "Teléfono muy corto")
+    .min(8, "Poné un teléfono para coordinar la entrega")
     .max(20, "Teléfono muy largo"),
   is_default: z.boolean().default(false),
 });
@@ -108,14 +108,15 @@ export type AddressInput = z.infer<typeof addressSchema>;
 export const AUTH_ERROR_MESSAGES: Record<string, string> = {
   "Invalid login credentials": "Email o contraseña incorrectos",
   "User already registered": "Este email ya está registrado",
-  "Email not confirmed": "Por favor confirma tu email antes de continuar",
+  "Email not confirmed": "Confirmá tu email antes de ingresar: te mandamos un link",
   "User not found": "No encontramos este usuario",
   "Weak password": "La contraseña es muy débil",
   "Over email send rate limit":
-    "Has intentado demasiadas veces. Intenta más tarde.",
+    "Hubo demasiados intentos. Probá más tarde.",
+  "email rate limit exceeded": "Hubo demasiados intentos. Probá más tarde o ingresá con Google.",
   "Email already exists": "Este email ya está registrado",
   "Invalid verification code": "Código de verificación inválido",
-  "Session does not exist": "Tu sesión ha expirado",
+  "Session does not exist": "Tu sesión venció. Ingresá de nuevo.",
 };
 
 /**
@@ -131,7 +132,7 @@ export function getAuthErrorMessage(error: unknown): string {
     return AUTH_ERROR_MESSAGES[message] || message;
   }
 
-  return "Algo salió mal. Intenta de nuevo.";
+  return "Algo salió mal. Probá de nuevo.";
 }
 
 // ============================================================================

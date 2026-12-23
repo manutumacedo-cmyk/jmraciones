@@ -10,6 +10,8 @@ import { useEffect, useState } from "react";
 import { X, ShoppingCart, Trash2, MessageCircle } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useProductLookup } from "@/hooks/useProductLookup";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { hasPrice } from "@/lib/pricing";
 import { formatCurrency } from "@/lib/utils";
 
 interface CartDrawerProps {
@@ -22,10 +24,10 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
     items,
     removeItem,
     updateQuantity,
-    getTotal,
     getTotalItems,
   } = useCart();
-  const { getVariant } = useProductLookup();
+  const { products, getVariant, getPrice, isLoading } = useProductLookup();
+  const { whatsappNumber } = useSiteSettings();
 
   const [isMounted, setIsMounted] = useState(false);
 
@@ -44,6 +46,17 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
     };
   }, [isOpen]);
 
+  // Un carrito viejo puede tener productos que ya no se venden o que pasaron
+  // a "Consultar precio": se sacan para que el total sea el real.
+  useEffect(() => {
+    if (isLoading || products.length === 0) return;
+    items.forEach((item) => {
+      const found = getVariant(item.variant_id);
+      if (!found || !hasPrice(found.variant)) removeItem(item.variant_id);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoading, products, items]);
+
   if (!isMounted) return null;
 
   const cartItems = items.map((item) => {
@@ -51,13 +64,26 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
 
     return {
       ...item,
+      price: getPrice(item.variant_id, item.price),
       variant: found?.variant,
       product: found?.product,
     };
   });
 
   const totalItems = getTotalItems();
-  const totalPrice = getTotal();
+  const totalPrice = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  // Pedido directo, sin crear cuenta: el cliente manda el mensaje ya escrito
+  const whatsappMessage = [
+    "Hola! Quiero hacer este pedido:",
+    ...cartItems
+      .filter((item) => item.product && item.variant)
+      .map(
+        (item) =>
+          `${item.quantity} x ${item.product?.name}, ${item.variant?.name}: ${formatCurrency(item.price * item.quantity)}`
+      ),
+    `Total sin envío: ${formatCurrency(totalPrice)}`,
+  ].join("\n");
 
   return (
     <>
@@ -192,7 +218,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           <div className="border-t border-ink-200 p-4 space-y-3 sticky bottom-0 bg-white">
             {/* Total */}
             <div className="flex justify-between items-baseline">
-              <span className="font-semibold text-ink-900">Subtotal:</span>
+              <span className="font-semibold text-ink-900">Total sin envío:</span>
               <span className="tabular-nums text-xl font-bold text-forest-900">
                 {formatCurrency(totalPrice)}
               </span>
@@ -202,19 +228,22 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               {totalItems} {totalItems === 1 ? "producto" : "productos"}
             </div>
 
-            {/* Checkout Buttons */}
-            <Link href="/checkout" onClick={onClose}>
-              <button className="btn-primary w-full flex items-center justify-center gap-2">
-                <MessageCircle size={18} /> Continuar a Checkout
-              </button>
-            </Link>
-
-            <button
-              onClick={onClose}
-              className="btn-tertiary w-full"
+            <a
+              href={isLoading ? undefined : `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary w-full flex items-center justify-center gap-2"
             >
-              Seguir comprando
-            </button>
+              <MessageCircle size={18} aria-hidden /> Pedir por WhatsApp
+            </a>
+
+            <Link
+              href="/checkout"
+              onClick={onClose}
+              className="btn-tertiary w-full flex items-center justify-center"
+            >
+              Comprar con mi cuenta
+            </Link>
           </div>
         )}
       </div>

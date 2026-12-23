@@ -24,10 +24,10 @@ export function TransferResultCard({ result }: { result: TransferResult }) {
     bank_details.bank_name || bank_details.bank_account || bank_details.bank_account_holder;
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gray-50">
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-12 bg-gray-50">
       <div className="w-full max-w-md bg-white rounded-lg shadow-sm border border-gray-200 p-6 text-center">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">
-          Orden {result.order_code} creada
+          Pedido {result.order_code} creado
         </h1>
         <p className="text-gray-600 mb-4">{result.message}</p>
         <p className="text-lg font-bold text-gray-900 mb-6">
@@ -65,7 +65,7 @@ export function TransferResultCard({ result }: { result: TransferResult }) {
         )}
 
         <Link href="/orders" className="text-forest-900 hover:underline font-semibold">
-          Ver mis órdenes
+          Ver mis pedidos
         </Link>
       </div>
     </div>

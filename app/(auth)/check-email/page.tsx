@@ -9,23 +9,16 @@ import { BrandLogo } from "@/components/BrandLogo";
 
 export default function CheckEmailPage() {
   return (
-    <main className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+    <main className="min-h-[70vh] bg-gray-50 flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md text-center">
         {/* Header */}
         <div className="mb-8">
-          <Link href="/" className="inline-block mb-6">
-            <div className="flex items-center gap-2 justify-center">
-              <BrandLogo className="h-20" />
-            </div>
-          </Link>
-
           <CheckCircle2 size={40} className="mx-auto mb-4 text-forest-900" />
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Verifica tu Email
+            Revisá tu email
           </h1>
           <p className="text-gray-600">
-            Hemos enviado un enlace de confirmación a tu email. Por favor,
-            haz clic en él para activar tu cuenta.
+            Te mandamos un link de confirmación. Tocalo para activar tu cuenta.
           </p>
         </div>
 
@@ -37,31 +30,31 @@ export default function CheckEmailPage() {
               <span className="flex-shrink-0 w-6 h-6 rounded-full bg-forest-900 text-white flex items-center justify-center font-bold text-xs">
                 1
               </span>
-              <span>Revisa tu email (incluye spam)</span>
+              <span>Abrí el email que te mandamos</span>
             </li>
             <li className="flex gap-3">
               <span className="flex-shrink-0 w-6 h-6 rounded-full bg-forest-900 text-white flex items-center justify-center font-bold text-xs">
                 2
               </span>
-              <span>Haz clic en el enlace de confirmación</span>
+              <span>Tocá el link de confirmación</span>
             </li>
             <li className="flex gap-3">
               <span className="flex-shrink-0 w-6 h-6 rounded-full bg-forest-900 text-white flex items-center justify-center font-bold text-xs">
                 3
               </span>
-              <span>Tu cuenta estará lista para usar</span>
+              <span>Ya podés ingresar y comprar</span>
             </li>
           </ol>
         </div>
 
         {/* Help */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-8 text-sm text-blue-800">
+        <div className="bg-white border border-gray-200 rounded-lg p-4 mb-8 text-sm text-gray-700">
           <p className="flex items-center gap-1 font-medium mb-1">
             <Lightbulb size={16} /> ¿No ves el email?
           </p>
           <ul className="text-left space-y-1 text-xs">
-            <li>• Revisa la carpeta de Spam o Promociones</li>
-            <li>• Espera unos minutos, a veces se demora</li>
+            <li>• Mirá en Spam o Promociones</li>
+            <li>• Esperá unos minutos, a veces demora</li>
           </ul>
         </div>
 
@@ -69,13 +62,13 @@ export default function CheckEmailPage() {
         <div className="space-y-3">
           <Link href="/catalog">
             <button className="w-full bg-forest-900 text-cream-50 font-semibold py-2 rounded-lg hover:bg-forest-700 transition-colors">
-              Ir al Catálogo
+              Ir al catálogo
             </button>
           </Link>
 
           <Link href="/login">
             <button className="w-full bg-white text-gray-900 border border-gray-300 font-semibold py-2 rounded-lg hover:bg-gray-50 transition-colors">
-              Volver a Login
+              Volver a ingresar
             </button>
           </Link>
         </div>

@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Unauthorized" },
+        { error: "Tu sesión venció. Ingresá de nuevo." },
         { status: 401 }
       );
     }
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Unauthorized" },
+        { error: "Tu sesión venció. Ingresá de nuevo." },
         { status: 401 }
       );
     }
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
     if (err instanceof Error && "errors" in err) {
       // Errores de Zod
       return NextResponse.json(
-        { error: "Validation error", details: (err as any).errors },
+        { error: (err as any).errors?.[0]?.message ?? "Revisá los datos de la dirección" },
         { status: 400 }
       );
     }
