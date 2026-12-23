@@ -55,12 +55,12 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-5 border-b border-forest-700">
             <div>
-              <h1 className="text-lg font-semibold leading-tight">JMRaciones</h1>
-              <p className="text-xs text-lime-100/70">Panel de administración</p>
+              <h1 className="text-lg font-semibold leading-tight">JM Raciones</h1>
+              <p className="text-xs text-cream-50/70">Panel de administración</p>
             </div>
             <button
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden text-lime-100/80"
+              className="md:hidden text-cream-50/80"
               aria-label="Cerrar menú"
             >
               <X size={20} />
@@ -79,8 +79,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 px-4 py-2.5 rounded-md text-sm font-medium transition-colors ${
                     active
-                      ? "bg-lime-500 text-forest-900"
-                      : "text-lime-100/80 hover:bg-forest-700 hover:text-white"
+                      ? "bg-cream-50 text-forest-900"
+                      : "text-cream-50/80 hover:bg-forest-700 hover:text-white"
                   }`}
                 >
                   <item.icon size={18} aria-hidden />
@@ -94,14 +94,14 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           <div className="border-t border-forest-700 px-3 py-4 space-y-1">
             <Link
               href="/"
-              className="flex items-center gap-3 px-4 py-2.5 rounded-md text-sm text-lime-100/80 hover:bg-forest-700 hover:text-white transition-colors"
+              className="flex items-center gap-3 px-4 py-2.5 rounded-md text-sm text-cream-50/80 hover:bg-forest-700 hover:text-white transition-colors"
             >
               <ExternalLink size={18} aria-hidden />
               <span>Ver tienda</span>
             </Link>
             <button
               onClick={logout}
-              className="flex w-full items-center gap-3 px-4 py-2.5 rounded-md text-sm text-lime-100/80 hover:bg-forest-700 hover:text-white transition-colors"
+              className="flex w-full items-center gap-3 px-4 py-2.5 rounded-md text-sm text-cream-50/80 hover:bg-forest-700 hover:text-white transition-colors"
             >
               <LogOut size={18} aria-hidden />
               <span>Salir</span>

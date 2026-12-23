@@ -10,9 +10,9 @@ import type { StatusCount } from "@/lib/admin-utils/statistics";
 const BAR_COLORS: Record<OrderStatus, string> = {
   pending_payment: "bg-marigold-500",
   confirmed: "bg-forest-600",
-  paid: "bg-lime-500",
+  paid: "bg-success",
   shipped: "bg-forest-700",
-  delivered: "bg-lime-600",
+  delivered: "bg-forest-900",
   cancelled: "bg-ink-200",
 };
 

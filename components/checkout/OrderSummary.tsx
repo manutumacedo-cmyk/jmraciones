@@ -52,7 +52,7 @@ export function OrderSummary({ items, total, isSubmitting, canSubmit, onSubmit }
 
         <div className="border-t border-gray-200 pt-2 flex justify-between font-bold text-lg">
           <span>Total:</span>
-          <span className="text-lime-500">{formatCurrency(total)}</span>
+          <span className="text-forest-900">{formatCurrency(total)}</span>
         </div>
 
         <p className="text-xs text-gray-500">*El envío se coordina después de la compra</p>
@@ -61,7 +61,7 @@ export function OrderSummary({ items, total, isSubmitting, canSubmit, onSubmit }
       <button
         onClick={onSubmit}
         disabled={isSubmitting || !canSubmit}
-        className="w-full bg-lime-500 text-gray-900 font-semibold py-3 rounded-lg hover:bg-lime-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full bg-forest-900 text-cream-50 font-semibold py-3 rounded-lg hover:bg-forest-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {isSubmitting ? "Procesando..." : "Confirmar Orden"}
       </button>

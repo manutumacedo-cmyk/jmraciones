@@ -43,7 +43,7 @@ export default function OrdersPage() {
         <p className="text-ink-500 text-center py-12">Cargando órdenes…</p>
       ) : orders.length === 0 ? (
         <div className="card p-12 text-center">
-          <Package size={48} className="mx-auto mb-4 text-lime-500" />
+          <Package size={48} className="mx-auto mb-4 text-forest-900" />
           <h2 className="font-display text-2xl font-bold text-forest-900 mb-2">
             Sin órdenes aún
           </h2>

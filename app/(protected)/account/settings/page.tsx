@@ -71,7 +71,7 @@ export default function SettingsPage() {
             <div
               className={`mb-6 rounded-md p-4 text-sm ${
                 message.type === "success"
-                  ? "bg-lime-100 text-forest-700 border border-lime-500/40"
+                  ? "bg-cream-100 text-forest-700 border border-ink-200"
                   : "bg-red-50 text-danger border border-red-200"
               }`}
             >

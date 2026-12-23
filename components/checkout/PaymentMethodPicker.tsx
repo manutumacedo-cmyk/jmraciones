@@ -16,7 +16,7 @@ export function PaymentMethodPicker({ value, onChange }: PaymentMethodPickerProp
     <div className="space-y-3">
       <label
         className={`block p-4 border rounded-lg cursor-pointer transition-all ${
-          value === "whatsapp" ? "border-lime-500 bg-lime-50" : "border-gray-200 hover:border-gray-300"
+          value === "whatsapp" ? "border-forest-900 bg-cream-100" : "border-gray-200 hover:border-gray-300"
         }`}
       >
         <div className="flex gap-3">
@@ -41,7 +41,7 @@ export function PaymentMethodPicker({ value, onChange }: PaymentMethodPickerProp
 
       <label
         className={`block p-4 border rounded-lg cursor-pointer transition-all ${
-          value === "transfer" ? "border-lime-500 bg-lime-50" : "border-gray-200 hover:border-gray-300"
+          value === "transfer" ? "border-forest-900 bg-cream-100" : "border-gray-200 hover:border-gray-300"
         }`}
       >
         <div className="flex gap-3">

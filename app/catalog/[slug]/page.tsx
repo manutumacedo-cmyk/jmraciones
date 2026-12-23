@@ -10,13 +10,12 @@ import {
   ShoppingCart,
   MessageCircle,
   Truck,
-  Heart,
-  Smartphone,
 } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { Header } from "@/components/Header";
 import { CartDrawer } from "@/components/CartDrawer";
+import { SiteFooter } from "@/components/SiteFooter";
 import { PriceStamp } from "@/components/PriceStamp";
 import { AddToCartNotification } from "@/components/AddToCartNotification";
 import { AdminEditLink } from "@/components/AdminEditLink";
@@ -105,7 +104,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
         <main className="min-h-screen bg-cream-50 flex items-center justify-center">
           <div className="text-center">
             <p className="text-ink-500 text-lg mb-4">Producto no encontrado</p>
-            <Link href="/catalog" className="text-lime-500 hover:text-lime-600 font-semibold">
+            <Link href="/catalog" className="text-forest-900 hover:text-forest-700 font-semibold">
               Volver al catálogo
             </Link>
           </div>
@@ -118,18 +117,18 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
     <>
       <Header onCartClick={() => setIsCartOpen(true)} />
 
-      <main className="min-h-screen bg-cream-50 py-8 px-4">
-        <div className="max-w-4xl mx-auto">
+      <main className="min-h-screen bg-white py-6 sm:py-10 px-4">
+        <div className="max-w-6xl mx-auto">
           {/* Breadcrumb */}
           <div className="mb-8">
-            <Link href="/catalog" className="flex items-center gap-1 text-lime-500 hover:text-lime-600 font-semibold w-fit">
+            <Link href="/catalog" className="flex items-center gap-1 text-forest-900 hover:text-forest-700 font-semibold w-fit">
               <ArrowLeft size={16} /> Volver al catálogo
             </Link>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-2 gap-8 md:gap-14">
             {/* Imagen */}
-            <div className="bg-white rounded-lg overflow-hidden flex items-center justify-center min-h-72 sm:min-h-96 md:sticky md:top-24 relative self-start aspect-square">
+            <div className="bg-white rounded-lg overflow-hidden flex items-center justify-center md:sticky md:top-28 relative self-start aspect-square border border-ink-200 p-6">
               <AdminEditLink
                 href={`/admin/products/${product.id}`}
                 className="absolute top-3 right-3"
@@ -145,7 +144,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                   ? selectedVariant.media_type
                   : product.media_type;
                 if (!mediaUrl) {
-                  return <ShoppingCart size={64} className="text-lime-400" />;
+                  return <ShoppingCart size={64} className="text-forest-900" />;
                 }
                 return mediaType === "video" ? (
                   <video
@@ -171,25 +170,18 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
             <div className="space-y-6">
               {/* Marca */}
               {product.brand && (
-                <div className="text-xs font-semibold text-ink-500 uppercase tracking-wider">
+                <div className="font-semibold text-ink-500 -mb-4">
                   {product.brand.name}
                 </div>
               )}
 
               {/* Nombre */}
-              <h1 className="font-display text-4xl font-black text-forest-900">
+              <h1 className="text-3xl sm:text-4xl leading-tight text-forest-900">
                 {product.name}
               </h1>
 
-              {/* Descripción */}
-              {product.description && (
-                <p className="text-ink-500 text-lg leading-relaxed">
-                  {product.description}
-                </p>
-              )}
-
               {/* Precio y stock */}
-              <div className="border-t border-b border-ink-200 py-6">
+              <div className="border-t-2 border-forest-900 pt-5">
                 {selectedVariant && (
                   <>
                     <div className="mb-4">
@@ -204,7 +196,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                       selectedVariant.stock > 5
                         ? "text-success"
                         : selectedVariant.stock > 0
-                          ? "text-warning"
+                          ? "text-amber-700"
                           : "text-danger"
                     }`}>
                       {selectedVariant.stock > 5 ? (
@@ -238,8 +230,8 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                         onClick={() => setSelectedVariant(variant)}
                         className={`p-4 rounded-lg border-2 transition-all ${
                           selectedVariant?.id === variant.id
-                            ? "border-lime-500 bg-lime-50"
-                            : "border-ink-200 bg-white hover:border-ink-300"
+                            ? "border-forest-900 bg-cream-100"
+                            : "border-ink-200 bg-white hover:border-forest-900"
                         } ${variant.stock === 0 ? "opacity-50 cursor-not-allowed" : ""}`}
                         disabled={variant.stock === 0}
                       >
@@ -263,7 +255,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="w-10 h-10 flex items-center justify-center bg-ink-200 text-ink-900 rounded-lg hover:bg-ink-300 text-xl font-bold"
+                    className="w-10 h-10 flex items-center justify-center bg-cream-100 text-forest-900 rounded-sm hover:bg-ink-200 text-xl font-bold"
                   >
                     −
                   </button>
@@ -276,7 +268,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                   />
                   <button
                     onClick={() => setQuantity(quantity + 1)}
-                    className="w-10 h-10 flex items-center justify-center bg-ink-200 text-ink-900 rounded-lg hover:bg-ink-300 text-xl font-bold"
+                    className="w-10 h-10 flex items-center justify-center bg-cream-100 text-forest-900 rounded-sm hover:bg-ink-200 text-xl font-bold"
                   >
                     +
                   </button>
@@ -305,42 +297,34 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
                   )}
                 </button>
 
-                {whatsappNumber && (
-                  <a
-                    href={`https://wa.me/${whatsappNumber}?text=Hola! Quiero comprar: ${product.name} - ${selectedVariant?.name || ''}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <button className="btn-secondary w-full text-lg py-4 flex items-center justify-center gap-2">
-                      <MessageCircle size={20} /> Comprar por WhatsApp
-                    </button>
-                  </a>
-                )}
-
-                <button
-                  onClick={() => setIsCartOpen(true)}
-                  className="btn-tertiary w-full text-lg py-4"
+                <a
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                    `Hola! Quiero comprar: ${product.name}${selectedVariant ? ` - ${selectedVariant.name}` : ""} (x${quantity})`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-tertiary w-full text-lg py-4 flex items-center justify-center gap-2"
                 >
-                  Ver carrito
-                </button>
+                  <MessageCircle size={20} aria-hidden /> Comprar por WhatsApp
+                </a>
               </div>
 
-              {/* Info adicional */}
-              <div className="space-y-3 text-sm text-ink-500 bg-lime-50 p-4 rounded-lg">
-                <p className="flex items-center gap-2">
-                  <Truck size={16} /> Envíos a todo el país
+              <p className="flex items-center gap-2 font-semibold text-forest-900">
+                <Truck size={20} aria-hidden /> Envíos a todo Uruguay
+              </p>
+
+              {/* Descripción */}
+              {product.description && (
+                <p className="border-t border-ink-200 pt-6 text-ink-500 leading-relaxed whitespace-pre-line">
+                  {product.description}
                 </p>
-                <p className="flex items-center gap-2">
-                  <Heart size={16} /> Marcas premium garantizadas
-                </p>
-                <p className="flex items-center gap-2">
-                  <Smartphone size={16} /> Soporte por WhatsApp
-                </p>
-              </div>
+              )}
             </div>
           </div>
         </div>
       </main>
+
+      <SiteFooter />
 
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
 

@@ -14,19 +14,12 @@ interface ProductGridProps {
 export function ProductGrid({ products, isLoading }: ProductGridProps) {
   if (isLoading) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
         {Array.from({ length: 8 }).map((_, i) => (
           <div
             key={i}
-            className="card bg-white rounded-lg shadow-card animate-pulse h-56 sm:h-80"
-          >
-            <div className="aspect-square bg-ink-200 rounded-t-lg" />
-            <div className="p-4 space-y-3">
-              <div className="h-4 bg-ink-200 rounded w-3/4" />
-              <div className="h-3 bg-ink-200 rounded w-1/2" />
-              <div className="h-6 bg-ink-200 rounded" />
-            </div>
-          </div>
+            className="rounded-lg bg-cream-100 animate-pulse aspect-[3/5]"
+          />
         ))}
       </div>
     );
@@ -35,13 +28,13 @@ export function ProductGrid({ products, isLoading }: ProductGridProps) {
   if (products.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-ink-500 text-lg">No hay productos disponibles</p>
+        <p className="text-ink-500 text-lg">No encontramos productos con esa búsqueda. Probá con otra marca o sacá los filtros.</p>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}

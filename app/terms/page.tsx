@@ -10,7 +10,7 @@ export default function TermsPage() {
   return (
     <main className="min-h-screen bg-gray-50">
       <div className="max-w-3xl mx-auto px-4 py-16">
-        <Link href="/" className="text-lime-600 hover:underline text-sm">
+        <Link href="/" className="text-forest-900 hover:underline text-sm">
           ← Volver al inicio
         </Link>
 
@@ -22,10 +22,10 @@ export default function TermsPage() {
         <div className="bg-white rounded-lg shadow-sm p-8 space-y-8 text-gray-700 leading-relaxed">
           <section>
             <h2 className="text-xl font-bold text-gray-900 mb-2">
-              1. Sobre JMRaciones
+              1. Sobre JM Raciones
             </h2>
             <p>
-              JMRaciones es una tienda online de alimentos y productos premium
+              JM Raciones es una tienda online de alimentos y productos premium
               para perros, gatos y otras mascotas. Al crear una cuenta o
               realizar una compra en este sitio, aceptás los términos
               descritos a continuación.
@@ -115,7 +115,7 @@ export default function TermsPage() {
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-lime-600 hover:underline"
+                  className="text-forest-900 hover:underline"
                 >
                   WhatsApp
                 </a>

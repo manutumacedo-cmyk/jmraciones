@@ -5,7 +5,7 @@
 import { AdminLayout } from "@/components/AdminLayout";
 
 export const metadata = {
-  title: "Admin Panel - JMRaciones",
+  title: "Admin Panel - JM Raciones",
   description: "Panel de administración",
 };
 

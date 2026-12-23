@@ -58,7 +58,7 @@ export function BannerListItem({
           <span
             className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
               banner.is_active
-                ? "bg-lime-100 text-success"
+                ? "bg-cream-100 text-success"
                 : "bg-ink-200/50 text-ink-500"
             }`}
           >
@@ -68,7 +68,7 @@ export function BannerListItem({
             {PLACEMENT_LABELS[banner.placement] ?? banner.placement}
           </span>
           {banner.media_type === "video" && (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-marigold-500/15 text-marigold-600">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-marigold-500/15 text-amber-700">
               <Video size={12} aria-hidden />
               Video
             </span>

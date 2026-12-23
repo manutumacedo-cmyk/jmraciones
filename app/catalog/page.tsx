@@ -1,14 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Header } from "@/components/Header";
-import { PromoStrip } from "@/components/PromoStrip";
-import { Hero } from "@/components/Hero";
 import { FilterBar } from "@/components/FilterBar";
 import { ProductGrid } from "@/components/ProductGrid";
 import { CatalogError } from "@/components/CatalogError";
 import { CartDrawer } from "@/components/CartDrawer";
-import { BrandsBanner } from "@/components/BrandsBanner";
+import { SiteFooter } from "@/components/SiteFooter";
 import { AdminEditLink } from "@/components/AdminEditLink";
 import type { Product, ProductVariant } from "@/lib/types";
 
@@ -16,7 +15,18 @@ interface ProductWithVariants extends Product {
   variants: ProductVariant[];
 }
 
+// useSearchParams necesita un límite de Suspense para poder prerenderizar.
 export default function CatalogPage() {
+  return (
+    <Suspense>
+      <Catalog />
+    </Suspense>
+  );
+}
+
+function Catalog() {
+  const router = useRouter();
+  const searchTerm = useSearchParams().get("q")?.trim() ?? "";
   const [products, setProducts] = useState<ProductWithVariants[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -34,6 +44,7 @@ export default function CatalogPage() {
       setHasError(false);
       try {
         const params = new URLSearchParams();
+        if (searchTerm) params.set("search", searchTerm);
         if (selectedCategory) params.set("category_id", String(selectedCategory));
         if (selectedBrand) params.set("brand_id", String(selectedBrand));
         if (selectedTag) params.set("tag", selectedTag);
@@ -62,14 +73,26 @@ export default function CatalogPage() {
     };
 
     fetchProducts();
-  }, [selectedCategory, selectedBrand, selectedTag, discountOnly, sortBy]);
+  }, [searchTerm, selectedCategory, selectedBrand, selectedTag, discountOnly, sortBy]);
 
   return (
     <>
       <Header onCartClick={() => setIsCartOpen(true)} />
-      <PromoStrip />
-      <Hero />
-      <BrandsBanner placement="brands" title="Nuestras Marcas" />
+      <div className="bg-forest-900 px-4 pt-6 pb-10 sm:pt-10 sm:pb-14">
+        <div className="max-w-7xl mx-auto text-cream-50">
+          <h1 className="text-4xl sm:text-6xl">
+            {searchTerm ? `Resultados para “${searchTerm}”` : "Catálogo"}
+          </h1>
+          {searchTerm && (
+            <button
+              onClick={() => router.push("/catalog")}
+              className="mt-3 font-semibold underline underline-offset-4"
+            >
+              Ver todos los productos
+            </button>
+          )}
+        </div>
+      </div>
       <FilterBar
         selectedCategory={selectedCategory}
         selectedBrand={selectedBrand}
@@ -83,21 +106,16 @@ export default function CatalogPage() {
         onSortChange={setSortBy}
       />
 
-      <main className="bg-cream-50 min-h-screen py-12 px-4">
+      <main className="bg-white min-h-96 py-8 sm:py-12 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8 flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h2 className="font-display text-3xl font-bold text-forest-900 mb-2">
-                Catálogo
-              </h2>
-              <p className="text-ink-500">
+              <p className="font-semibold text-forest-900" aria-live="polite">
                 {isLoading
                   ? "Cargando productos…"
                   : hasError
                   ? "No pudimos cargar los productos"
                   : `${products.length} producto${products.length !== 1 ? "s" : ""} disponible${products.length !== 1 ? "s" : ""}`}
               </p>
-            </div>
             <AdminEditLink href="/admin/products/new" label="+ Agregar producto" />
           </div>
 
@@ -109,7 +127,7 @@ export default function CatalogPage() {
         </div>
       </main>
 
-      <BrandsBanner placement="promo" title="Ofertas y Promociones" />
+      <SiteFooter />
 
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>

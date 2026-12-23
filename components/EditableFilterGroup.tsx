@@ -101,7 +101,7 @@ export function EditableFilterGroup({
           onClick={() => onSelect(undefined)}
           className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-fast ${
             !selectedId
-              ? "bg-lime-500 text-forest-900"
+              ? "bg-forest-900 text-cream-50"
               : "bg-ink-200 text-ink-900 hover:bg-ink-300"
           }`}
         >
@@ -145,7 +145,7 @@ export function EditableFilterGroup({
                   <button
                     disabled={isSaving}
                     onClick={() => handleSaveEdit(item.id)}
-                    className="p-1.5 rounded-full bg-lime-500 text-forest-900 disabled:opacity-50"
+                    className="p-1.5 rounded-full bg-forest-900 text-cream-50 disabled:opacity-50"
                     aria-label="Guardar"
                   >
                     <Check size={14} />
@@ -173,7 +173,7 @@ export function EditableFilterGroup({
                 onClick={() => onSelect(item.id)}
                 className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition-all duration-fast ${
                   selectedId === item.id
-                    ? "bg-lime-500 text-forest-900"
+                    ? "bg-forest-900 text-cream-50"
                     : "bg-ink-200 text-ink-900 hover:bg-ink-300"
                 }`}
               >
@@ -226,7 +226,7 @@ export function EditableFilterGroup({
           <button
             disabled={isSaving}
             onClick={handleCreate}
-            className="px-3 py-2 bg-lime-500 text-forest-900 rounded-md text-sm font-semibold hover:bg-lime-600 disabled:opacity-50"
+            className="px-3 py-2 bg-forest-900 text-cream-50 rounded-md text-sm font-semibold hover:bg-forest-700 disabled:opacity-50"
           >
             Crear
           </button>

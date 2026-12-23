@@ -1,21 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 
-const inter = Inter({ subsets: ["latin"] });
+// La misma letra de las publicaciones de Instagram, servida desde el sitio.
+const montserrat = localFont({
+  src: "./fonts/Montserrat.woff2",
+  weight: "100 900",
+  variable: "--font-montserrat",
+  display: "swap",
+});
+
+const title = "JM Raciones | Ración para perros y gatos";
+const description =
+  "Ración para perros y gatos con envíos a todo Uruguay. Mirá precios y pedí por la web o por WhatsApp.";
 
 export const metadata: Metadata = {
-  title: "JMRaciones - Alimentos para Mascotas",
-  description:
-    "Tienda online de alimentos y productos premium para perros, gatos y otras mascotas.",
-  keywords:
-    "alimentos mascotas, perros, gatos, comida premium, veterinaria",
+  metadataBase: new URL("https://jmraciones.vercel.app"),
+  title,
+  description,
   openGraph: {
-    title: "JMRaciones",
-    description: "Alimentos premium para tus mascotas",
+    title,
+    description,
     type: "website",
+    locale: "es_UY",
+    images: [{ url: "/brand/compartir.jpg", width: 1200, height: 630 }],
   },
 };
 
@@ -25,6 +35,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#143614",
 };
 
 export default function RootLayout({
@@ -33,8 +44,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" data-scroll-behavior="smooth">
-      <body className={inter.className}>
+    <html lang="es-UY" data-scroll-behavior="smooth" className={montserrat.variable}>
+      <body>
         <AuthProvider>
           {children}
           <WhatsAppFloat />

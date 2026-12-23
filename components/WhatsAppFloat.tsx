@@ -24,7 +24,7 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribinos por WhatsApp"
-      className="fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full bg-forest-700 text-white px-4 py-3 font-semibold text-sm shadow-lg hover:bg-forest-900 transition-colors"
+      className="fixed bottom-4 right-4 z-30 flex items-center gap-2 rounded-full bg-forest-700 text-white px-4 py-3 font-semibold text-sm shadow-lg hover:bg-forest-700 transition-colors"
     >
       <MessageCircle size={20} aria-hidden />
       Pedí por WhatsApp

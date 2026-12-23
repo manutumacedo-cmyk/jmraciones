@@ -113,6 +113,10 @@ Decisiones fijas (no volver a preguntar):
 - El stock se controla al pedir pero **no se descuenta solo**: se ajusta a mano en el admin.
 - Verificar con `npx tsc --noEmit`, `npm test` y `npm run build`.
 
+## Diseño
+
+La web usa el mismo estilo que el Instagram @jmraciones_uy: verde `forest-900` (#143614), crema `cream-50` (#F0ECE8), amarillo `marigold-500` solo para avisos chicos, letra Montserrat (en `app/fonts`) y títulos en peso 800. Sin degradés decorativos, sin emojis y sin textos o datos inventados. Logo y bolsas recortadas en `public/brand`.
+
 ## Convenciones
 
 - La documentación de este repo está en español; mantener ese idioma al editar estos archivos.

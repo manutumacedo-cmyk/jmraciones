@@ -136,14 +136,14 @@ export function ImageUploader({
         accept={allowVideo ? "image/*,video/*" : "image/*"}
         onChange={handleFileChange}
         disabled={isUploading || isOptimizing}
-        className="w-full text-sm text-ink-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-lime-100 file:text-forest-700 file:font-semibold hover:file:bg-lime-500 hover:file:text-forest-900 file:cursor-pointer disabled:opacity-50"
+        className="w-full text-sm text-ink-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-cream-100 file:text-forest-700 file:font-semibold hover:file:bg-ink-200 hover:file:text-forest-900 file:cursor-pointer disabled:opacity-50"
       />
 
       {isOptimizing && (
         <p className="text-xs text-ink-500 mt-1">Adaptando imagen...</p>
       )}
       {isUploading && <p className="text-xs text-ink-500 mt-1">Subiendo...</p>}
-      {warning && <p className="text-xs text-marigold-600 mt-1">{warning}</p>}
+      {warning && <p className="text-xs text-amber-700 mt-1">{warning}</p>}
       {error && <p className="text-xs text-danger mt-1">{error}</p>}
     </div>
   );

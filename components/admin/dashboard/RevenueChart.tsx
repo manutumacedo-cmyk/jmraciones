@@ -196,7 +196,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
         >
           <p className="font-semibold">{formatDate(hover.date)}</p>
           <p>{formatCurrency(hover.revenue)}</p>
-          <p className="text-lime-100">
+          <p className="text-cream-50">
             {hover.orders} {hover.orders === 1 ? "orden" : "órdenes"}
           </p>
         </div>

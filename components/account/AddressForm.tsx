@@ -61,7 +61,7 @@ export function AddressForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 p-4 bg-lime-100/40 rounded-md border border-lime-500/40">
+    <form onSubmit={handleSubmit} className="space-y-3 p-4 bg-cream-100/40 rounded-md border border-ink-200">
       {error && <p className="text-sm text-danger">{error}</p>}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -129,7 +129,7 @@ export function AddressForm({
           type="checkbox"
           checked={values.is_default}
           onChange={(e) => set("is_default", e.target.checked)}
-          className="h-4 w-4 accent-lime-500"
+          className="h-4 w-4 accent-forest-900"
         />
         Usar como dirección predeterminada
       </label>

@@ -98,7 +98,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               <Link
                 href="/catalog"
                 onClick={onClose}
-                className="text-lime-500 hover:text-lime-600 font-semibold"
+                className="text-forest-900 hover:text-forest-700 font-semibold"
               >
                 Seguir comprando
               </Link>
@@ -111,7 +111,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               >
                 <div className="flex gap-3 mb-3">
                   {/* Imagen pequeña */}
-                  <div className="w-16 h-16 bg-lime-100 rounded overflow-hidden flex-shrink-0">
+                  <div className="w-16 h-16 bg-cream-100 rounded overflow-hidden flex-shrink-0">
                     {product?.image_url &&
                       (product.media_type === "video" ? (
                         <video
@@ -127,7 +127,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                         <img
                           src={product.image_url}
                           alt={product.name}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain"
                         />
                       ))}
                   </div>
@@ -140,7 +140,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     <p className="text-xs text-ink-500 mt-1">
                       {variant?.name}
                     </p>
-                    <p className="font-mono font-bold text-lime-500 text-sm mt-1">
+                    <p className="tabular-nums font-bold text-forest-900 text-sm mt-1">
                       {formatCurrency(price)}
                     </p>
                   </div>
@@ -159,7 +159,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => updateQuantity(variant_id, quantity - 1)}
-                    className="w-6 h-6 flex items-center justify-center bg-ink-200 text-ink-900 rounded hover:bg-ink-300 transition-colors text-sm font-bold"
+                    className="w-8 h-8 flex items-center justify-center bg-ink-200 text-ink-900 rounded hover:bg-ink-300 transition-colors text-sm font-bold"
                   >
                     −
                   </button>
@@ -170,11 +170,11 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                     onChange={(e) =>
                       updateQuantity(variant_id, parseInt(e.target.value) || 1)
                     }
-                    className="input-base w-12 text-center py-1 text-sm"
+                    className="w-12 h-8 text-center text-sm font-semibold border border-ink-200 rounded-sm bg-white"
                   />
                   <button
                     onClick={() => updateQuantity(variant_id, quantity + 1)}
-                    className="w-6 h-6 flex items-center justify-center bg-ink-200 text-ink-900 rounded hover:bg-ink-300 transition-colors text-sm font-bold"
+                    className="w-8 h-8 flex items-center justify-center bg-ink-200 text-ink-900 rounded hover:bg-ink-300 transition-colors text-sm font-bold"
                   >
                     +
                   </button>
@@ -193,7 +193,7 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
             {/* Total */}
             <div className="flex justify-between items-baseline">
               <span className="font-semibold text-ink-900">Subtotal:</span>
-              <span className="font-mono text-xl font-bold text-lime-500">
+              <span className="tabular-nums text-xl font-bold text-forest-900">
                 {formatCurrency(totalPrice)}
               </span>
             </div>

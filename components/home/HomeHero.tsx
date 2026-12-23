@@ -1,96 +1,68 @@
 /**
- * HomeHero — Encabezado comercial del home: propuesta de venta + CTAs a la
- * izquierda, imagen o video grande (banner `home_hero_main`) a la derecha.
+ * HomeHero — Portada del inicio, armada como las publicaciones de Instagram:
+ * verde arriba, crema abajo y las bolsas apoyadas sobre la división.
  */
 
 "use client";
 
 import Link from "next/link";
-import { Gift, MessageCircle, ShieldCheck, Truck, PawPrint } from "lucide-react";
-import { BannerSlot } from "@/components/BannerSlot";
-import { PromoPlaceholder } from "./PromoPlaceholder";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
-const TRUST_POINTS = [
-  { icon: ShieldCheck, text: "Marcas premium" },
-  { icon: Truck, text: "Entrega coordinada" },
-  { icon: MessageCircle, text: "Atención por WhatsApp" },
+// Solo marcas que están en el catálogo. En el celular entran las primeras cuatro.
+const BAGS = [
+  { file: "pro-plan", name: "Pro Plan" },
+  { file: "biofresh", name: "Biofresh" },
+  { file: "frost", name: "Frost" },
+  { file: "maxine", name: "Maxine" },
+  { file: "bionatural", name: "Bionatural" },
+  { file: "matisse", name: "Matisse" },
 ];
 
 export function HomeHero() {
   const { settings, whatsappNumber } = useSiteSettings();
-
-  const discountEnabled = settings.welcome_discount_enabled !== false;
-  const discountPercent = settings.welcome_discount_percent ?? 10;
+  const showDiscount = settings.welcome_discount_enabled === true;
 
   return (
-    <section className="bg-gradient-to-b from-lime-100 via-lime-100/60 to-cream-50 px-4 py-10 sm:py-14">
-      <div className="max-w-7xl mx-auto grid gap-8 lg:grid-cols-2 lg:items-center">
-        {/* Copy de venta */}
-        <div className="text-center lg:text-left">
-          {discountEnabled && (
-            <div className="inline-flex items-center gap-2 bg-marigold-500 text-forest-900 px-4 py-2 rounded-full font-bold text-sm shadow-card mb-5">
-              <Gift size={18} aria-hidden />
-              {discountPercent}% OFF en tu primera compra
-            </div>
+    <section className="bg-gradient-to-b from-forest-900 from-75% to-cream-100 to-75% px-4 pt-10 sm:pt-16 pb-8">
+      <div className="max-w-7xl mx-auto">
+        <h1 className="text-cream-50 text-5xl sm:text-7xl lg:text-8xl leading-[0.98] mb-5">
+          Ración para
+          <br />
+          perros y gatos
+        </h1>
+        <p className="text-cream-50 text-lg sm:text-2xl mb-7">
+          Envíos a todo Uruguay. Pagás en efectivo o por transferencia.
+        </p>
+        <div className="flex flex-col sm:flex-row gap-3 mb-12 sm:mb-16">
+          <Link href="/catalog" className="btn-on-dark">
+            Ver catálogo y precios
+          </Link>
+          <a
+            href={`https://wa.me/${whatsappNumber}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-outline-on-dark"
+          >
+            Pedir por WhatsApp
+          </a>
+          {showDiscount && (
+            <p className="self-start sm:self-center sm:ml-2 bg-marigold-500 text-forest-900 font-bold text-sm px-3 py-1.5 rounded-sm">
+              {settings.welcome_discount_percent}% menos en tu primera compra
+            </p>
           )}
-
-          <h1 className="font-display text-4xl sm:text-5xl xl:text-6xl font-black text-forest-900 leading-[1.05] mb-4">
-            Alimentos premium para tus mascotas
-          </h1>
-
-          <p className="font-body text-lg text-ink-500 mb-6 max-w-lg mx-auto lg:mx-0">
-            Las mejores marcas para perros, gatos y más, al mejor precio.
-            Armá tu pedido en la web o escribinos por WhatsApp.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mb-6">
-            <Link href="/catalog" className="btn-primary text-center">
-              Ver catálogo y precios
-            </Link>
-            {whatsappNumber && (
-              <a
-                href={`https://wa.me/${whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-tertiary inline-flex items-center justify-center gap-2"
-              >
-                <MessageCircle size={18} aria-hidden />
-                Pedir por WhatsApp
-              </a>
-            )}
-          </div>
-
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 justify-center lg:justify-start">
-            {TRUST_POINTS.map((point) => (
-              <li
-                key={point.text}
-                className="flex items-center gap-1.5 text-sm font-semibold text-forest-700"
-              >
-                <point.icon size={16} aria-hidden />
-                {point.text}
-              </li>
-            ))}
-          </ul>
         </div>
 
-        {/* Media grande: lo que el admin cargue en el slot, o una pieza de marca */}
-        <BannerSlot
-          placement="home_hero_main"
-          className="w-full aspect-[4/3] object-cover"
-          showCaption
-          fallback={
-            <PromoPlaceholder
-              icon={PawPrint}
-              size="lg"
-              variant="forest"
-              title="Todo para tu mascota, en un solo lugar"
-              text="Raciones, snacks y accesorios de las marcas que ya conocés y confiás."
-              cta="Explorar el catálogo"
-              className="w-full aspect-[4/3]"
+        <div className="flex items-end justify-between gap-3 sm:gap-6">
+          {BAGS.map((bag, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={bag.file}
+              src={`/brand/bolsa-${bag.file}.webp`}
+              alt={`Bolsa de ${bag.name}`}
+              className={`min-w-0 flex-1 h-auto drop-shadow-lg ${i > 3 ? "hidden sm:block" : ""}`}
             />
-          }
-        />
+          ))}
+        </div>
       </div>
     </section>
   );

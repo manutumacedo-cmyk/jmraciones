@@ -25,7 +25,7 @@ export function AdminEditLink({ href, label = "Editar", className = "" }: AdminE
     <Link
       href={href}
       onClick={(e) => e.stopPropagation()}
-      className={`inline-flex items-center gap-1 bg-forest-900/90 text-white text-xs font-semibold px-2 py-1 rounded-full hover:bg-forest-900 transition-colors z-10 ${className}`}
+      className={`inline-flex items-center gap-1 bg-forest-900/90 text-white text-xs font-semibold px-2 py-1 rounded-full hover:bg-forest-700 transition-colors z-10 ${className}`}
       title="Editar en el panel de admin"
     >
       <Pencil size={12} /> {label}

@@ -6,7 +6,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { Bone } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function ForgotPasswordPage() {
@@ -38,10 +38,7 @@ export default function ForgotPasswordPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-block mb-6">
             <div className="flex items-center gap-2 justify-center">
-              <Bone size={28} className="text-lime-500" />
-              <span className="text-2xl font-bold text-gray-900">
-                JMRaciones
-              </span>
+              <BrandLogo className="h-20" />
             </div>
           </Link>
 
@@ -59,7 +56,7 @@ export default function ForgotPasswordPage() {
               Si el email existe en nuestro sistema, recibirás un enlace para
               restablecer tu contraseña.
             </p>
-            <Link href="/login" className="text-lime-500 hover:underline font-semibold">
+            <Link href="/login" className="text-forest-900 hover:underline font-semibold">
               Volver a Login
             </Link>
           </div>
@@ -84,7 +81,7 @@ export default function ForgotPasswordPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"
                 placeholder="tu@email.com"
               />
             </div>
@@ -92,7 +89,7 @@ export default function ForgotPasswordPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-lime-500 text-gray-900 font-semibold py-2 rounded-lg hover:bg-lime-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-forest-900 text-cream-50 font-semibold py-2 rounded-lg hover:bg-forest-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? "Enviando..." : "Enviar Enlace"}
             </button>
@@ -100,7 +97,7 @@ export default function ForgotPasswordPage() {
         )}
 
         <div className="mt-8 text-center text-sm text-gray-600">
-          <Link href="/login" className="text-lime-500 hover:underline">
+          <Link href="/login" className="text-forest-900 hover:underline">
             Volver a Login
           </Link>
         </div>

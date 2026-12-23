@@ -64,7 +64,7 @@ export function TransferResultCard({ result }: { result: TransferResult }) {
           </p>
         )}
 
-        <Link href="/orders" className="text-lime-500 hover:underline font-semibold">
+        <Link href="/orders" className="text-forest-900 hover:underline font-semibold">
           Ver mis órdenes
         </Link>
       </div>

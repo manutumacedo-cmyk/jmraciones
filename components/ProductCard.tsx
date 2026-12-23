@@ -1,6 +1,6 @@
 /**
  * ProductCard — Tarjeta de producto individual
- * Mostra imagen, marca, nombre, stock, precio y botón agregar
+ * Muestra foto, marca, nombre, stock y precio
  */
 
 "use client";
@@ -9,7 +9,6 @@ import Link from "next/link";
 import { ImageOff } from "lucide-react";
 import { PriceStamp } from "./PriceStamp";
 import { AdminEditLink } from "./AdminEditLink";
-import { formatCurrency } from "@/lib/utils";
 import { getDiscountedPrice } from "@/lib/pricing";
 import type { Product, ProductVariant } from "@/lib/types";
 
@@ -23,19 +22,18 @@ export function ProductCard({ product }: ProductCardProps) {
   const minPrice = Math.min(...product.variants.map((v) => v.price));
   const maxPrice = Math.max(...product.variants.map((v) => v.price));
   const hasVariations = product.variants.length > 1;
-  const minStockVariant = product.variants.reduce((prev, current) =>
-    prev.stock < current.stock ? prev : current
-  );
+  // Con varias presentaciones, está agotado solo si no queda ninguna.
+  const maxStock = Math.max(...product.variants.map((v) => v.stock));
 
   const discountPercent = product.discount_percent || undefined;
   const discountedMinPrice = getDiscountedPrice(minPrice, discountPercent);
 
-  const isLowStock = minStockVariant.stock < 5;
-  const outOfStock = minStockVariant.stock === 0;
+  const isLowStock = maxStock < 5;
+  const outOfStock = maxStock === 0;
   const href = `/catalog/${product.slug}`;
 
   return (
-    <div className="card bg-white rounded-lg shadow-card hover:shadow-card-hover transition-all duration-base hover:-translate-y-1 h-full flex flex-col overflow-hidden">
+    <div className="group bg-white rounded-lg border border-ink-200 hover:border-forest-900 transition-colors duration-base h-full flex flex-col overflow-hidden">
       {/* Imagen — el link de edición admin es hermano, no anidado, para evitar <a> dentro de <a> */}
       <div className="aspect-square bg-white relative overflow-hidden">
         <Link
@@ -58,11 +56,11 @@ export function ProductCard({ product }: ProductCardProps) {
               <img
                 src={product.image_url}
                 alt={product.name}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain p-3"
               />
             )
           ) : (
-            <ImageOff size={40} className="text-lime-400" />
+            <ImageOff size={40} className="text-forest-900" />
           )}
         </Link>
 
@@ -81,7 +79,7 @@ export function ProductCard({ product }: ProductCardProps) {
         {/* Badge de stock bajo */}
         {isLowStock && !outOfStock && (
           <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-forest-900 text-white text-[10px] sm:text-xs font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full pointer-events-none">
-            Últimas {minStockVariant.stock}
+            Últimas {maxStock}
           </div>
         )}
 
@@ -95,52 +93,30 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
       </div>
 
-      {/* Contenido */}
-      <Link href={href} className="p-2 sm:p-4 flex-1 flex flex-col">
-        {/* Marca */}
+      {/* Contenido: nombre, línea y precio, como el pie de las publicaciones */}
+      <Link href={href} className="p-3 sm:p-4 flex-1 flex flex-col text-forest-900">
         {product.brand && (
-          <div className="text-[10px] sm:text-xs font-semibold text-ink-500 uppercase tracking-wider mb-1">
-            {product.brand.name}
-          </div>
+          <p className="text-xs sm:text-sm text-ink-500 mb-0.5">{product.brand.name}</p>
         )}
+        <div className="flex-1 mb-3">
+          <h3 className="text-sm sm:text-base leading-snug line-clamp-3">{product.name}</h3>
+        </div>
 
-        {/* Nombre */}
-        <h3 className="font-display text-sm sm:text-base font-semibold text-ink-900 mb-1 sm:mb-2 line-clamp-2 flex-1">
-          {product.name}
-        </h3>
-
-        {/* Variantes */}
-        {hasVariations && (
-          <div className="text-[10px] sm:text-xs text-ink-500 mb-1 sm:mb-2">
-            {product.variants.length} opciones de peso
-          </div>
-        )}
-
-        {/* Precio */}
-        <div className="mb-2 sm:mb-4">
+        <div className="border-t-2 border-forest-900 pt-3">
+          {hasVariations && minPrice !== maxPrice && (
+            <p className="text-xs text-ink-500 leading-none mb-1">Desde</p>
+          )}
           <PriceStamp
             price={discountedMinPrice}
             discountPercent={discountPercent}
             originalPrice={discountPercent ? minPrice : undefined}
           />
-          {hasVariations && maxPrice !== minPrice && (
-            <div className="text-[10px] sm:text-xs text-ink-500 mt-1">
-              a {formatCurrency(getDiscountedPrice(maxPrice, discountPercent))}
-            </div>
-          )}
+          <p className="text-xs sm:text-sm text-ink-500 mt-1">
+            {hasVariations
+              ? `${product.variants.length} presentaciones`
+              : product.variants[0].name}
+          </p>
         </div>
-
-        {/* Botón agregar */}
-        <button
-          disabled={outOfStock}
-          className={`w-full py-1.5 sm:py-2 px-2 sm:px-3 rounded-md font-semibold text-xs sm:text-sm transition-all duration-base ${
-            outOfStock
-              ? "bg-ink-200 text-ink-500 cursor-not-allowed"
-              : "bg-lime-500 text-forest-900 hover:bg-lime-600 active:scale-95"
-          }`}
-        >
-          {outOfStock ? "No disponible" : "Ver detalles"}
-        </button>
       </Link>
     </div>
   );

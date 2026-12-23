@@ -30,14 +30,14 @@ export function UserMenu() {
   }, []);
 
   if (isLoading) {
-    return <div className="w-8 h-8 rounded-full bg-gray-100 animate-pulse" />;
+    return <div className="w-8 h-8 rounded-full bg-cream-50/20 animate-pulse" />;
   }
 
   if (!user) {
     return (
       <Link
         href="/login"
-        className="flex items-center gap-2 bg-lime-500 text-forest-900 px-4 py-2 rounded-md font-semibold text-sm hover:bg-lime-600 transition-colors"
+        className="flex items-center gap-2 border border-cream-50 text-cream-50 px-3 sm:px-4 py-2 rounded-sm font-semibold text-sm hover:bg-cream-50 hover:text-forest-900 transition-colors"
       >
         <LogIn size={18} />
         Ingresar
@@ -58,13 +58,13 @@ export function UserMenu() {
       {/* Avatar Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 text-gray-700 hover:text-lime-500 transition-colors focus:outline-none"
+        className="flex items-center gap-2 text-cream-50 hover:text-white transition-colors focus:outline-none"
         aria-label="Menú de usuario"
       >
-        <div className="w-8 h-8 rounded-full bg-lime-500 text-gray-900 flex items-center justify-center font-semibold text-sm">
+        <div className="w-8 h-8 rounded-full bg-cream-50 text-forest-900 flex items-center justify-center font-semibold text-sm">
           {initial}
         </div>
-        <span className="hidden sm:inline text-sm font-medium truncate max-w-xs">
+        <span className="hidden sm:inline text-sm font-medium truncate max-w-32">
           {user.email}
         </span>
       </button>
@@ -110,7 +110,7 @@ export function UserMenu() {
               <Link
                 href="/admin"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-lime-700 hover:bg-lime-50 transition-colors"
+                className="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-forest-900 hover:bg-cream-100 transition-colors"
               >
                 <LayoutDashboard size={16} /> Panel Admin
               </Link>

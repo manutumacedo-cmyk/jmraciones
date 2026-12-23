@@ -4,7 +4,8 @@
  */
 
 import Link from "next/link";
-import { Bone, CheckCircle2, Lightbulb } from "lucide-react";
+import { CheckCircle2, Lightbulb } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function CheckEmailPage() {
   return (
@@ -14,14 +15,11 @@ export default function CheckEmailPage() {
         <div className="mb-8">
           <Link href="/" className="inline-block mb-6">
             <div className="flex items-center gap-2 justify-center">
-              <Bone size={28} className="text-lime-500" />
-              <span className="text-2xl font-bold text-gray-900">
-                JMRaciones
-              </span>
+              <BrandLogo className="h-20" />
             </div>
           </Link>
 
-          <CheckCircle2 size={40} className="mx-auto mb-4 text-lime-500" />
+          <CheckCircle2 size={40} className="mx-auto mb-4 text-forest-900" />
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
             Verifica tu Email
           </h1>
@@ -36,19 +34,19 @@ export default function CheckEmailPage() {
           <h2 className="font-semibold text-gray-900 mb-4">Pasos siguientes:</h2>
           <ol className="space-y-3 text-sm text-gray-700">
             <li className="flex gap-3">
-              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-lime-500 text-white flex items-center justify-center font-bold text-xs">
+              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-forest-900 text-white flex items-center justify-center font-bold text-xs">
                 1
               </span>
               <span>Revisa tu email (incluye spam)</span>
             </li>
             <li className="flex gap-3">
-              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-lime-500 text-white flex items-center justify-center font-bold text-xs">
+              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-forest-900 text-white flex items-center justify-center font-bold text-xs">
                 2
               </span>
               <span>Haz clic en el enlace de confirmación</span>
             </li>
             <li className="flex gap-3">
-              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-lime-500 text-white flex items-center justify-center font-bold text-xs">
+              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-forest-900 text-white flex items-center justify-center font-bold text-xs">
                 3
               </span>
               <span>Tu cuenta estará lista para usar</span>
@@ -70,7 +68,7 @@ export default function CheckEmailPage() {
         {/* Actions */}
         <div className="space-y-3">
           <Link href="/catalog">
-            <button className="w-full bg-lime-500 text-gray-900 font-semibold py-2 rounded-lg hover:bg-lime-600 transition-colors">
+            <button className="w-full bg-forest-900 text-cream-50 font-semibold py-2 rounded-lg hover:bg-forest-700 transition-colors">
               Ir al Catálogo
             </button>
           </Link>

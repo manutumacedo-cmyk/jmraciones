@@ -43,8 +43,8 @@ export function PlacementMap({
         </button>
       </div>
       <p className="text-sm text-ink-500 mb-4">
-        Los lugares vacíos muestran una pieza de marca por defecto. Cargá una
-        imagen o video para reemplazarla.
+        Los lugares vacíos no se muestran en la página. Cargá una imagen o
+        video para que aparezcan.
       </p>
 
       <div className="space-y-5">
@@ -63,7 +63,7 @@ export function PlacementMap({
                   <li
                     key={placement}
                     className={`flex items-start gap-2 rounded-md px-2 py-2 transition-colors ${
-                      isSelected ? "bg-lime-100" : "hover:bg-cream-50"
+                      isSelected ? "bg-cream-100" : "hover:bg-cream-50"
                     }`}
                   >
                     {count > 0 ? (
@@ -100,7 +100,7 @@ export function PlacementMap({
                     <button
                       onClick={() => onAddTo(placement)}
                       title={`Cargar en ${PLACEMENT_LABELS[placement] ?? placement}`}
-                      className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-forest-700 hover:text-forest-900 px-2 py-1 rounded hover:bg-lime-100"
+                      className="shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-forest-700 hover:text-forest-900 px-2 py-1 rounded hover:bg-cream-100"
                     >
                       <Plus size={14} aria-hidden />
                       Cargar

@@ -42,7 +42,7 @@ export default function CheckoutPage() {
           <p className="mb-4">Necesitas autenticarte para continuar</p>
           <Link
             href="/login?redirect=/checkout"
-            className="text-lime-500 hover:underline font-semibold"
+            className="text-forest-900 hover:underline font-semibold"
           >
             Inicia sesión
           </Link>
@@ -60,7 +60,7 @@ export default function CheckoutPage() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <p className="mb-4">Tu carrito está vacío</p>
-          <Link href="/catalog" className="text-lime-500 hover:underline font-semibold">
+          <Link href="/catalog" className="text-forest-900 hover:underline font-semibold">
             Volver al Catálogo
           </Link>
         </div>
@@ -120,7 +120,7 @@ export default function CheckoutPage() {
         <div className="mb-8">
           <Link
             href="/catalog"
-            className="flex items-center gap-1 text-lime-500 hover:underline text-sm font-semibold mb-4 w-fit"
+            className="flex items-center gap-1 text-forest-900 hover:underline text-sm font-semibold mb-4 w-fit"
           >
             <ArrowLeft size={16} /> Volver al Catálogo
           </Link>

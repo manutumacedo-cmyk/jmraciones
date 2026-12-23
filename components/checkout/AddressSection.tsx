@@ -107,7 +107,7 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
               key={addr.id}
               className={`block p-4 border rounded-lg cursor-pointer transition-all ${
                 selectedAddressId === addr.id
-                  ? "border-lime-500 bg-lime-50"
+                  ? "border-forest-900 bg-cream-100"
                   : "border-gray-200 hover:border-gray-300"
               }`}
             >
@@ -124,7 +124,7 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
                   <h3 className="font-semibold text-gray-900">
                     {addr.label}
                     {addr.is_default && (
-                      <span className="ml-2 inline-block bg-lime-100 text-lime-800 text-xs font-bold px-2 py-0.5 rounded">
+                      <span className="ml-2 inline-block bg-cream-100 text-forest-900 text-xs font-bold px-2 py-0.5 rounded">
                         Predeterminada
                       </span>
                     )}
@@ -144,7 +144,7 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
       {!showForm && addresses.length > 0 && (
         <button
           onClick={() => setShowForm(true)}
-          className="text-lime-500 hover:underline font-semibold text-sm"
+          className="text-forest-900 hover:underline font-semibold text-sm"
         >
           + Agregar otra dirección
         </button>
@@ -159,14 +159,14 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
               placeholder="Etiqueta (Ej: Casa, Trabajo)"
               value={form.label}
               onChange={(e) => setForm((f) => ({ ...f, label: e.target.value }))}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"
             />
             <input
               type="text"
               placeholder="Teléfono (opcional)"
               value={form.phone}
               onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"
             />
           </div>
           <input
@@ -174,7 +174,7 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
             placeholder="Dirección"
             value={form.address}
             onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"
           />
           <div className="grid sm:grid-cols-2 gap-3">
             <input
@@ -182,14 +182,14 @@ export function AddressSection({ selectedAddressId, onSelect }: AddressSectionPr
               placeholder="Ciudad"
               value={form.city}
               onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"
             />
             <input
               type="text"
               placeholder="Código postal"
               value={form.postal_code}
               onChange={(e) => setForm((f) => ({ ...f, postal_code: e.target.value }))}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500"
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700"
             />
           </div>
           <label className="flex items-center gap-2 text-sm text-gray-700">

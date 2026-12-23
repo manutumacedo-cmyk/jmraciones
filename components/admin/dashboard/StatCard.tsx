@@ -35,7 +35,7 @@ function DeltaBadge({
   const tone = isFlat
     ? "text-ink-500 bg-ink-200/40"
     : isUp
-      ? "text-success bg-lime-100"
+      ? "text-success bg-cream-100"
       : "text-danger bg-danger/10";
 
   return (
@@ -63,13 +63,13 @@ export function StatCard({
     <div className="bg-card rounded-md shadow-card border border-ink-200 p-5 flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <p className="text-sm text-ink-500">{label}</p>
-        <span className="w-9 h-9 rounded-md bg-lime-100 text-forest-700 flex items-center justify-center">
+        <span className="w-9 h-9 rounded-md bg-cream-100 text-forest-700 flex items-center justify-center">
           <Icon size={18} aria-hidden />
         </span>
       </div>
       <p className="text-2xl font-semibold text-ink-900">{value}</p>
       {delta && <DeltaBadge {...delta} deltaLabel={deltaLabel} />}
-      {note && <p className="text-xs text-marigold-600">{note}</p>}
+      {note && <p className="text-xs text-amber-700">{note}</p>}
     </div>
   );
 }

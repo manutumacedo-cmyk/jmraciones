@@ -32,7 +32,7 @@ interface BannerFormProps {
 }
 
 const inputClass =
-  "w-full px-3 py-2 border border-ink-200 rounded-md bg-white text-ink-900 focus:outline-none focus:ring-2 focus:ring-lime-500 focus:border-transparent";
+  "w-full px-3 py-2 border border-ink-200 rounded-md bg-white text-ink-900 focus:outline-none focus:ring-2 focus:ring-forest-700 focus:border-transparent";
 const labelClass = "block text-sm font-medium text-ink-900 mb-2";
 
 export function BannerForm({
@@ -154,7 +154,7 @@ export function BannerForm({
             id="is_active"
             checked={form.is_active}
             onChange={(e) => onChange({ is_active: e.target.checked })}
-            className="h-4 w-4 accent-lime-600 border-ink-200 rounded"
+            className="h-4 w-4 accent-forest-900 border-ink-200 rounded"
           />
           <label
             htmlFor="is_active"
@@ -168,7 +168,7 @@ export function BannerForm({
           <button
             onClick={onSubmit}
             disabled={isSaving}
-            className="flex-1 px-4 py-2 bg-lime-500 text-forest-900 font-semibold rounded-md hover:bg-lime-600 transition-colors disabled:opacity-50"
+            className="flex-1 px-4 py-2 bg-forest-900 text-cream-50 font-semibold rounded-md hover:bg-forest-700 transition-colors disabled:opacity-50"
           >
             {isSaving ? "Guardando..." : isEditing ? "Actualizar" : "Crear"}
           </button>

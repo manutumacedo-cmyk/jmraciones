@@ -103,7 +103,7 @@ export function NewVariantForm({ productSlug, onSubmit }: NewVariantFormProps) {
               className="px-3 py-2 border border-gray-300 rounded-lg text-sm w-full md:w-1/2"
             />
             <p className="text-xs text-gray-500 mt-1">
-              Si lo dejás vacío se usa <span className="font-mono">{autoSku || "el generado del nombre"}</span>.
+              Si lo dejás vacío se usa <span className="tabular-nums">{autoSku || "el generado del nombre"}</span>.
             </p>
           </div>
         ) : (

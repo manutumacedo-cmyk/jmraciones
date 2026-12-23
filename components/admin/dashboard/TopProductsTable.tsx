@@ -22,7 +22,7 @@ export function TopProductsTable({ products }: TopProductsTableProps) {
     <ul className="divide-y divide-ink-200/60">
       {products.map((product, i) => (
         <li key={product.name} className="flex items-center gap-3 py-3">
-          <span className="w-6 h-6 rounded-full bg-lime-100 text-forest-700 text-xs font-semibold flex items-center justify-center shrink-0">
+          <span className="w-6 h-6 rounded-full bg-cream-100 text-forest-700 text-xs font-semibold flex items-center justify-center shrink-0">
             {i + 1}
           </span>
           {product.imageUrl ? (

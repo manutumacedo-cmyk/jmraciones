@@ -58,14 +58,14 @@ export default function ProfilePage() {
           {/* Datos personales */}
           <div className="card p-6">
             <div className="flex items-center gap-4 mb-6">
-              <div className="w-14 h-14 rounded-full bg-lime-500 text-forest-900 flex items-center justify-center font-display text-2xl font-bold flex-shrink-0">
+              <div className="w-14 h-14 rounded-full bg-forest-900 text-cream-50 flex items-center justify-center font-display text-2xl font-bold flex-shrink-0">
                 {initial}
               </div>
               <div>
                 <h2 className="font-display text-xl font-bold text-forest-900">
                   {dbUser?.full_name || "Sin nombre"}
                 </h2>
-                <p className="text-ink-500 text-sm font-mono">{user?.email}</p>
+                <p className="text-ink-500 text-sm tabular-nums">{user?.email}</p>
               </div>
             </div>
 
@@ -201,7 +201,7 @@ export default function ProfilePage() {
             <nav className="space-y-1">
               <Link
                 href="/catalog"
-                className="block px-4 py-2 text-sm font-semibold text-ink-900 hover:bg-lime-100 rounded-md transition-colors"
+                className="block px-4 py-2 text-sm font-semibold text-ink-900 hover:bg-cream-100 rounded-md transition-colors"
               >
                 Seguir comprando
               </Link>

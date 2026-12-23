@@ -13,7 +13,7 @@ import { PlacementMap } from "@/components/admin/PlacementMap";
 const EMPTY_FORM: BannerFormValues = {
   image_url: "",
   media_type: "image",
-  placement: "home_hero_main",
+  placement: "home_promo_wide",
   title: "",
   subtitle: "",
   link_url: "",
@@ -179,7 +179,7 @@ export default function AdminBannersPage() {
         <div
           className={`p-4 rounded-md text-sm ${
             message.type === "success"
-              ? "bg-lime-100 text-forest-900"
+              ? "bg-cream-100 text-forest-900"
               : "bg-danger/10 text-danger"
           }`}
         >

@@ -6,7 +6,7 @@
 
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Bone } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { AuthForm } from "@/components/AuthForm";
 import { useAuth } from "@/hooks/useAuth";
 import { getSafeRedirect } from "@/lib/utils";
@@ -28,7 +28,7 @@ function LoginContent() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
-          <div className="w-12 h-12 rounded-full bg-lime-100 animate-pulse mx-auto mb-4" />
+          <div className="w-12 h-12 rounded-full bg-cream-100 animate-pulse mx-auto mb-4" />
           <p className="text-gray-600">Verificando sesión...</p>
         </div>
       </div>
@@ -42,10 +42,7 @@ function LoginContent() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-block mb-6">
             <div className="flex items-center gap-2 justify-center">
-              <Bone size={28} className="text-lime-500" />
-              <span className="text-2xl font-bold text-gray-900">
-                JMRaciones
-              </span>
+              <BrandLogo className="h-20" />
             </div>
           </Link>
 
@@ -68,13 +65,13 @@ function LoginContent() {
         {/* Footer */}
         <div className="mt-8 text-center text-sm text-gray-600">
           ¿No tienes cuenta?{" "}
-          <Link href="/signup" className="text-lime-500 hover:underline">
+          <Link href="/signup" className="text-forest-900 hover:underline">
             Regístrate aquí
           </Link>
         </div>
 
         <div className="mt-4 text-center text-sm text-gray-600">
-          <Link href="/forgot-password" className="text-lime-500 hover:underline">
+          <Link href="/forgot-password" className="text-forest-900 hover:underline">
             ¿Olvidaste tu contraseña?
           </Link>
         </div>
@@ -88,7 +85,7 @@ export default function LoginPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="w-12 h-12 rounded-full bg-lime-100 animate-pulse" />
+          <div className="w-12 h-12 rounded-full bg-cream-100 animate-pulse" />
         </div>
       }
     >

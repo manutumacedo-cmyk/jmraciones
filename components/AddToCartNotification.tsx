@@ -38,7 +38,7 @@ export function AddToCartNotification({
 
   return (
     <div
-      className={`fixed bottom-6 right-6 bg-forest-900 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 z-50 transition-all duration-fast ${
+      className={`fixed bottom-6 right-6 bg-forest-900 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 z-30 transition-all duration-fast ${
         show ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"
       }`}
       style={{
@@ -47,12 +47,12 @@ export function AddToCartNotification({
           : "fade-out 0.3s ease-in forwards",
       }}
     >
-      <CheckCircle2 size={24} className="text-lime-400" />
+      <CheckCircle2 size={24} className="text-cream-50" />
       <div>
         <p className="font-semibold text-sm">
           {quantity}x {productName}
         </p>
-        <p className="text-xs text-lime-400">Agregado al carrito</p>
+        <p className="text-xs text-cream-50">Agregado al carrito</p>
       </div>
     </div>
   );

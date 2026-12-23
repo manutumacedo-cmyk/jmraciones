@@ -119,7 +119,7 @@ export default function AdminDashboard() {
       {pendingTotal > 0 && (
         <Link
           href="/admin/orders"
-          className="flex items-center gap-3 bg-lime-100 border border-lime-500/40 rounded-md px-4 py-3 hover:bg-lime-100/70 transition-colors"
+          className="flex items-center gap-3 bg-cream-100 border border-ink-200 rounded-md px-4 py-3 hover:bg-cream-100/70 transition-colors"
         >
           <AlertCircle size={18} className="text-forest-700 shrink-0" aria-hidden />
           <p className="text-sm text-forest-900">

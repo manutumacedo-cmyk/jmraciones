@@ -38,7 +38,7 @@ function CallbackContent() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="text-center">
-        <div className="w-12 h-12 rounded-full bg-lime-100 animate-pulse mx-auto mb-4" />
+        <div className="w-12 h-12 rounded-full bg-cream-100 animate-pulse mx-auto mb-4" />
         <p className="text-gray-600">Completando autenticación...</p>
       </div>
     </div>
@@ -50,7 +50,7 @@ export default function CallbackPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
-          <div className="w-12 h-12 rounded-full bg-lime-100 animate-pulse" />
+          <div className="w-12 h-12 rounded-full bg-cream-100 animate-pulse" />
         </div>
       }
     >

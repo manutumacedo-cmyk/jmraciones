@@ -54,7 +54,7 @@ export function AddressCard({ address, onUpdate, onDelete }: AddressCardProps) {
         <h3 className="font-semibold text-ink-900 flex items-center gap-2 flex-wrap">
           {address.label}
           {address.is_default && (
-            <span className="inline-block bg-lime-100 text-forest-700 text-xs font-bold px-2 py-0.5 rounded-full">
+            <span className="inline-block bg-cream-100 text-forest-700 text-xs font-bold px-2 py-0.5 rounded-full">
               Predeterminada
             </span>
           )}
@@ -83,7 +83,7 @@ export function AddressCard({ address, onUpdate, onDelete }: AddressCardProps) {
           <div className="flex gap-1 flex-shrink-0">
             <button
               onClick={() => setIsEditing(true)}
-              className="p-2 rounded-full text-ink-500 hover:bg-lime-100 hover:text-forest-700 transition-colors"
+              className="p-2 rounded-full text-ink-500 hover:bg-cream-100 hover:text-forest-700 transition-colors"
               aria-label="Editar dirección"
             >
               <Pencil size={14} />

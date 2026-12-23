@@ -182,7 +182,7 @@ export function FilterBar({
                       onClick={() => onTagChange?.()}
                       className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-fast ${
                         !selectedTag
-                          ? "bg-lime-500 text-forest-900"
+                          ? "bg-forest-900 text-cream-50"
                           : "bg-ink-200 text-ink-900 hover:bg-ink-300"
                       }`}
                     >
@@ -194,7 +194,7 @@ export function FilterBar({
                         onClick={() => onTagChange?.(tag)}
                         className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-fast ${
                           selectedTag === tag
-                            ? "bg-lime-500 text-forest-900"
+                            ? "bg-forest-900 text-cream-50"
                             : "bg-ink-200 text-ink-900 hover:bg-ink-300"
                         }`}
                       >

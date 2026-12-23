@@ -102,7 +102,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500 ${
+              className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700 ${
                 formErrors.full_name ? "border-red-500" : "border-gray-300"
               }`}
               placeholder="Juan Pérez"
@@ -126,7 +126,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500 ${
+            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700 ${
               formErrors.email ? "border-red-500" : "border-gray-300"
             }`}
             placeholder="tu@email.com"
@@ -149,7 +149,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500 ${
+            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700 ${
               formErrors.password ? "border-red-500" : "border-gray-300"
             }`}
             placeholder="••••••••"
@@ -178,7 +178,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
               type="password"
               value={passwordConfirm}
               onChange={(e) => setPasswordConfirm(e.target.value)}
-              className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-lime-500 ${
+              className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-forest-700 ${
                 formErrors.password_confirm ? "border-red-500" : "border-gray-300"
               }`}
               placeholder="••••••••"
@@ -209,7 +209,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
               <a
                 href="/terms"
                 target="_blank"
-                className="text-lime-500 hover:underline"
+                className="text-forest-900 hover:underline"
               >
                 términos y condiciones
               </a>
@@ -224,7 +224,7 @@ export function AuthForm({ type, onSuccess }: AuthFormProps) {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full bg-lime-500 text-gray-900 font-semibold py-2 rounded-lg hover:bg-lime-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-forest-900 text-cream-50 font-semibold py-2 rounded-lg hover:bg-forest-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isLoading
             ? "Procesando..."

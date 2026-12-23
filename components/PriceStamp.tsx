@@ -23,10 +23,10 @@ export function PriceStamp({
   if (discountPercent && originalPrice) {
     return (
       <div className="flex items-center gap-2 flex-wrap">
-        <div className="font-mono text-sm text-danger line-through">
+        <div className="text-sm text-danger line-through">
           {formatCurrency(originalPrice)}
         </div>
-        <div className="font-mono text-lg font-bold text-lime-500">
+        <div className="font-extrabold text-xl sm:text-2xl tracking-tight text-forest-900">
           {formattedPrice}
         </div>
       </div>
@@ -34,7 +34,7 @@ export function PriceStamp({
   }
 
   return (
-    <div className="font-mono text-lg font-bold text-lime-500">
+    <div className="font-extrabold text-xl sm:text-2xl tracking-tight text-forest-900">
       {formattedPrice}
     </div>
   );
