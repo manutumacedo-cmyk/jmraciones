@@ -1,6 +1,6 @@
 /**
  * GET /api/settings — Configuración pública de JMRaciones
- * (WhatsApp, datos bancarios, descuentos, envío, marca)
+ * (WhatsApp, descuentos, envío, marca)
  */
 
 import { NextResponse } from "next/server";

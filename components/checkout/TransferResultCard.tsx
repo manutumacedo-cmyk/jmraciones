@@ -4,9 +4,11 @@
  */
 
 import Link from "next/link";
+import { formatCurrency } from "@/lib/utils";
 
 export interface TransferResult {
   order_code: string;
+  total: number;
   message: string;
   bank_details: {
     bank_name: string | null;
@@ -27,7 +29,10 @@ export function TransferResultCard({ result }: { result: TransferResult }) {
         <h1 className="text-2xl font-bold text-gray-900 mb-2">
           Orden {result.order_code} creada
         </h1>
-        <p className="text-gray-600 mb-6">{result.message}</p>
+        <p className="text-gray-600 mb-4">{result.message}</p>
+        <p className="text-lg font-bold text-gray-900 mb-6">
+          Total a transferir: {formatCurrency(result.total)}
+        </p>
 
         {hasBankDetails ? (
           <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-left space-y-1 mb-6">

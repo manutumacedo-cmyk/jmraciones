@@ -4,6 +4,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestSupabase } from "@/lib/supabase-server";
+import { PUBLIC_VARIANT_COLUMNS } from "@/lib/public-columns";
 
 export async function GET(request: NextRequest) {
   try {
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
           .select(
             `
             *,
-            variant:product_variants(*, product:products(id, name, slug, image_url))
+            variant:product_variants(${PUBLIC_VARIANT_COLUMNS}, product:products(id, name, slug, image_url))
           `
           )
           .eq("order_id", order.id);

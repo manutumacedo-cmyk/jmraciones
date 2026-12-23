@@ -57,7 +57,7 @@ export function PaymentMethodPicker({ value, onChange }: PaymentMethodPickerProp
             <h3 className="flex items-center gap-2 font-semibold text-gray-900">
               <Landmark size={18} /> Transferencia Bancaria
             </h3>
-            <p className="text-sm text-gray-600">Recibirás los datos bancarios por email.</p>
+            <p className="text-sm text-gray-600">Al confirmar te mostramos los datos para transferir.</p>
           </div>
         </div>
       </label>

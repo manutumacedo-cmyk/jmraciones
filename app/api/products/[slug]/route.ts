@@ -5,6 +5,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { PUBLIC_VARIANT_COLUMNS } from "@/lib/public-columns";
 
 export async function GET(
   request: NextRequest,
@@ -15,7 +16,7 @@ export async function GET(
 
     const { data: product, error } = await supabase
       .from("products")
-      .select("*, brand:brands(*), variants:product_variants(*)")
+      .select(`*, brand:brands(*), variants:product_variants(${PUBLIC_VARIANT_COLUMNS})`)
       .eq("slug", slug)
       // Un producto despublicado no debe ser accesible por URL directa
       .eq("is_active", true)

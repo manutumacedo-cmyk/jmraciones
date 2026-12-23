@@ -39,8 +39,13 @@ export default function Home() {
   useEffect(() => {
     if (isLoadingSettings) return;
     const limit = Number(settings.home_featured_limit) || DEFAULT_HOME_FEATURED_LIMIT;
-    fetch(`/api/products?featured=true&limit=${limit}&sort=newest`)
-      .then((res) => res.json())
+    const load = (query: string) =>
+      fetch(`/api/products?${query}limit=${limit}&sort=newest`).then((res) => res.json());
+    // Sin productos marcados como destacados, mostrar los últimos cargados.
+    load("featured=true&")
+      .then((result) =>
+        result.success && result.data.length === 0 ? load("") : result
+      )
       .then((result) => {
         if (result.success) setProducts(result.data);
       })

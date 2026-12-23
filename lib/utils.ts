@@ -60,3 +60,14 @@ export function formatWhatsapp(number: string): string {
   const match = number.match(/^598(\d{2})(\d{3})(\d{3})$/);
   return match ? `0${match[1]} ${match[2]} ${match[3]}` : number;
 }
+
+const DEFAULT_WHATSAPP = "59891420496";
+
+/**
+ * Número de WhatsApp del negocio listo para wa.me. Si la configuración no cargó
+ * o quedó incompleta usa el número de siempre: un link roto es un pedido perdido.
+ */
+export function resolveWhatsapp(configured: unknown): string {
+  const digits = String(configured ?? "").replace(/\D/g, "");
+  return digits.length >= 11 ? digits : DEFAULT_WHATSAPP;
+}

@@ -19,6 +19,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { supabase } from "@/lib/supabase";
+import { PUBLIC_VARIANT_COLUMNS } from "@/lib/public-columns";
 import { normalizeTag } from "@/lib/tags";
 import type { Product, ProductVariant, Brand } from "@/lib/types";
 
@@ -56,7 +57,7 @@ export async function GET(request: NextRequest) {
     let dbQuery = supabase
       .from("products")
       .select(
-        "*, brand:brands(*), variants:product_variants(*)"
+        `*, brand:brands(*), variants:product_variants(${PUBLIC_VARIANT_COLUMNS})`
       )
       .eq("is_active", true);
 
@@ -80,9 +81,12 @@ export async function GET(request: NextRequest) {
     }
 
     if (queryParams.search) {
-      dbQuery = dbQuery.or(
-        `name.ilike.%${queryParams.search}%,description.ilike.%${queryParams.search}%`
-      );
+      // Los signos , ( ) " \\ % * tienen significado en el filtro de Supabase:
+      // sin sacarlos, buscar "15,5 kg" rompía el catálogo.
+      const term = queryParams.search.replace(/[,()"\\%*]/g, " ").trim();
+      if (term) {
+        dbQuery = dbQuery.or(`name.ilike.%${term}%,description.ilike.%${term}%`);
+      }
     }
 
     const { data: dbProducts, error: dbError } = await dbQuery;

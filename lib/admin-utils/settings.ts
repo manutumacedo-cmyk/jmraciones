@@ -52,7 +52,8 @@ export async function getSettings() {
 
 /**
  * Subconjunto de settings seguro para exponer públicamente (checkout,
- * landing). Excluye datos internos como n8n_webhook_url.
+ * landing). Excluye datos internos como n8n_webhook_url y los bancarios: esos se
+ * entregan solo al crear un pedido por transferencia, con sesión iniciada.
  */
 const PUBLIC_SETTINGS_KEYS = [
   "welcome_discount_enabled",
@@ -60,10 +61,6 @@ const PUBLIC_SETTINGS_KEYS = [
   "admin_whatsapp",
   "shipping_enabled",
   "free_shipping_threshold",
-  "bank_name",
-  "bank_account",
-  "bank_account_holder",
-  "bank_account_ci",
   "site_logo_url",
   "site_primary_color",
   "seller_name",

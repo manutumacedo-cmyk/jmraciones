@@ -104,6 +104,15 @@ Decisiones fijas (no volver a preguntar):
    - Monitoreo
    - Mantenimiento
 
+## Seguridad (prioridad del dueño: básica pero segura antes que linda)
+
+- Desde el navegador la base es de **solo lectura** (`lib/migrations/011_security_hardening.sql`). Toda escritura va por una API route con `supabaseAdmin()` y validación. Única excepción: `user_addresses`.
+- Los pedidos se validan y se les pone precio en `lib/order-items.ts`, nunca con el precio que manda el navegador.
+- En rutas públicas usar `PUBLIC_VARIANT_COLUMNS`, nunca `product_variants(*)`: expone `cost_price`.
+- MercadoPago **no está conectado**: no ofrecerlo en la tienda hasta que lo esté.
+- El stock se controla al pedir pero **no se descuenta solo**: se ajusta a mano en el admin.
+- Verificar con `npx tsc --noEmit`, `npm test` y `npm run build`.
+
 ## Convenciones
 
 - La documentación de este repo está en español; mantener ese idioma al editar estos archivos.

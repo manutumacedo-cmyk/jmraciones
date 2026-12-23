@@ -4,6 +4,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestSupabase } from "@/lib/supabase-server";
+import { PUBLIC_VARIANT_COLUMNS } from "@/lib/public-columns";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       .select(
         `
         *,
-        variant:product_variants(*, product:products(id, name, slug, image_url))
+        variant:product_variants(${PUBLIC_VARIANT_COLUMNS}, product:products(id, name, slug, image_url))
       `
       )
       .eq("order_id", orderId);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cn, formatCurrency, formatWhatsapp, generateOrderCode, getSafeRedirect } from "../utils";
+import { cn, formatCurrency, formatWhatsapp, generateOrderCode, getSafeRedirect, resolveWhatsapp } from "../utils";
 
 describe("cn", () => {
   it("merges class names and resolves Tailwind conflicts", () => {
@@ -64,5 +64,16 @@ describe("formatWhatsapp", () => {
 
   it("leaves other formats untouched", () => {
     expect(formatWhatsapp("5491122334455")).toBe("5491122334455");
+  });
+});
+
+describe("resolveWhatsapp", () => {
+  it("cleans the configured number", () => {
+    expect(resolveWhatsapp("+598 99 111 222")).toBe("59899111222");
+  });
+
+  it("falls back when missing or incomplete", () => {
+    expect(resolveWhatsapp(undefined)).toBe("59891420496");
+    expect(resolveWhatsapp("+598xxxxxxxxx")).toBe("59891420496");
   });
 });

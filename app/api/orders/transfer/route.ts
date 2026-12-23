@@ -7,11 +7,10 @@ import { supabaseAdmin } from "@/lib/supabase";
 import { getRequestSupabase } from "@/lib/supabase-server";
 import { getSettings } from "@/lib/admin-utils";
 import { generateOrderCode } from "@/lib/utils";
-import { getDiscountedPrice } from "@/lib/pricing";
-import type { CartItem } from "@/lib/types";
+import { OrderError, parseOrderItems, priceOrderItems } from "@/lib/order-items";
 
 interface OrderRequest {
-  items: CartItem[];
+  items: unknown;
   address_id: number;
   discount_code?: string;
 }
@@ -32,12 +31,7 @@ export async function POST(request: NextRequest) {
 
     const body: OrderRequest = await request.json();
 
-    if (!body.items || body.items.length === 0) {
-      return NextResponse.json(
-        { error: "Empty cart" },
-        { status: 400 }
-      );
-    }
+    const requestedItems = parseOrderItems(body.items);
 
     // Validar dirección
     const { data: address, error: addressError } = await supabase
@@ -55,41 +49,7 @@ export async function POST(request: NextRequest) {
     }
 
     const admin = supabaseAdmin();
-    let subtotal = 0;
-    const orderItems = [];
-
-    for (const item of body.items) {
-      const { data: variant, error: variantError } = await supabase
-        .from("product_variants")
-        .select("price, product_id, stock, products(discount_percent)")
-        .eq("id", item.variant_id)
-        .single();
-
-      if (variantError || !variant) {
-        return NextResponse.json(
-          { error: "Invalid product variant" },
-          { status: 400 }
-        );
-      }
-
-      if ((variant.stock ?? 0) < item.quantity) {
-        return NextResponse.json(
-          { error: `Stock insuficiente para la ración ${item.variant_id}` },
-          { status: 400 }
-        );
-      }
-
-      const unitPrice = getDiscountedPrice(variant.price, (variant as any).products?.discount_percent);
-      const itemTotal = unitPrice * item.quantity;
-      subtotal += itemTotal;
-
-      orderItems.push({
-        variant_id: item.variant_id,
-        quantity: item.quantity,
-        unit_price: unitPrice,
-        total: itemTotal,
-      });
-    }
+    const { items: pricedItems, subtotal } = await priceOrderItems(admin, requestedItems);
 
     const settings = await getSettings();
 
@@ -132,7 +92,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const itemsWithOrderId = orderItems.map((item) => ({
+    const itemsWithOrderId = pricedItems.map(({ label: _label, ...item }) => ({
       ...item,
       order_id: order.id,
     }));
@@ -169,6 +129,9 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (err) {
+    if (err instanceof OrderError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     const message = err instanceof Error ? err.message : "Internal error";
     return NextResponse.json(
       { error: message },
