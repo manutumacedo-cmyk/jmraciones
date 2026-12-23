@@ -26,8 +26,8 @@ export default function TermsPage() {
             </h2>
             <p>
               JM Raciones es una tienda online de alimentos y productos premium
-              para perros, gatos y otras mascotas. Al crear una cuenta o
-              realizar una compra en este sitio, aceptás los términos
+              para perros, gatos y otras mascotas. Al hacer
+              un pedido desde este sitio, aceptás los términos
               descritos a continuación.
             </p>
           </section>
@@ -41,7 +41,7 @@ export default function TermsPage() {
               Pueden actualizarse sin previo aviso. La disponibilidad de stock
               se muestra en cada ficha de producto y puede variar entre el
               momento en que agregás un producto al carrito y la confirmación
-              de la orden.
+              del pedido.
             </p>
           </section>
 
@@ -49,23 +49,11 @@ export default function TermsPage() {
             <h2 className="text-xl font-bold text-gray-900 mb-2">
               3. Métodos de pago
             </h2>
-            <p className="mb-2">Ofrecemos dos formas de pagar tu pedido:</p>
-            <ul className="list-disc pl-6 space-y-1">
-              <li>
-                <strong>Transferencia bancaria</strong>: al confirmar la compra
-                te pasamos los datos para transferir. La orden queda como
-                &quot;pendiente de pago&quot; hasta que confirmemos la
-                recepción.
-              </li>
-              <li>
-                <strong>Coordinación por WhatsApp</strong>: podés pagar por
-                transferencia bancaria o en efectivo al momento del retiro o
-                la entrega, coordinando los detalles directamente con
-                nosotros por chat. En este caso tu orden queda como
-                &quot;pendiente de pago&quot; hasta que confirmemos la
-                recepción.
-              </li>
-            </ul>
+            <p>
+              Podés pagar en efectivo, al momento de la entrega o el retiro, o
+              por transferencia bancaria. Lo coordinamos por WhatsApp cuando
+              confirmamos tu pedido.
+            </p>
           </section>
 
           <section>
@@ -74,7 +62,7 @@ export default function TermsPage() {
             </h2>
             <p>
               Coordinamos la entrega de tu pedido según la dirección
-              indicada en el checkout. Los tiempos y costos de envío se
+              que nos pases por WhatsApp. Los tiempos y costos de envío se
               informan antes de confirmar la compra y pueden variar según la
               zona.
             </p>
@@ -82,14 +70,12 @@ export default function TermsPage() {
 
           <section>
             <h2 className="text-xl font-bold text-gray-900 mb-2">
-              5. Cuenta de usuario
+              5. Cómo se hace un pedido
             </h2>
             <p>
-              Podés pedir por WhatsApp sin registrarte. Para comprar desde la
-              web necesitás crear una cuenta con tu email (o
-              ingresar con Google) y confirmar tu dirección de correo. Sos
-              responsable de mantener la confidencialidad de tu contraseña y
-              de toda la actividad realizada desde tu cuenta.
+              Armás el carrito en la web y nos lo mandás por WhatsApp, sin crear
+              una cuenta. El pedido queda confirmado cuando te respondemos con
+              la disponibilidad, el costo de envío y el total.
             </p>
           </section>
 

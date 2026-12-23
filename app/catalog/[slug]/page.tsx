@@ -17,7 +17,6 @@ import { Header } from "@/components/Header";
 import { CartDrawer } from "@/components/CartDrawer";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PriceStamp } from "@/components/PriceStamp";
-import { AddToCartNotification } from "@/components/AddToCartNotification";
 import { AdminEditLink } from "@/components/AdminEditLink";
 import { formatCurrency } from "@/lib/utils";
 import { getDiscountedPrice, hasPrice } from "@/lib/pricing";
@@ -38,7 +37,6 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
   const [quantity, setQuantity] = useState(1);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
-  const [showNotification, setShowNotification] = useState(false);
   const [slug, setSlug] = useState<string>("");
 
   const { addItem } = useCart();
@@ -81,7 +79,7 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
       const price = getDiscountedPrice(selectedVariant.price, product?.discount_percent);
       addItem(selectedVariant.id, quantity, price);
       setAddedToCart(true);
-      setShowNotification(true);
+      setIsCartOpen(true);
       setTimeout(() => setAddedToCart(false), 2000);
     }
   };
@@ -340,12 +338,6 @@ export default function ProductDetailPage({ params: paramsPromise }: Props) {
 
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
 
-      <AddToCartNotification
-        productName={product?.name || "Producto"}
-        quantity={quantity}
-        isVisible={showNotification}
-        onClose={() => setShowNotification(false)}
-      />
     </>
   );
 }

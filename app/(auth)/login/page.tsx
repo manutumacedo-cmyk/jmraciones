@@ -44,7 +44,7 @@ function LoginContent() {
             Ingresar
           </h1>
           <p className="text-gray-600">
-            Ingresá para hacer pedidos y ver los que ya hiciste
+            Acceso para administrar la tienda. Para comprar no necesitás cuenta.
           </p>
         </div>
 
@@ -55,14 +55,6 @@ function LoginContent() {
             router.push(redirect);
           }}
         />
-
-        {/* Footer */}
-        <div className="mt-8 text-center text-sm text-gray-600">
-          ¿No tenés cuenta?{" "}
-          <Link href="/signup" className="text-forest-900 hover:underline">
-            Creá una
-          </Link>
-        </div>
 
         <div className="mt-4 text-center text-sm text-gray-600">
           <Link href="/forgot-password" className="text-forest-900 hover:underline">

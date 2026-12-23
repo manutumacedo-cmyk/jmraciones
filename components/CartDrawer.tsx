@@ -73,7 +73,8 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   const totalItems = getTotalItems();
   const totalPrice = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  // Pedido directo, sin crear cuenta: el cliente manda el mensaje ya escrito
+  // Todos los pedidos van directo a WhatsApp, sin cuenta: el cliente manda el
+  // mensaje ya escrito y solo completa sus datos.
   const whatsappMessage = [
     "Hola! Quiero hacer este pedido:",
     ...cartItems
@@ -83,6 +84,10 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
           `${item.quantity} x ${item.product?.name}, ${item.variant?.name}: ${formatCurrency(item.price * item.quantity)}`
       ),
     `Total sin envío: ${formatCurrency(totalPrice)}`,
+    "",
+    "Mi nombre: ",
+    "Dirección y barrio: ",
+    "Pago con (efectivo o transferencia): ",
   ].join("\n");
 
   return (
@@ -237,13 +242,13 @@ export function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
               <MessageCircle size={18} aria-hidden /> Pedir por WhatsApp
             </a>
 
-            <Link
-              href="/checkout"
-              onClick={onClose}
-              className="btn-tertiary w-full flex items-center justify-center"
-            >
-              Comprar con mi cuenta
-            </Link>
+            <button onClick={onClose} className="btn-tertiary w-full">
+              Seguir comprando
+            </button>
+
+            <p className="text-xs text-ink-500 text-center">
+              Se abre WhatsApp con tu pedido escrito. No necesitás cuenta.
+            </p>
           </div>
         )}
       </div>

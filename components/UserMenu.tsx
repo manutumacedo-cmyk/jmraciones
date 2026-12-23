@@ -7,7 +7,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { User, Package, Settings, LogOut, LayoutDashboard, LogIn } from "lucide-react";
+import { User, Package, Settings, LogOut, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export function UserMenu() {
@@ -29,21 +29,9 @@ export function UserMenu() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  if (isLoading) {
-    return <div className="w-8 h-8 rounded-full bg-cream-50/20 animate-pulse" />;
-  }
-
-  if (!user) {
-    return (
-      <Link
-        href="/login"
-        className="flex items-center gap-2 border border-cream-50 text-cream-50 px-3 sm:px-4 py-2 rounded-sm font-semibold text-sm hover:bg-cream-50 hover:text-forest-900 transition-colors"
-      >
-        <LogIn size={18} />
-        Ingresar
-      </Link>
-    );
-  }
+  // Los clientes compran sin cuenta: el menú es solo para quien ya ingresó
+  // (el dueño). Se ingresa desde el pie de página.
+  if (isLoading || !user) return null;
 
   const handleLogout = async () => {
     await logout();

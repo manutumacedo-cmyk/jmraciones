@@ -40,6 +40,7 @@ export function SiteFooter() {
             Instagram
           </a>
           <Link href="/terms" className={linkClass}>Términos y condiciones</Link>
+          <Link href="/login" className={linkClass}>Administración</Link>
         </nav>
       </div>
     </footer>

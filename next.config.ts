@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Se compra sin cuenta, desde el carrito a WhatsApp. El checkout y el registro
+  // quedan en el código por si más adelante se conecta el pago online.
+  async redirects() {
+    return [
+      { source: "/checkout", destination: "/catalog", permanent: false },
+      { source: "/signup", destination: "/catalog", permanent: false },
+    ];
+  },
   images: {
     unoptimized: true,
   },
