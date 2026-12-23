@@ -54,3 +54,9 @@ export function getSafeRedirect(
   }
   return fallback;
 }
+
+/** Muestra un número uruguayo en formato local: 59891420496 → 091 420 496. */
+export function formatWhatsapp(number: string): string {
+  const match = number.match(/^598(\d{2})(\d{3})(\d{3})$/);
+  return match ? `0${match[1]} ${match[2]} ${match[3]}` : number;
+}

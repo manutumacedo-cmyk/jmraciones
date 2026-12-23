@@ -6,7 +6,7 @@
 "use client";
 
 import Link from "next/link";
-import { Gift, MessageCircle, ShieldCheck, Truck, Star, PawPrint } from "lucide-react";
+import { Gift, MessageCircle, ShieldCheck, Truck, PawPrint } from "lucide-react";
 import { BannerSlot } from "@/components/BannerSlot";
 import { PromoPlaceholder } from "./PromoPlaceholder";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
@@ -14,7 +14,7 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 const TRUST_POINTS = [
   { icon: ShieldCheck, text: "Marcas premium" },
   { icon: Truck, text: "Entrega coordinada" },
-  { icon: Star, text: "+100 clientes felices" },
+  { icon: MessageCircle, text: "Atención por WhatsApp" },
 ];
 
 export function HomeHero() {
@@ -41,7 +41,7 @@ export function HomeHero() {
 
           <p className="font-body text-lg text-ink-500 mb-6 max-w-lg mx-auto lg:mx-0">
             Las mejores marcas para perros, gatos y más, al mejor precio.
-            Pedí por WhatsApp o comprá online en dos clics.
+            Armá tu pedido en la web o escribinos por WhatsApp.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start mb-6">

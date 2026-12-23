@@ -47,7 +47,7 @@ export function VideoShowcase() {
           </h2>
           <p className="text-white/70 text-lg mb-6">
             Elegí el alimento, confirmá el pedido y coordinamos la entrega.
-            Pagás online con MercadoPago o por transferencia, como te quede
+            Pagás en efectivo o por transferencia, como te quede
             más cómodo.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">

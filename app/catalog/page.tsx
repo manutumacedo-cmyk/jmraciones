@@ -6,8 +6,8 @@ import { PromoStrip } from "@/components/PromoStrip";
 import { Hero } from "@/components/Hero";
 import { FilterBar } from "@/components/FilterBar";
 import { ProductGrid } from "@/components/ProductGrid";
+import { CatalogError } from "@/components/CatalogError";
 import { CartDrawer } from "@/components/CartDrawer";
-import { SocialProof } from "@/components/SocialProof";
 import { BrandsBanner } from "@/components/BrandsBanner";
 import { AdminEditLink } from "@/components/AdminEditLink";
 import type { Product, ProductVariant } from "@/lib/types";
@@ -19,6 +19,7 @@ interface ProductWithVariants extends Product {
 export default function CatalogPage() {
   const [products, setProducts] = useState<ProductWithVariants[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<number>();
   const [selectedBrand, setSelectedBrand] = useState<number>();
@@ -30,6 +31,7 @@ export default function CatalogPage() {
   useEffect(() => {
     const fetchProducts = async () => {
       setIsLoading(true);
+      setHasError(false);
       try {
         const params = new URLSearchParams();
         if (selectedCategory) params.set("category_id", String(selectedCategory));
@@ -46,9 +48,14 @@ export default function CatalogPage() {
 
         if (result.success) {
           setProducts(result.data);
+        } else {
+          setProducts([]);
+          setHasError(true);
         }
       } catch (error) {
         console.error("Error fetching products:", error);
+        setProducts([]);
+        setHasError(true);
       } finally {
         setIsLoading(false);
       }
@@ -86,19 +93,23 @@ export default function CatalogPage() {
               <p className="text-ink-500">
                 {isLoading
                   ? "Cargando productos…"
+                  : hasError
+                  ? "No pudimos cargar los productos"
                   : `${products.length} producto${products.length !== 1 ? "s" : ""} disponible${products.length !== 1 ? "s" : ""}`}
               </p>
             </div>
             <AdminEditLink href="/admin/products/new" label="+ Agregar producto" />
           </div>
 
-          <ProductGrid products={products} isLoading={isLoading} />
+          {hasError && !isLoading ? (
+            <CatalogError />
+          ) : (
+            <ProductGrid products={products} isLoading={isLoading} />
+          )}
         </div>
       </main>
 
       <BrandsBanner placement="promo" title="Ofertas y Promociones" />
-
-      <SocialProof />
 
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>

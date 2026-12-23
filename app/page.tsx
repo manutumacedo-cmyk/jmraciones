@@ -16,7 +16,6 @@ import { Header } from "@/components/Header";
 import { PromoStrip } from "@/components/PromoStrip";
 import { ProductCard } from "@/components/ProductCard";
 import { CartDrawer } from "@/components/CartDrawer";
-import { SocialProof } from "@/components/SocialProof";
 import { BannerSlot } from "@/components/BannerSlot";
 import { HomeInfoColumn } from "@/components/HomeInfoColumn";
 import { HomeHero } from "@/components/home/HomeHero";
@@ -24,6 +23,7 @@ import { PromoSlotRow } from "@/components/home/PromoSlotRow";
 import { VideoShowcase } from "@/components/home/VideoShowcase";
 import { PromoPlaceholder } from "@/components/home/PromoPlaceholder";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { formatWhatsapp } from "@/lib/utils";
 import type { Product, ProductVariant } from "@/lib/types";
 
 type ProductWithVariants = Product & { variants: ProductVariant[] };
@@ -150,8 +150,8 @@ export default function Home() {
                 },
                 {
                   icon: CreditCard,
-                  title: "Pago online",
-                  text: "Pagá con MercadoPago de forma segura al instante.",
+                  title: "Pagá como te quede cómodo",
+                  text: "Efectivo o transferencia bancaria.",
                 },
                 {
                   icon: Clock,
@@ -176,7 +176,7 @@ export default function Home() {
                   title="Precios que te convienen todo el mes"
                   text="Mirá el catálogo completo y aprovechá los descuentos vigentes."
                   cta="Ver catálogo completo"
-                  className="w-full aspect-[3/1]"
+                  className="w-full aspect-[4/3] sm:aspect-[3/1]"
                 />
               }
             />
@@ -186,9 +186,6 @@ export default function Home() {
 
       {/* ============ Video / anuncio destacado ============ */}
       <VideoShowcase />
-
-      {/* ============ Testimonios ============ */}
-      <SocialProof />
 
       {/* ============ Footer ============ */}
       <footer className="bg-forest-900 text-white py-10 px-4">
@@ -213,7 +210,7 @@ export default function Home() {
                 rel="noopener noreferrer"
                 className="text-white hover:text-lime-500"
               >
-                WhatsApp
+                WhatsApp {formatWhatsapp(whatsappNumber)}
               </a>
             )}
           </nav>

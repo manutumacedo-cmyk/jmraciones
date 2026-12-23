@@ -52,8 +52,10 @@ export default function TermsPage() {
             <p className="mb-2">Ofrecemos dos formas de pagar tu pedido:</p>
             <ul className="list-disc pl-6 space-y-1">
               <li>
-                <strong>Pago online con MercadoPago</strong>: se procesa de
-                forma automática e inmediata al confirmar la compra.
+                <strong>Transferencia bancaria</strong>: al confirmar la compra
+                te pasamos los datos para transferir. La orden queda como
+                &quot;pendiente de pago&quot; hasta que confirmemos la
+                recepción.
               </li>
               <li>
                 <strong>Coordinación por WhatsApp</strong>: podés pagar por

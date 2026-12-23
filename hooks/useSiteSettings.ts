@@ -7,6 +7,10 @@
 
 import { useEffect, useState } from "react";
 
+// Número del negocio: se usa si la configuración no cargó o está vacía, para que
+// el botón de WhatsApp nunca desaparezca.
+const DEFAULT_WHATSAPP = "59891420496";
+
 interface SiteSettings {
   admin_whatsapp?: string;
   welcome_discount_enabled?: boolean;
@@ -38,7 +42,7 @@ export function useSiteSettings() {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const whatsappNumber = (settings.admin_whatsapp || "").replace(/\D/g, "");
+  const whatsappNumber = (settings.admin_whatsapp || "").replace(/\D/g, "") || DEFAULT_WHATSAPP;
 
   return { settings, isLoading, whatsappNumber };
 }

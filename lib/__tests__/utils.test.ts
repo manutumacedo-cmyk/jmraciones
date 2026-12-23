@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { cn, formatCurrency, generateOrderCode, getSafeRedirect } from "../utils";
+import { cn, formatCurrency, formatWhatsapp, generateOrderCode, getSafeRedirect } from "../utils";
 
 describe("cn", () => {
   it("merges class names and resolves Tailwind conflicts", () => {
@@ -54,5 +54,15 @@ describe("getSafeRedirect", () => {
 
   it("rejects a path without a leading slash", () => {
     expect(getSafeRedirect("catalog")).toBe("/catalog");
+  });
+});
+
+describe("formatWhatsapp", () => {
+  it("shows a Uruguayan mobile in local format", () => {
+    expect(formatWhatsapp("59891420496")).toBe("091 420 496");
+  });
+
+  it("leaves other formats untouched", () => {
+    expect(formatWhatsapp("5491122334455")).toBe("5491122334455");
   });
 });
