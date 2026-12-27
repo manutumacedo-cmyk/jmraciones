@@ -114,6 +114,7 @@ Decisiones fijas (no volver a preguntar):
 - La transferencia directa solo se ofrece si hay `bank_account` cargado en /admin/settings (`transfer_enabled`).
 - El envío no tiene costo calculado: siempre se muestra "A coordinar", nunca "Gratis".
 - **Se compra sin cuenta** (decisión del dueño, 2026-12-23): el carrito arma el mensaje y va directo a WhatsApp. No crea un pedido en el admin. `/checkout` y `/signup` redirigen al catálogo (`next.config.ts`); el ingreso del dueño está en el pie, "Administración".
+- **Redes** (`/admin/redes`, `lib/social`, migración 015): la web publica sola en Instagram y Facebook con la API oficial de Meta. El reloj es `pg_cron` en Supabase (cada 5 min) y llama a `/api/social/run`. Para agendar: insertar en `social_posts` con `status = 'scheduled'` y las fotos en JPG con link público. Una pieza en `check` nunca se reintenta sola: puede haber salido. Las claves van solo en Vercel (`META_APP_ID`, `META_APP_SECRET`), nunca en el repo ni en el chat.
 - El stock se controla al pedir pero **no se descuenta solo**: se ajusta a mano en el admin.
 - Verificar con `npx tsc --noEmit`, `npm test` y `npm run build`.
 

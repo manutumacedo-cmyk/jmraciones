@@ -14,6 +14,7 @@ import {
   ShoppingBag,
   Image as ImageIcon,
   Settings,
+  Send,
   LogOut,
   Menu,
   X,
@@ -29,6 +30,7 @@ const NAV_ITEMS = [
   { label: "Órdenes", href: "/admin/orders", icon: Package },
   { label: "Productos", href: "/admin/products", icon: ShoppingBag },
   { label: "Banners", href: "/admin/banners", icon: ImageIcon },
+  { label: "Redes", href: "/admin/redes", icon: Send },
   { label: "Configuración", href: "/admin/settings", icon: Settings },
 ];
 

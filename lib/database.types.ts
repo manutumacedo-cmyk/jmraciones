@@ -521,6 +521,102 @@ export type Database = {
           },
         ]
       }
+      social_connection: {
+        Row: {
+          connected_at: string | null
+          data_access_expires_at: string | null
+          id: number
+          ig_user_id: string | null
+          ig_username: string | null
+          needs_reconnect: boolean
+          page_id: string | null
+          page_name: string | null
+          page_token_encrypted: string | null
+          run_secret: string
+        }
+        Insert: {
+          connected_at?: string | null
+          data_access_expires_at?: string | null
+          id?: number
+          ig_user_id?: string | null
+          ig_username?: string | null
+          needs_reconnect?: boolean
+          page_id?: string | null
+          page_name?: string | null
+          page_token_encrypted?: string | null
+          run_secret?: string
+        }
+        Update: {
+          connected_at?: string | null
+          data_access_expires_at?: string | null
+          id?: number
+          ig_user_id?: string | null
+          ig_username?: string | null
+          needs_reconnect?: boolean
+          page_id?: string | null
+          page_name?: string | null
+          page_token_encrypted?: string | null
+          run_secret?: string
+        }
+        Relationships: []
+      }
+      social_posts: {
+        Row: {
+          attempts: number
+          caption: string
+          container_id: string | null
+          created_at: string
+          error: string | null
+          external_id: string | null
+          id: number
+          kind: string
+          locked_until: string | null
+          media: Json
+          network: string
+          permalink: string | null
+          published_at: string | null
+          scheduled_at: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          caption?: string
+          container_id?: string | null
+          created_at?: string
+          error?: string | null
+          external_id?: string | null
+          id?: number
+          kind: string
+          locked_until?: string | null
+          media: Json
+          network: string
+          permalink?: string | null
+          published_at?: string | null
+          scheduled_at: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          caption?: string
+          container_id?: string | null
+          created_at?: string
+          error?: string | null
+          external_id?: string | null
+          id?: number
+          kind?: string
+          locked_until?: string | null
+          media?: Json
+          network?: string
+          permalink?: string | null
+          published_at?: string | null
+          scheduled_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       settings: {
         Row: {
           id: number
@@ -625,7 +721,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_social_posts: {
+        Args: { max_posts?: number }
+        Returns: Database["public"]["Tables"]["social_posts"]["Row"][]
+      }
     }
     Enums: {
       [_ in never]: never

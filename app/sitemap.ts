@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_URL, priority: 1 },
     { url: `${SITE_URL}/catalog`, priority: 0.9 },
     { url: `${SITE_URL}/terms`, priority: 0.2 },
+    { url: `${SITE_URL}/privacidad`, priority: 0.2 },
     ...(data ?? []).map((product) => ({
       url: `${SITE_URL}/catalog/${encodeURIComponent(product.slug)}`,
       lastModified: product.updated_at ?? undefined,
